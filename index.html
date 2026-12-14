@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE2 1.0 武器大師 Act 1–6 開荒攻略</title>
+  <style>
+    :root {
+      --bg: #0f1116;
+      --card: #171a22;
+      --border: #2a2f3d;
+      --text: #e6e8ee;
+      --muted: #9aa3b2;
+      --accent: #d4a359;
+      --accent-soft: rgba(212, 163, 89, 0.14);
+      --code-bg: #111319;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 16px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 17, 22, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    button, .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover, .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .layout {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 20px;
+    }
+    aside {
+      position: sticky;
+      top: 62px;
+      align-self: start;
+      max-height: calc(100vh - 80px);
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    aside h3 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .toc a {
+      display: block;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .toc a.h3 { padding-left: 16px; font-size: 13px; }
+    .toc a:hover { background: var(--accent-soft); color: var(--accent); }
+    main {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+      min-width: 0;
+    }
+    main h1, main h2, main h3, main h4 {
+      color: #f6e7cb;
+      scroll-margin-top: 68px;
+    }
+    main h1 { font-size: 1.55rem; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    main h2 { font-size: 1.28rem; margin-top: 2rem; border-left: 4px solid var(--accent); padding-left: 10px; }
+    main h3 { font-size: 1.1rem; margin-top: 1.5rem; color: var(--accent); }
+    main a { color: #7db4ff; word-break: break-word; }
+    main blockquote {
+      margin: 14px 0;
+      padding: 10px 14px;
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 12px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 540px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #1d212c; color: #f6e7cb; }
+    code {
+      background: var(--code-bg);
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 0.9em;
+      color: #f2c97d;
+    }
+    pre {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+    pre code { background: transparent; padding: 0; color: #e6e8ee; }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 12px;
+      padding: 3px 8px;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 10px; }
+      aside {
+        display: none;
+        position: fixed;
+        inset: 52px 10px auto 10px;
+        z-index: 30;
+        max-height: 75vh;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+      }
+      aside.open { display: block; }
+      main { padding: 16px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">PoE2 1.0 武器大師 Act 1–6 開荒攻略</div>
+    <div class="nav-actions">
+      <button id="tocToggle">目錄</button>
+      <a class="btn" href="./README.md" target="_blank" rel="noopener">純文字 MD</a>
+    </div>
+  </header>
+  <div class="layout">
+    <aside id="sidebar">
+      <h3>章節目錄</h3>
+      <nav class="toc" id="toc"></nav>
+    </aside>
+    <main id="content">載入攻略中...</main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    document.getElementById('tocToggle').addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+
+    async function loadGuide() {
+      const res = await fetch('./README.md?t=' + Date.now());
+      let md = await res.text();
+      // Rewrite local Windows file:/// links to readable labels on web
+      md = md.replace(/\[([^\]]+)\]\(file:\/\/\/[^)]+\)/g, '`$1`');
+
+      const content = document.getElementById('content');
+      content.innerHTML = marked.parse(md);
+
+      // Wrap tables for horizontal scroll on phone
+      content.querySelectorAll('table').forEach(tbl => {
+        const wrap = document.createElement('div');
+        wrap.className = 'table-wrap';
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+      });
+
+      // Add copy buttons to code blocks (e.g., vendor regexes)
+      content.querySelectorAll('pre').forEach(pre => {
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.textContent = '複製';
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.innerText || pre.innerText;
+          await navigator.clipboard.writeText(code);
+          btn.textContent = '已複製';
+          setTimeout(() => btn.textContent = '複製', 1500);
+        });
+        pre.appendChild(btn);
+      });
+
+      // Build TOC
+      const toc = document.getElementById('toc');
+      content.querySelectorAll('h2, h3').forEach((h, idx) => {
+        if (!h.id) h.id = 'sec-' + idx;
+        const a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.textContent = h.textContent;
+        a.className = h.tagName.toLowerCase();
+        a.addEventListener('click', () => sidebar.classList.remove('open'));
+        toc.appendChild(a);
+      });
+    }
+    loadGuide().catch(err => {
+      document.getElementById('content').textContent = '載入失敗：' + err;
+    });
+  </script>
+</body>
+</html>
