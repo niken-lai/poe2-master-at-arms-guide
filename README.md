@@ -1,7 +1,7 @@
 # 【PoE2 1.0】決鬥者「武器大師（Master at Arms）」Act 1–6 手把手開荒攻略（PoB2 復檢＋技能與天賦配置圖版）
 
 > **攻略定位與版本基準**：Path of Exile 2 **1.0.0（Conquerors of Wraeclast）** 完整六章戰役（已移除 EA 時期 Interludes）。
-> **終局目標藍本**：結合您提供的 PoE2 1.0 前段玩家實戰配置（[5.txt](pob/5.txt) / [4.txt](pob/4.txt) 與 `Prozu` / `mas0ny1` 實戰體系），目標鎖定「**後期強度最高 ＋ 清圖強 ＋ 生存高**」的 **雙手錘猛擊／大地震擊（Sunder）武器大師**。
+> **終局目標藍本**：結合 6 份 1.0 前段玩家實戰配置（[Labor_MAA](pob/Labor_MAA.txt) / [wednesdany](pob/wednesdany.txt) / [Prozuuuuu](pob/Prozuuuuu.txt) 等，詳見第一節一覽表），目標鎖定「**後期強度最高 ＋ 清圖強 ＋ 生存高**」的 **雙手錘猛擊／大地震擊（Sunder）武器大師**。
 > **結構對標**：格式與細節完整對齊 Mobalytics Starter Guide（含第 5 節「分階段技能寶石配置圖」與第 6 節「分階段被動天賦樹配置圖」），並已透過 **`pob2`** 完成分級模擬復檢。
 >
 > **最後復檢**：2026-12-15，`pob2 0.2.9`（engine pin `3d6df1a66009`）。終局對照表以直接載入 `pob/` 內 POB 的 `pob2 diagnose`／`pob2 compare` 為準；分級模擬曲線仍為 `what-if` 模擬，詳見第 2 節註解。
@@ -11,55 +11,55 @@
 ## 一、為何走「雙手錘猛擊」＋ 終局雙藍本對比
 
 原 Mobalytics 參考攻略（`cyclone-duelist-build-leveling-starter`）採用「單手劍流血＋充能斬擊（Charged Slash）→ 旋風斬（Cyclone）」開荒；但在 PoE2 1.0 實戰中：
-1. `mas0ny1` 實測指出 1.0 初期 **Charged Slash 受 Ancestral Call 閃退 Bug 限制清圖**，因此直接轉向 **雙手錘（Mace）＋ 大地震擊（Sunder）** 路線。
-2. 您提供的 4 份 1.0 前段武器大師構築（[3.txt](pob/3.txt)、[4.txt](pob/4.txt)、[5.txt](pob/5.txt)、[6.txt](pob/6.txt)）全數走 **錘類猛擊（大地震擊 / 鍛造之錘 / 盾牆）**。
+1. 前段玩家實測（`mas0ny1` 等）指出 1.0 初期 **Charged Slash 受 Ancestral Call 閃退 Bug 限制清圖**，因此直接轉向 **雙手錘（Mace）＋ 大地震擊（Sunder）** 路線。
+2. 您提供的 4 份武器大師構築（[sotsunakuCoW](pob/sotsunakuCoW.txt)、[wednesdany](pob/wednesdany.txt)、[Labor_MAA](pob/Labor_MAA.txt)、[Prozuuuuu](pob/Prozuuuuu.txt)）全數走 **錘類猛擊（大地震擊 / 鍛造之錘 / 盾牆）**。
 3. 本攻略全程採「**錘系猛擊一貫制**」，讓您從 Act 1 到終局不必中途大洗武器類型。
 
 ### 參考 POB 一覽（`pob/`）
 
-| 檔案 | 職業／昇華 | 等級 | 用途 |
-| :--- | :--- | :---: | :--- |
-| [1.txt](pob/1.txt) | 戰士／奇塔弗工匠 | Lv97 | 戰士錘盾／戰吼參考（非武器大師） |
-| [2.txt](pob/2.txt) | 戰士／泰坦 | Lv96 | 泰坦錘系猛擊＋`兇猛怒吼`（階段 C Set 3 來源） |
-| [3.txt](pob/3.txt) | 決鬥者／武器大師 | Lv95 | 武器大師錘系構築參考 |
-| [4.txt](pob/4.txt) | 決鬥者／武器大師 | Lv95 | 防禦核心：`震波圖騰`快照、47% 格擋、`祭血術` |
-| [5.txt](pob/5.txt) | 決鬥者／武器大師 | Lv94 | 輸出核心：`限制之令`、`巨人之血`、`大地震擊` |
-| [6.txt](pob/6.txt) | 決鬥者／武器大師 | Lv90 | 無精魂 `岡姆的壯志` 路線（不建議長期停留） |
+| 檔案（原編號） | poe.ninja 角色頁 | 職業／昇華 | 等級 | 用途 |
+| :--- | :--- | :--- | :---: | :--- |
+| [TheWizardxSeadubs.txt](pob/TheWizardxSeadubs.txt) *(1)* | [Prec0cious-1317 / TheWizardxSeadubs](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/Prec0cious-1317/TheWizardxSeadubs) | 戰士／奇塔弗工匠 | Lv97 | 戰士錘盾／戰吼參考（非武器大師） |
+| [워리어쫄아요.txt](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt) *(2)* | [경로당틀니딱딱-2258 / 워리어쫄아요](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/%EA%B2%BD%EB%A1%9C%EB%8B%B9%ED%8B%80%EB%8B%88%EB%94%B1%EB%94%B1-2258/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94) | 戰士／泰坦 | Lv96 | 泰坦錘系猛擊＋`兇猛怒吼`（階段 C Set 3 來源） |
+| [sotsunakuCoW.txt](pob/sotsunakuCoW.txt) *(3)* | [BansheesVeil-4479 / sotsunakuCoW](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/BansheesVeil-4479/sotsunakuCoW) | 決鬥者／武器大師 | Lv95 | 武器大師錘系構築參考 |
+| [wednesdany.txt](pob/wednesdany.txt) *(4)* | [cclemon-4830 / wednesdany](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/cclemon-4830/wednesdany) | 決鬥者／武器大師 | Lv95 | 防禦核心：`震波圖騰`快照、47% 格擋、`祭血術` |
+| [Labor_MAA.txt](pob/Labor_MAA.txt) *(5)* | [labor-8920 / Labor_MAA](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/labor-8920/Labor_MAA) | 決鬥者／武器大師 | Lv94 | 輸出核心：`限制之令`、`巨人之血`、`大地震擊` |
+| [Prozuuuuu.txt](pob/Prozuuuuu.txt) *(6)* | [prozureofficial-4985 / Prozuuuuu](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/prozureofficial-4985/Prozuuuuu) | 決鬥者／武器大師 | Lv90 | 無精魂 `岡姆的壯志` 路線（不建議長期停留） |
 
-> 1.txt、2.txt 是戰士（Warrior）昇華，不是武器大師；本攻略以 3–6.txt 的武器大師構築為主，只有階段 C 的 Set 3 連線取自 2.txt。
+> 檔名已由原本的 `1.txt`～`6.txt` 改為對應的 poe.ninja 角色名（括號內為原始編號，1→6 依序對應上表）。TheWizardxSeadubs／워리어쫄아요 是戰士（Warrior）昇華，不是武器大師；本攻略以 sotsunakuCoW／wednesdany／Labor_MAA／Prozuuuuu 四份武器大師構築為主，只有階段 C 的 Set 3 連線取自 워리어쫄아요（泰坦）。
 
 ### 終局雙藍本實測對照（PoB2 `PinnacleSustained` 基準）
 
 | 藍本來源 | 等級 | 主力配置重點 | 綜合 DPS | Total EHP | 生命 | 護甲 / 格擋 | MaxHit (物/元/混) |
 | :--- | :---: | :--- | ---: | ---: | ---: | :---: | :---: |
-| 輸出核心（[5.txt](pob/5.txt) / Prozu 路線） | Lv94 | `大地震擊` + `鍛造之錘` + `限制之令` + `卡魯神器` | **257,386.4** | 9,619.4 | 2,060 | 6,794 / 30% | 2,960 / 6,038 / 9,586 |
-| 防禦核心（[4.txt](pob/4.txt) / mas0ny1 路線） | Lv95 | `震波圖騰`快照 + `煉獄戰吼` + 47% 格擋 + 2,817 血 | 80,345.8 | **23,758.3** | **2,817** | 10,251 / **47%** | **4,527 / 8,761** / 5,841 |
+| 輸出核心（[Labor_MAA](pob/Labor_MAA.txt)） | Lv94 | `大地震擊` + `鍛造之錘` + `限制之令` + `卡魯神器` | **257,386.4** | 9,619.4 | 2,060 | 6,794 / 30% | 2,960 / 6,038 / 9,586 |
+| 防禦核心（[wednesdany](pob/wednesdany.txt)） | Lv95 | `震波圖騰`快照 + `煉獄戰吼` + 47% 格擋 + 2,817 血 | 80,345.8 | **23,758.3** | **2,817** | 10,251 / **47%** | **4,527 / 8,761** / 5,841 |
 | 差距對比（`pob2 compare`） | — | Ref 相對 Main | `-68.8%` | **`+147.0%`** | +757 | 天賦樹 EHP `+79.1%` | — |
 
-> 上表為直接載入原檔、未補 +100 戰役精魂時的 `PinnacleSustained` 面板；[5.txt](pob/5.txt) 原檔只有 30/46 精魂保留。補滿 +100 精魂後 DPS／EHP 不變，但可依下一節的 127 精魂配置開啟更多常駐。
+> 上表為直接載入原檔、未補 +100 戰役精魂時的 `PinnacleSustained` 面板；[Labor_MAA](pob/Labor_MAA.txt) 原檔只有 30/46 精魂保留。補滿 +100 精魂後 DPS／EHP 不變，但可依下一節的 127 精魂配置開啟更多常駐。
 
 > **標註 `[PoB2未模拟]` 機制說明**：
 > PoB2 1.0 過渡樹目前尚未將 **武器大師昇華紅字**（`卡魯神器` 耗血 15% 轉附加物理傷＆魔力藥劑 Guard、`多重大師` 3 套武器組＋免費專精、`成長歲月`）、**猛擊餘震溢出（Surpassing Aftershock）** 與 **Set 2 震波圖騰快照減傷** 算入靜態面板。
-> **終局目標建議**：在「有精魂的高護甲金裝胸甲」基礎上，同時融合 **[5.txt](pob/5.txt) 的大地震擊輸出＆`限制之令`（常駐被包圍）** 與 **[4.txt](pob/4.txt) 的 Set 2 震波圖騰防禦快照＋高格擋／補滿抗性**（Set 3 的 `兇猛怒吼` 取自 [2.txt](pob/2.txt)）；**不建議**長期停留在無精魂的 `岡姆的壯志` 路線（[6.txt](pob/6.txt)）。
+> **終局目標建議**：在「有精魂的高護甲金裝胸甲」基礎上，同時融合 **[Labor_MAA](pob/Labor_MAA.txt) 的大地震擊輸出＆`限制之令`（常駐被包圍）** 與 **[wednesdany](pob/wednesdany.txt) 的 Set 2 震波圖騰防禦快照＋高格擋／補滿抗性**（Set 3 的 `兇猛怒吼` 取自 [워리어쫄아요](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt)）；**不建議**長期停留在無精魂的 `岡姆的壯志` 路線（[Prozuuuuu](pob/Prozuuuuu.txt)）。
 
 ---
 
 ## 二、PoB2 模擬復檢報告（修正原攻略 5 項實測差異）
 
-使用 `pob2`（`diagnose`、`spirit`、`tree inspect`、`what-if` 分級測試與武器組切換模擬）對本攻略與 [5.txt](pob/5.txt) / [4.txt](pob/4.txt) 復檢後，修正並標註以下 5 項關鍵實測結論：
+使用 `pob2`（`diagnose`、`spirit`、`tree inspect`、`what-if` 分級測試與武器組切換模擬）對本攻略與 [Labor_MAA](pob/Labor_MAA.txt) / [wednesdany](pob/wednesdany.txt) 復檢後，修正並標註以下 5 項關鍵實測結論：
 
 1. **精魂保留上限實測修正（100 戰役精魂 vs 127 實際全開需求）**
-   - 原文寫 Act 5 拿到 100 精魂後可開齊所有常駐技能；但以 `pob2` 在 [5.txt](pob/5.txt) 補滿 +100 戰役精魂（總計 146 精魂），再以 `pob2 spirit` 與武器組切換模擬核對後：
+   - 原文寫 Act 5 拿到 100 精魂後可開齊所有常駐技能；但以 `pob2` 在 [Labor_MAA](pob/Labor_MAA.txt) 補滿 +100 戰役精魂（總計 146 精魂），再以 `pob2 spirit` 與武器組切換模擬核對後：
    - 開啟 `灰燼之捷 (30)` + `戰爭之旗 Q20 (27)` + `緊急時刻 (30)` + `壓倒性的存在 (30)` + `清晰 I (10)` 總保留為 **127 精魂**（剩餘 19）。
    - **修正結論**：Act 5–6 **只有戰役 100 精魂** 時，上限為 **`灰燼之捷 (30)` + `壓倒性的存在 (30)` + `清晰 I (10)` + `緊急時刻 (30)` = 100 精魂**；若要多開 `戰爭之旗 (30)`，或在光環上串 `活力 I/II (20/40)`、`吞靈 I/II (15/30)`、`藥草學 I/II (15/30)`，必須在項鍊／胸甲補出 **+30 精魂** 或選用 `武器專精：深思`（+10% 精魂）。
 2. **`大地震擊（Sunder）` 魔力 OOM 紅線警示（`mana_oom_level_redline`）**
-   - `pob2 diagnose` 實測 [5.txt](pob/5.txt) 顯示：`大地震擊` 在 Lv20（6 連）單次耗魔高達 **257**（Lv16 為 190、Lv15 為 176、Lv10 為 117），且**升至 Lv21 即會斷魔（max sustainable delta: +0）**。
-   - **修正結論**：開荒至進異界前期**不要無腦把 `大地震擊` 升到超過自己魔力回得來的等級**，務必配戴物理吸魔詞綴＋`清晰 I`；若終局不願處理耗魔問題，請依 [4.txt](pob/4.txt) 路線轉型 **`祭血術（Blood Magic）`＋`卡魯神器`**（轉型前須確保生命回復／偷取足夠支撐耗血）。
+   - `pob2 diagnose` 實測 [Labor_MAA](pob/Labor_MAA.txt) 顯示：`大地震擊` 在 Lv20（6 連）單次耗魔高達 **257**（Lv16 為 190、Lv15 為 176、Lv10 為 117），且**升至 Lv21 即會斷魔（max sustainable delta: +0）**。
+   - **修正結論**：開荒至進異界前期**不要無腦把 `大地震擊` 升到超過自己魔力回得來的等級**，務必配戴物理吸魔詞綴＋`清晰 I`；若終局不願處理耗魔問題，請依 [wednesdany](pob/wednesdany.txt) 路線轉型 **`祭血術（Blood Magic）`＋`卡魯神器`**（轉型前須確保生命回復／偷取足夠支撐耗血）。
 3. **力量需求與 `多重大師` -20% 的精算對齊**
-   - `pob2` 對 [5.txt](pob/5.txt) 顯示 `Str 259/324 (-65)`；實算 `324 × 0.8 = 259.2`，正是因為 PoB2 未扣除 `多重大師` 的 `-20% 武術武器屬性需求`。
+   - `pob2` 對 [Labor_MAA](pob/Labor_MAA.txt) 顯示 `Str 259/324 (-65)`；實算 `324 × 0.8 = 259.2`，正是因為 PoB2 未扣除 `多重大師` 的 `-20% 武術武器屬性需求`。
    - **修正結論**：點 `巨人之血` 拿 `信仰之錘` 時，有 `多重大師` 的實際力量門檻是 **260 力量**（非 324）；但開荒期（Act 1–6）在未成型前依然**嚴禁提前點 `巨人之血`**。
-4. **分級模擬曲線（以 `5.txt` 套用階段等級／技能等級／戰役精魂之 `pob2 what-if` 實測）**
-   - *註：以下測試於 `pob2` 中保留 `5.txt` 裝備與天賦架構，僅調整角色等級、主技能 `大地震擊` 等級與當幕應得戰役精魂，用以驗證**命中率衰減、主技能耗魔曲線與血藍基礎成長**；實際開荒低等白藍裝之 DPS/EHP 會低於下表 `[PoB2未模拟低等裝備快照]`。*
+4. **分級模擬曲線（以 `Labor_MAA.txt` 套用階段等級／技能等級／戰役精魂之 `pob2 what-if` 實測）**
+   - *註：以下測試於 `pob2` 中保留 `Labor_MAA.txt` 裝備與天賦架構，僅調整角色等級、主技能 `大地震擊` 等級與當幕應得戰役精魂，用以驗證**命中率衰減、主技能耗魔曲線與血藍基礎成長**；實際開荒低等白藍裝之 DPS/EHP 會低於下表 `[PoB2未模拟低等裝備快照]`。*
 
 | 模擬檢查點 | 角色等級 | 主技能等級 | 戰役精魂累計 | Pinnacle 命中率 | Sunder 單次耗魔 | 基礎血/魔池 | PoB2 面板 DPS（含終局裝） |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | ---: |
@@ -80,7 +80,7 @@
 | **第 1 次昇華**<br>(Act 2 絲克瑪試煉) | **多重大師**<br>*(Manifold Master)* | 解鎖第 3 套武器組、**武術武器屬性需求 -20%**、每組免費選 1 個武器專精（開荒先選 **`武器專精：毀滅`** 擊殺得榮耀／戰吼多強化一次）。大幅緩解拿高階雙手錘的力量壓力。 | `[PoB2未模拟]` |
 | **第 2 次昇華**<br>(Act 3 混沌試煉) | **戰鬥傳統 → 卡魯神器**<br>*(Traditions of Combat: Karui)* | **+200 最大生命**、攻擊依生命消耗獲 15% 附加物理傷、**魔力藥劑提供 4 秒等量護盾（Guard）**。中後期存活率與平砍傷害質變。 | `[PoB2未模拟]` |
 | **第 3 次昇華**<br>(Act 4–5) | **成長歲月**<br>*(Formative Years)* | 依生存或輸出缺口擇一（常見選怒火減傷機制：受擊延遲扣血／生命偷取溢出）。 | `[PoB2未模拟]` |
-| **第 4 次昇華**<br>(Act 6 後 / 終局) | **防禦架勢 / 戰幫路線 / 專精補齊** | 若走圖騰＋高格擋防禦向（[4.txt](pob/4.txt)），可搭配 **`武器專精：深思`**（+15% 格擋率、+10% 精魂）與 **`武器專精：精確`**（+20% 冷卻恢復）；若走極限傷害（[5.txt](pob/5.txt)），可選 **`武器專精：信念`**（物理擊中幸運）。 | `[PoB2未模拟]` |
+| **第 4 次昇華**<br>(Act 6 後 / 終局) | **防禦架勢 / 戰幫路線 / 專精補齊** | 若走圖騰＋高格擋防禦向（[wednesdany](pob/wednesdany.txt)），可搭配 **`武器專精：深思`**（+15% 格擋率、+10% 精魂）與 **`武器專精：精確`**（+20% 冷卻恢復）；若走極限傷害（[Labor_MAA](pob/Labor_MAA.txt)），可選 **`武器專精：信念`**（物理擊中幸運）。 | `[PoB2未模拟]` |
 
 ---
 
@@ -126,7 +126,7 @@
   1. `Oriana's Dream` 擊敗 `Oriana, the Fractured` → **+2 武器組天賦**
   2. `The Ziggurat Refuge` 擊敗最終王 `The Beast` 找 Doryani → **+2 武器組天賦**
 - **六章永久總計**：`24 點武器組天賦` ｜ `100 精魂` ｜ `+10% 火/冰/電抗` ｜ `+20 生命 & +5% 最大生命` ｜ `+5% 最大魔力` ｜ `+1 護符欄位`。
-- **進異界轉型 5 步**：(1) 火/冰/電補滿 75% 且預留 +15%～+30% 溢抗；(2) 換高護甲＋帶精魂金裝胸甲（不穿無精魂 `岡姆的壯志`）；(3) 入手頭盔 `限制之令（Constricting Command）` 常駐被包圍；(4) 建置 Set 2（取自 [4.txt](pob/4.txt)）`震波圖騰`＋`煉獄戰吼` 快照與 Set 3（取自 [2.txt](pob/2.txt)）`兇猛怒吼`；(5) 力量達 **260+**（含 `多重大師`）再決定是否點 `巨人之血` 配塔盾，或決定是否轉 `祭血術`。
+- **進異界轉型 5 步**：(1) 火/冰/電補滿 75% 且預留 +15%～+30% 溢抗；(2) 換高護甲＋帶精魂金裝胸甲（不穿無精魂 `岡姆的壯志`）；(3) 入手頭盔 `限制之令（Constricting Command）` 常駐被包圍；(4) 建置 Set 2（取自 [wednesdany](pob/wednesdany.txt)）`震波圖騰`＋`煉獄戰吼` 快照與 Set 3（取自 [워리어쫄아요](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt)）`兇猛怒吼`；(5) 力量達 **260+**（含 `多重大師`）再決定是否點 `巨人之血` 配塔盾，或決定是否轉 `祭血術`。
 
 ---
 
@@ -139,7 +139,7 @@ flowchart LR
   S1["Act 1 (Lv 1-16)\n主攻: 轟動猛擊 + 七傷破\n輔助: 震波圖騰 / 煉獄戰吼\n精魂(30): 灰燼之捷"] --> S2["Act 2 (Lv 16-28)\n新增位移: 躍擊 (Lv22)\n連招: 躍擊壓暈 -> 七傷破引爆\n第1次昇華: 多重大師"]
   S2 --> S3["Act 3-4 (Lv 28-50)\n核心轉型 (Lv31 Tier 9):\n大地震擊 + 鍛造之錘\n精魂(60): 灰燼之捷 + 壓倒性的存在"]
   S3 --> S4["Act 5-6 (Lv 50-65)\n100 精魂常駐鏈:\n灰燼之捷(30) + 壓倒(30)\n+ 清晰I(10) + 緊急時刻(30)"]
-  S4 --> S5["Endgame (Lv 65-95+)\nSet 1 (5.txt): 大地震擊(6L) + 鍛造之錘\nSet 2 (4.txt): 震波圖騰減傷 + 煉獄戰吼快照\nSet 3 (2.txt): 兇猛怒吼破甲 (+戰爭之旗)"]
+  S4 --> S5["Endgame (Lv 65-95+)\nSet 1 (Labor_MAA): 大地震擊(6L) + 鍛造之錘\nSet 2 (wednesdany): 震波圖騰減傷 + 煉獄戰吼快照\nSet 3 (워리어쫄아요): 兇猛怒吼破甲 (+戰爭之旗)"]
 ```
 
 ### 5.2 各階段詳細寶石與輔助連線表（含孔數升級優先級）
@@ -170,23 +170,23 @@ flowchart LR
 | **常駐光環** | **壓倒性的存在** *(Tier 8)* | ① `清晰 I (+30%回魔)` *(若已轉祭血術則拔掉清晰)* | **30 + 10 = 40 精魂** |
 | **常駐保命** | **緊急時刻** *(Tier 8)* | ① `冷卻時間恢復 II (+40%冷卻)` *(Act 5 拿到 100 精魂後開啟)* | **30 精魂** |
 
-#### 階段 C：Endgame 終局完全體（Set 1 與常駐取自 [5.txt](pob/5.txt)，Set 2 取自 [4.txt](pob/4.txt)，Set 3 取自 [2.txt](pob/2.txt)）
+#### 階段 C：Endgame 終局完全體（Set 1 與常駐取自 [Labor_MAA](pob/Labor_MAA.txt)，Set 2 取自 [wednesdany](pob/wednesdany.txt)，Set 3 取自 [워리어쫄아요](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt)）
 
 | 武器組分工 | 技能配置 | 輔助寶石完整 6 連 / 輔助組 | 精魂 / 備註 |
 | :--- | :--- | :--- | :--- |
-| **Set 1（主攻清圖，5.txt）** | **大地震擊** (L20/Q20) | `盛怒 III` + `疾速攻擊 II` + `拳霸 II` + `沉重揮擊` + `分量` | 單發耗魔 257（注意斷魔紅線或配祭血術） |
-| **Set 1（爆發火裂，5.txt）** | **鍛造之錘** (L18/Q20) | `集中範圍` + `火焰同調` + `拳霸 III` + `盛怒鍛造 II` + (`元素武裝 II`) | 配煉獄戰吼炸開螺旋裂隙 |
-| **Set 1（位移收割，5.txt）** | **躍擊** (L18) | `疾速攻擊 II` + `盛怒 II` + `終止` | 進場＋觸發撲殺／低血斬殺 |
-| **Set 2（圖騰快照，4.txt）** | **震波圖騰** (L19) | `疾速攻擊 II` + `應急圖騰 II` + `堅韌圖騰 II` + `增幅光環 II` | 切 Set 2 插下拿護甲/全抗/23%轉傷給圖騰 |
-| **Set 2（戰吼快照，5.txt）** | **煉獄戰吼** (L18/Q20) | `憤怒戰吼` + `迴響戰吼` + `火焰專精` + `增幅光環 II` + (`冷卻恢復 II`) | 吃 Set 2 戰吼強化與餘震快照 |
-| **Set 3（破甲工具，2.txt）** | **兇猛怒吼** (L9/Q20) | `暴露戰吼` + `孜孜不倦` + `憤怒戰吼` + `效率 II` | 切 Set 3 破甲與吼出怒氣 |
+| **Set 1（主攻清圖，Labor_MAA）** | **大地震擊** (L20/Q20) | `盛怒 III` + `疾速攻擊 II` + `拳霸 II` + `沉重揮擊` + `分量` | 單發耗魔 257（注意斷魔紅線或配祭血術） |
+| **Set 1（爆發火裂，Labor_MAA）** | **鍛造之錘** (L18/Q20) | `集中範圍` + `火焰同調` + `拳霸 III` + `盛怒鍛造 II` + (`元素武裝 II`) | 配煉獄戰吼炸開螺旋裂隙 |
+| **Set 1（位移收割，Labor_MAA）** | **躍擊** (L18) | `疾速攻擊 II` + `盛怒 II` + `終止` | 進場＋觸發撲殺／低血斬殺 |
+| **Set 2（圖騰快照，wednesdany）** | **震波圖騰** (L19) | `疾速攻擊 II` + `應急圖騰 II` + `堅韌圖騰 II` + `增幅光環 II` | 切 Set 2 插下拿護甲/全抗/23%轉傷給圖騰 |
+| **Set 2（戰吼快照，Labor_MAA）** | **煉獄戰吼** (L18/Q20) | `憤怒戰吼` + `迴響戰吼` + `火焰專精` + `增幅光環 II` + (`冷卻恢復 II`) | 吃 Set 2 戰吼強化與餘震快照 |
+| **Set 3（破甲工具，워리어쫄아요）** | **兇猛怒吼** (L9/Q20) | `暴露戰吼` + `孜孜不倦` + `憤怒戰吼` + `效率 II` | 切 Set 3 破甲與吼出怒氣 |
 | **全局 / 增傷精魂** | **灰燼之捷** / **戰爭之旗** | 灰燼：`元素武裝 II` + `增幅光環 II`；戰旗：`增幅光環 I` + `延長持續時間 II` | 連同 `壓倒性的存在+清晰I` + `緊急時刻` 總計 **127 精魂**（胸甲/項鍊須補精魂） |
 
 ---
 
 ## 六、分階段被動天賦樹配置圖（對標 Mobalytics 第 6 節）
 
-> 下方天賦節點名稱與 `#NodeID` 皆由 `pob2 tree inspect` 與 `pob2 data tree` 實測核對自 [5.txt](pob/5.txt) 與 [4.txt](pob/4.txt)。
+> 下方天賦節點名稱與 `#NodeID` 皆由 `pob2 tree inspect` 與 `pob2 data tree` 實測核對自 [Labor_MAA](pob/Labor_MAA.txt) 與 [wednesdany](pob/wednesdany.txt)。
 
 ### 6.1 被動天賦樹路徑演進與雙分支配置圖
 
@@ -196,10 +196,10 @@ flowchart TD
   Core1 --> Core2["Act 4-5 機動與霸體核心 (Lv 40-58)\n#37276 Battle Trance 戰鬥迷神 (怒氣上限與加成)\n#14540 Unwavering Stance 烈士意志 (免疫輕微暈眩)\n周邊護甲輪盤與生命回復節點"]
   Core2 --> Split{"Act 6 -> Endgame 終局路線分流\n(依據胸甲/頭盔/武器組分配)"}
 
-  Split -->|"分支 A: 極限輸出與被包圍 (5.txt 路線)"| BranchA["裝備: 限制之令頭盔 (常駐被包圍)\n被包圍天賦群:\n#35028 In the Thick of It 刀山火海\n#2397 Last Stand 背水一戰\n#59208 Frantic Fighter 狂熱戰士\n#24766 Paranoia 偏執\n#17825 Tactical Retreat 戰術撤退\n#25711 Thrill of Battle 激戰熱血"]
+  Split -->|"分支 A: 極限輸出與被包圍 (Labor_MAA 路線)"| BranchA["裝備: 限制之令頭盔 (常駐被包圍)\n被包圍天賦群:\n#35028 In the Thick of It 刀山火海\n#2397 Last Stand 背水一戰\n#59208 Frantic Fighter 狂熱戰士\n#24766 Paranoia 偏執\n#17825 Tactical Retreat 戰術撤退\n#25711 Thrill of Battle 激戰熱血"]
   BranchA --> BranchA2["武器條件達標後 (Str >= 260 含多重大師):\n#32349 Giant's Blood 巨人之血\n(單手拿雙手錘 + 副手塔盾)\n插滿 3 個珠寶孔 (含水井之心鑽石)"]
 
-  Split -->|"分支 B: 圖騰快照與高格擋生存 (4.txt 路線)"| BranchB["Weapon Set 1/2 武器組天賦拆分 (30/30):\n戰吼核心輪盤:\n#35876 Admonisher 訓誡\n#38053 Deafening Cries 戰吼如雷\n#26070 Bolstering Yell 振奮吶喊\n#29762 Guttural Roar 刺耳吶喊\n#1169 Urgent Call 緊急呼喊 / #9187 Escalation 疾升"]
+  Split -->|"分支 B: 圖騰快照與高格擋生存 (wednesdany 路線)"| BranchB["Weapon Set 1/2 武器組天賦拆分 (30/30):\n戰吼核心輪盤:\n#35876 Admonisher 訓誡\n#38053 Deafening Cries 戰吼如雷\n#26070 Bolstering Yell 振奮吶喊\n#29762 Guttural Roar 刺耳吶喊\n#1169 Urgent Call 緊急呼喊 / #9187 Escalation 疾升"]
   BranchB --> BranchB2["盾牌格擋與無魔耗生存:\n#10500 Mighty Tower 巍峨高塔 / #45599 Lay Siege 重重圍困\n#45751 Colossal Shield 巨盾 / #5686 Chillproof 防冰緩\n#51749 Blood Magic 祭血術 (解決 257 耗魔紅線)"]
 ```
 
