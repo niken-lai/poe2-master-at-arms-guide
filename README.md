@@ -5,6 +5,9 @@
 > **結構對標**：格式與細節完整對齊 Mobalytics Starter Guide（含第 5 節「分階段技能寶石配置圖」與第 6 節「分階段被動天賦樹配置圖」），並已透過 **`pob2`** 完成分級模擬復檢。
 >
 > **最後復檢**：2026-12-15，`pob2 0.2.9`（engine pin `3d6df1a66009`）。終局對照表以直接載入 `pob/` 內 POB 的 `pob2 diagnose`／`pob2 compare` 為準；分級模擬曲線仍為 `what-if` 模擬，詳見第 2 節註解；清圖向天賦優化與逐點段樹見 6.3–6.4。
+>
+> **資料真源（本案唯一仲裁）**：所有數值、機制與開荒路線以 **pob4agents 的 `pob2`（PoE2 1.0）** 及官方匯出資料為準；攻略書寫、玩家 PoB、外部網站僅作候選輸入。若兩者衝突，**以 `pob2` 為準，並在文中列出差異**。
+> 依 `pob2` 的通報規則：`pob2` 未模擬的機制標 `[PoB2未模拟]`；1.0 尚未解包的項目（如 Act 5–6 的任務永久獎勵）標 `[待1.0解包]`／`[PENDING-UNPACK]`；未在客戶端實際載入的產出（如 `.build`）標「未驗證」。
 
 ---
 
@@ -29,6 +32,8 @@
 > 檔名已由原本的 `1.txt`～`6.txt` 改為對應的 poe.ninja 角色名（括號內為原始編號，1→6 依序對應上表）。TheWizardxSeadubs／워리어쪼아요 是戰士（Warrior）昇華，不是武器大師；本攻略以 sotsunakuCoW／wednesdany／Labor_MAA／Prozuuuuu 四份武器大師構築為主，只有階段 C 的 Set 3 連線取自 워리어쪼아요（泰坦）。
 >
 > 本次清圖向優化終局設定：[optimized-endgame.txt](pob/optimized-endgame.txt)（以 Labor_MAA 為基準，改動見 6.4）。
+>
+> **以 `pob2` 為準的界線**：上表 6 份都是「候選輸入」。每個節點 ID 已由 `pob2 tree inspect` 驗證（見 [tree/VERIFY.md](tree/VERIFY.md)）；但**它們的 DPS／EHP 只在該角色等級與裝備下有效**，不能直接當成開荒各階段數值，也不能拿來覆蓋 Act 1–6 的實測。任何與 `pob2` 衝突之處，以 `pob2` 輸出為準並在此列出差異。
 
 ### 終局雙藍本實測對照（PoB2 `PinnacleSustained` 基準）
 
@@ -90,6 +95,12 @@
 
 ## 四、Act 1–6 手把手劇情流程與必拿永久獎勵
 
+> **資料真源（pob4agents `pob2`，PoE2 1.0）**：本章的六章流程與「解包狀態」以 `pob2` 的 `poe2/skill/references/campaign-leveling.md` 為準：
+> - **六章戰役成立**：1.0 新增 Act 5–6（24 個新區域、18 個新獨特 Boss、20+ 新精英遭遇、120+ 新基底），EA 時期 Interludes 已移除，原在 Interludes 的角色被送回 **Kingsmarch** 續接 Act 5–6。
+> - **10 職業／27 昇華**：1.0 新增決鬥者（`The Knight`／`The Master at Arms`）與暗影（`The Assassin`／`The Infiltrator`）。
+> - **獎勵數值標註**：`pob2` 明列 **Act 5–6 各任務的永久精魂／天賦點／抗性獎勵數值，在 `TreeData/1_0` 與 `QuestRewards.lua` 解包前為 `[PENDING-UNPACK]`**。本指南 Act 5–6 段落列出的具體獎勵（`+40 精魂`、`+2 武器組天賦` 等）屬**攻略實測、非 `pob2` 量測值**，解包或遊戲內確認後以實測覆蓋。
+> - **不套用 EA 數字**：六章總計（24 點武器組天賦／100 精魂／+30% 三抗…）不得用 EA Interludes 的舊獎勵回推，`pob2` 未給出前視為攻略估算。
+
 ### Act 1：奧格姆 / Clearfell（Lv 1–16）
 - **玩法節奏**：雙手錘起手，用 `轟動猛擊` 砸怪堆累積暈眩值（看到怪物出現可重暈提示）→ 補 `七傷破` 引爆全場震波＋拿耐力球；打王前插 `震波圖騰` 與 `煉獄戰吼`。
 - **必拿永久獎勵**：
@@ -114,10 +125,14 @@
 
 ### Act 4：金司馬奇 / 卡魯群島（Lv 40–50）
 - **版本提醒**：PoE2 1.0 已刪除 Interludes，本幕結束後直接前往 Act 5 奧瑞亞。
+- **`pob2` 對照**：Interludes 六個任務（`Recruit the Ezomytes`／`Recruit the Maraketh`／`Recruit the Vaal`／`Clearing the Way`／`Howling Winds`／`Siege of Oriath`）已停用，Qimah 七柱地標加成也已移除（`campaign-leveling.md` §0）。
 - **玩法節奏**：更新 Lv40+ 高物理大傷雙手錘，將 `大地震擊` 與 `鍛造之錘` 用工匠石開到 **4 連以上**；天賦開始往 `烈士意志`、護甲／生命輪盤與戰吼冷卻節點延伸。
 - **必拿永久獎勵**：**+4 武器組天賦**、**+5% 最大魔力**、卡魯刺青/藥劑自選獎勵。
 
 ### Act 5：奧瑞亞廢墟 / Theopolis（Lv 50–58）
+
+> `[PENDING-UNPACK]`：`pob2` 尚未解包 `TreeData/1_0` 與 `QuestRewards.lua`，以下 Act 5 的永久獎勵數值**非 `pob2` 量測值**（攻略實測），解包後以 `pob2` 為準。
+
 - **必清支線與永久獎勵（勿漏！）**：
   1. `The Cisterns`（Slums of Theopolis 支線，*Restoring the Supply*）→ **+5% 最大生命**
   2. `The Grand Arena`（Plaza of Patrons 支線，擊敗 Thrax）→ **+2 武器組天賦**
@@ -126,6 +141,9 @@
 - **構築升級**：拿到 100 精魂後可開 **`灰燼之捷 (30)` + `壓倒性的存在 (30)` + `清晰 I (10)` + `緊急時刻 (30)` = 100 精魂**；解第 3 次昇華（`成長歲月`）。注意 Act 4–6 **沒有永久抗性獎勵**，務必靠裝備維持 60%–75% 三抗。
 
 ### Act 6：暮光教團 / 巨獸終局序幕（Lv 58–65）
+
+> `[PENDING-UNPACK]`：同 Act 5，Act 6 的永久獎勵數值同屬攻略實測，待 `pob2` 解包後校正。
+
 - **必拿永久獎勵**：
   1. `Oriana's Dream` 擊敗 `Oriana, the Fractured` → **+2 武器組天賦**
   2. `The Ziggurat Refuge` 擊敗最終王 `The Beast` 找 Doryani → **+2 武器組天賦**
@@ -337,6 +355,14 @@
 
 ### 6.4 清圖向天賦優化與 PoB2 模擬結果
 
+> **`pob2 tree plan` 對 6.3 的異議（以 `pob2` 為準，請知悉）**
+> 以 [Labor_MAA](pob/Labor_MAA.txt) 載入後執行 `pob2 tree plan`（metric = CombinedDPS，引擎預設路徑），`pob2` 把 6.3 目前採用的兩個叢集列為可剪：
+> - `[low_roi_detour] 戰鬥狂熱 [16347, 28304, 37276, 52373, 52556]`：可釋放 **5 點**，**DPS 0%／EHP −0.27%**。
+> - `[dead_twig] 為了戰鬥 [40121, 40321, 44424, 60598]`：可釋放 **4 點**，**DPS 0%／EHP 0%**（6.3 目前用到其中 `#40321`）。
+>
+> 也就是說：6.3 的「B 方案（戰吼迷神／怒氣上限）」在 `pob2` 的面板上**不產生 DPS 收益**（怒氣上限屬 `pob2` 靜態面板未反映的續航屬性）。要不要保留純屬手感取向——若你要嚴格以 `pob2` 為準，應改回 6.4.1 的清圖向優化樹，並把這 9 點投到 `pob2` 列出的高分節點（例如 **`面部攻擊` #57379（+2.1%/pt）**、**`劇烈爆發` #24630（+1.82%/pt）**、**`聲音賦予` #31373（+1.76%/pt）**、**`圍城` #45599（6 點，+1.66%/pt）**）。
+> 註：`pob2 tree plan` 同時回報 `[RED-TEXT-GATE]`（3 行核心紅字未確認），這些建議基於未確認紅字的靜態計算，實際以你在遊戲內的實測為最終依據。
+
 #### 6.4.1 終局樹優化（不依賴特定裝備或珠寶）
 
 以 [Labor_MAA](pob/Labor_MAA.txt) 為基準，POB2 原生實算（Lv94、`PinnacleSustained`、未計紅字）：
@@ -413,6 +439,13 @@
 在遊戲內 **Build Planner** 面板即可看到並匯入。匯入後只會套用「被動天賦＋已存技能群」，
 **不會**幫你配裝備或技能寶石等級；昇華點數（`多重大師`→`戰鬥傳統／卡魯神器`→`成長歲月`）仍請依第三節順序在試煉後自行點選。
 
+> **`pob2` 對 `.build` 的規定（`campaign-leveling.md` §4）**：交付 JSON `.build` 時
+> 1. 優先使用**原生匯出器**；自行產生 JSON 時須符合 [GGG Build Planner 格式](https://www.pathofexile.com/developer/docs/game#buildplanner)，並與同版本原生匯出的檔案比對結構。
+> 2. 天賦雜湊→`PassiveSkills` ID 須對照 [官方被動樹匯出](https://github.com/grindinggear/poe2-skilltree-export)；技能／輔助用**遊戲資料 ID**。
+> 3. 裝備提示只用 `inventory_slots`（如 `Weapon1`／`Boots1`／`Amulet1`），同槽不得重複；每章檔案每槽只給一個提示。
+> 4. JSON 合法、ID 正確、被動連通、章節對齊**都不等於客戶端一定認得**；只有實際載入或玩家確認後才能聲稱「可在遊戲內載入」。
+> 本指南的 7 份檔案目前只完成前三項與「被動連通」檢查，**尚未在客戶端載入**（見下方「未驗證」）。
+
 **已驗證項目**（`build/gen_buildplanner.py` → `build/buildplanner_report.json`）：
 
 - 被動 ID 全部對應 **GGG 官方天賦樹匯出**（`grindinggear/poe2-skilltree-export`）的字串 ID，無未知 ID、無重複。
@@ -443,6 +476,12 @@ Armor & Starter: "mov|m li|resist|s-s"
 ---
 
 ## 八、常見開荒卡關 QA
+
+> **已標註的 `pob2` 差異（以 `pob2` 為準）**
+> 1. **Act 4–6 的抗性**：QA 第 3 題寫「Act 4–6 無永久抗性獎勵」屬攻略推論；`pob2` 對 Act 5–6 任務獎勵為 `[PENDING-UNPACK]`，**不能據此斷言完全沒有抗性來源**，請以遊戲內任務欄與 `pob2` 解包後資料為準。
+> 2. **昇華紅字機制**：`卡魯神器`（耗血 15% 轉附加物理傷＋魔力藥劑 Guard）、`多重大師`（3 套武器組＋免費專精）、`猛擊餘震溢出` 等 `pob2` 目前未計入靜態面板，本指南一律標 `[PoB2未模拟]`，不做數值估算。
+> 3. **`大地震擊` 耗魔**：文中 Lv10 = 117、Lv20 = 257 等數字取自 `pob2 diagnose` 的 `mana_oom_level_redline` 實測，屬 `pob2` 量測值，可信；若你換了武器／輔助組，請重新跑 `pob2 diagnose` 取新值。
+> 4. **`pob/` 內的 6 份參考構築**：僅作「候選輸入」，每份都已在復核表（第 1 節）與 [tree/VERIFY.md](tree/VERIFY.md) 用 `pob2 tree inspect` 驗證節點一致；但**構築本身的 DPS/EHP 只在對應等級與裝備下成立**，不等於開荒各階段數值。
 
 1. **為什麼我裝備不了高階 `信仰之錘` 巨型重錘？**
    - 先檢查兩件事：(1) 第 1 次昇華是否已點出 `多重大師`（-20% 武術武器屬性需求，能把 324 降到 ~260）；(2) 是否在開荒期太早點了 `#32349 巨人之血`（需求變 3 倍）。進終局力量達標前請雙手拿錘，不要提前點 `巨人之血`。
