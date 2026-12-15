@@ -1,0 +1,560 @@
+{
+ "name": "Master at Arms - 終局清圖向優化 (Lv94, 124點)",
+ "author": "poe2-master-at-arms-guide",
+ "ascendancy": "Duelist1",
+ "passives": [
+  {
+   "id": "boss_slaying2_"
+  },
+  {
+   "id": "mace5"
+  },
+  {
+   "id": "attributes70"
+  },
+  {
+   "id": "AscendancyDuelist1Style1Choice2Small2"
+  },
+  {
+   "id": "attack21"
+  },
+  {
+   "id": "projectiles19"
+  },
+  {
+   "id": "mace6_"
+  },
+  {
+   "id": "fire61"
+  },
+  {
+   "id": "strength81"
+  },
+  {
+   "id": "attributes72"
+  },
+  {
+   "id": "being_surrounded13"
+  },
+  {
+   "id": "strength70"
+  },
+  {
+   "id": "warcries9"
+  },
+  {
+   "id": "area_attacks10"
+  },
+  {
+   "id": "melee65"
+  },
+  {
+   "id": "area_attacks17"
+  },
+  {
+   "id": "melee64"
+  },
+  {
+   "id": "being_surrounded1"
+  },
+  {
+   "id": "projectiles7"
+  },
+  {
+   "id": "attributes7"
+  },
+  {
+   "id": "boss_slaying10"
+  },
+  {
+   "id": "two_handed17"
+  },
+  {
+   "id": "being_surrounded6"
+  },
+  {
+   "id": "fire_penetration21"
+  },
+  {
+   "id": "enemies_on_low_life13"
+  },
+  {
+   "id": "warcries7_"
+  },
+  {
+   "id": "projectiles21_"
+  },
+  {
+   "id": "strength78_"
+  },
+  {
+   "id": "AscendancyDuelist1Style3Choice3Notable3"
+  },
+  {
+   "id": "two_handed15"
+  },
+  {
+   "id": "fire_penetration20"
+  },
+  {
+   "id": "mace13"
+  },
+  {
+   "id": "mace15"
+  },
+  {
+   "id": "melee57"
+  },
+  {
+   "id": "passive_keystone_unwavering_stance_"
+  },
+  {
+   "id": "mace12"
+  },
+  {
+   "id": "two_handed7"
+  },
+  {
+   "id": "attack38_"
+  },
+  {
+   "id": "attributes48"
+  },
+  {
+   "id": "melee63"
+  },
+  {
+   "id": "movement_speed11"
+  },
+  {
+   "id": "mace3"
+  },
+  {
+   "id": "being_surrounded21"
+  },
+  {
+   "id": "slow_attacks2_"
+  },
+  {
+   "id": "slow_attacks10"
+  },
+  {
+   "id": "area_attacks30"
+  },
+  {
+   "id": "strength67"
+  },
+  {
+   "id": "dexterity13"
+  },
+  {
+   "id": "attributes85"
+  },
+  {
+   "id": "being_surrounded4"
+  },
+  {
+   "id": "being_surrounded14"
+  },
+  {
+   "id": "strength103"
+  },
+  {
+   "id": "being_surrounded22"
+  },
+  {
+   "id": "two_handed18"
+  },
+  {
+   "id": "being_surrounded10"
+  },
+  {
+   "id": "warcries24"
+  },
+  {
+   "id": "jewel_slot1956"
+  },
+  {
+   "id": "strength69"
+  },
+  {
+   "id": "AscendancyDuelist1Style1Choice2Small1"
+  },
+  {
+   "id": "strength64"
+  },
+  {
+   "id": "strength85"
+  },
+  {
+   "id": "attributes17_"
+  },
+  {
+   "id": "strength36"
+  },
+  {
+   "id": "AscendancyDuelist1StyleSelection1"
+  },
+  {
+   "id": "warcries12"
+  },
+  {
+   "id": "being_surrounded2"
+  },
+  {
+   "id": "area_attacks62"
+  },
+  {
+   "id": "passive_keystone_giants_blood"
+  },
+  {
+   "id": "two_handed6"
+  },
+  {
+   "id": "AscendancyDuelist1Style1Choice1Notable2"
+  },
+  {
+   "id": "AscendancyDuelist1Style1Choice1Small3"
+  },
+  {
+   "id": "AscendancyDuelist1StyleSelection3"
+  },
+  {
+   "id": "being_surrounded9"
+  },
+  {
+   "id": "area_attacks31"
+  },
+  {
+   "id": "warcries21"
+  },
+  {
+   "id": "slow_attacks3"
+  },
+  {
+   "id": "area_attacks15"
+  },
+  {
+   "id": "enemies_on_low_life6"
+  },
+  {
+   "id": "area_attacks16_"
+  },
+  {
+   "id": "boss_slaying4"
+  },
+  {
+   "id": "warcries19_"
+  },
+  {
+   "id": "boosted_skills14"
+  },
+  {
+   "id": "boosted_skills4"
+  },
+  {
+   "id": "projectiles28_"
+  },
+  {
+   "id": "fire_penetration27"
+  },
+  {
+   "id": "jewel_slot1985"
+  },
+  {
+   "id": "projectiles4__"
+  },
+  {
+   "id": "boosted_skills3"
+  },
+  {
+   "id": "duelist_mercenary_notable2"
+  },
+  {
+   "id": "enemies_on_low_life9_"
+  },
+  {
+   "id": "slow_attacks5"
+  },
+  {
+   "id": "AscendancyDuelist1Style1Choice1Small2"
+  },
+  {
+   "id": "being_surrounded15"
+  },
+  {
+   "id": "two_handed14"
+  },
+  {
+   "id": "two_handed5_"
+  },
+  {
+   "id": "projectiles20"
+  },
+  {
+   "id": "attributes30_"
+  },
+  {
+   "id": "dexterity30_"
+  },
+  {
+   "id": "AscendancyDuelist1Style3Choice3Notable1"
+  },
+  {
+   "id": "AscendancyDuelist1ThreeWeaponSetsNode_"
+  },
+  {
+   "id": "area_attacks60"
+  },
+  {
+   "id": "warcries8"
+  },
+  {
+   "id": "strength71"
+  },
+  {
+   "id": "two_handed20"
+  },
+  {
+   "id": "dexterity79"
+  },
+  {
+   "id": "mace8"
+  },
+  {
+   "id": "warcries20"
+  },
+  {
+   "id": "attributes71"
+  },
+  {
+   "id": "strength83"
+  },
+  {
+   "id": "strength82"
+  },
+  {
+   "id": "strength80"
+  },
+  {
+   "id": "melee58"
+  },
+  {
+   "id": "jewel_slot1971"
+  },
+  {
+   "id": "dexterity77"
+  },
+  {
+   "id": "attributes42"
+  },
+  {
+   "id": "AscendancyDuelist1Style3Choice2Notable3"
+  },
+  {
+   "id": "attributes32"
+  },
+  {
+   "id": "being_surrounded7"
+  },
+  {
+   "id": "attributes8_"
+  },
+  {
+   "id": "projectiles6__"
+  },
+  {
+   "id": "being_surrounded24"
+  },
+  {
+   "id": "area_attacks14"
+  },
+  {
+   "id": "strength65_"
+  },
+  {
+   "id": "attributes5"
+  },
+  {
+   "id": "projectiles18"
+  },
+  {
+   "id": "boosted_skills15"
+  },
+  {
+   "id": "enemies_on_low_life5"
+  },
+  {
+   "id": "movement_speed8_"
+  },
+  {
+   "id": "warcries23"
+  },
+  {
+   "id": "AscendancyDuelist1Start"
+  },
+  {
+   "id": "attributes6"
+  },
+  {
+   "id": "strength68"
+  },
+  {
+   "id": "strength37"
+  },
+  {
+   "id": "boss_slaying7"
+  },
+  {
+   "id": "strength84"
+  },
+  {
+   "id": "melee59_"
+  }
+ ],
+ "skills": [
+  {
+   "id": "Metadata/Items/Gems/SkillGemWeaponmasterTriggeredBladePillar",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemFireInfusion"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemColdPenetration"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemGalvanisingBladesTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemDemolisherTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemSunder",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemRageThree"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemFistOfWarTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemHeavySwing"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemHeft"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemForgeHammer",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemConcentratedEffect"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemFireInfusion"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemFistOfWarThree"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemRageforgedTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemInfernalCry",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemRagingCry"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemEchoingCry"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemFireMastery"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemIntimidate",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemCloseCombatTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemSharpenedBlades"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemHeft"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemLeapSlam",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemRageTwo"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemCadence"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemWarBanner",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemTimeOfNeed",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemIngenuityTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemOverwhelmingPresence",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemClarity"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemShieldBlock"
+  }
+ ]
+}

@@ -400,6 +400,32 @@ Movement Speed bonus from Sprinting is halved |
 - **面板不反映但對清圖有用者**：`Strikes deal Splash Damage`、`8% increased Area of Effect`、`40% increased Area of Effect for Attacks`；custom-mod 解析成功但 CombinedDPS 不變，因此只用於清圖取捨，不列入 DPS 增益。
 - **無法解析者**：`Split the Earth` 與錘餘震機率、`煉獄戰吼` 的 exert／combust 重疊、部分裝備紅字（貝伊拉的悲痛、卓越魔力藥劑、儀式通道、信仰之錘）標 `[PoB2未模拟]`。因「不綁定裝備及珠寶」，裝備紅字不作為優化前提。完整清單可用 `pob2 diagnose --all-red` 重現。
 
+### 6.5 遊戲內 Build Planner 檔案（`.build`，Act 1–6 ＋ 終局）
+
+`buildplanner/` 目錄提供可直接放進遊戲 **Build Planner** 資料夾的 JSON（GGG 官方 Build Planner 格式，`ascendancy = Duelist1`／武器大師），內容就是上表 6.3 的逐幕累積點法與 6.4 的清圖向終局樹：
+
+| 檔案 | 等級 | 主天賦點 | 內容 |
+| :--- | :---: | ---: | :--- |
+| [Act 1 (19 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2016%20-%20Act%201%20(19%20pts)%20-%20Guide.build) | Lv16 | 19 | 6.3 第 1–19 點 |
+| [Act 2 (35 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2028%20-%20Act%202%20(35%20pts)%20-%20Guide.build) | Lv28 | 35 | 6.3 第 1–35 點（累積） |
+| [Act 3 (51 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2040%20-%20Act%203%20(51%20pts)%20-%20Guide.build) | Lv40 | 51 | 6.3 第 1–51 點（累積） |
+| [Act 4 (65 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2050%20-%20Act%204%20(65%20pts)%20-%20Guide.build) | Lv50 | 65 | 6.3 第 1–65 點（累積） |
+| [Act 5 (77 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2058%20-%20Act%205%20(77%20pts)%20-%20Guide.build) | Lv58 | 77 | 6.3 第 1–77 點（累積） |
+| [Act 6 (88 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2065%20-%20Act%206%20(88%20pts)%20-%20Guide.build) | Lv65 | 88 | 6.3 第 1–88 點（累積，進異界前） |
+| [Endgame ClearSpeed](buildplanner/Master%20at%20Arms%20-%20Level%2094%20-%20Endgame%20ClearSpeed%20-%20Guide.build) | Lv94 | 136 節點 | 6.4.1 清圖向優化樹（`pob/optimized-endgame.txt`，含昇華與武器組節點） |
+
+**使用方式**：把 `.build` 檔複製到
+`C:\Users\<使用者>\Documents\My Games\Path of Exile 2\BuildPlanner\`（本機已放置一份），
+在遊戲內 **Build Planner** 面板即可看到並匯入。匯入後只會套用「被動天賦＋已存技能群」，
+**不會**幫你配裝備或技能寶石等級；昇華點數（`多重大師`→`戰鬥傳統／卡魯神器`→`成長歲月`）仍請依第三節順序在試煉後自行點選。
+
+**已驗證項目**（`build/gen_buildplanner.py` → `build/buildplanner_report.json`）：
+
+- 被動 ID 全部對應 **GGG 官方天賦樹匯出**（`grindinggear/poe2-skilltree-export`）的字串 ID，無未知 ID、無重複。
+- 每一份的節點都與決鬥者起始點 `duelist597` 連通，且 6.3 的點選順序每一步都與已配置節點相鄰。
+- Act 1–6 檔案僅含主天賦樹節點（19/35/51/65/77/88）；終局檔含 `optimized-endgame.txt` 的 136 個節點（含昇華與武器組節點）與 Labor_MAA 的 11 組技能。
+- **未驗證**：尚未在遊戲客戶端內實際載入這 7 份檔案（本機沒有可自動化測試的遊戲環境）；若匯入時遊戲提示節點無效，請回報節點 ID。
+
 ---
 
 ## 七、開荒商人搜裝正則（Vendor Search Regexes）

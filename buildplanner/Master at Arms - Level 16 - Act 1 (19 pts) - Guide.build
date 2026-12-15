@@ -1,0 +1,65 @@
+{
+ "name": "Master at Arms - Act 1 (Lv16, 19點) 開荒攻略",
+ "author": "poe2-master-at-arms-guide",
+ "ascendancy": "Duelist1",
+ "passives": [
+  {
+   "id": "projectiles18"
+  },
+  {
+   "id": "projectiles19"
+  },
+  {
+   "id": "projectiles20"
+  },
+  {
+   "id": "projectiles21_"
+  },
+  {
+   "id": "duelist_mercenary_notable2"
+  },
+  {
+   "id": "projectiles7"
+  },
+  {
+   "id": "projectiles6__"
+  },
+  {
+   "id": "projectiles28_"
+  },
+  {
+   "id": "projectiles4__"
+  },
+  {
+   "id": "dexterity30_"
+  },
+  {
+   "id": "strength37"
+  },
+  {
+   "id": "attributes30_"
+  },
+  {
+   "id": "dexterity13"
+  },
+  {
+   "id": "movement_speed8_"
+  },
+  {
+   "id": "movement_speed11"
+  },
+  {
+   "id": "attributes42"
+  },
+  {
+   "id": "strength82"
+  },
+  {
+   "id": "dexterity79"
+  },
+  {
+   "id": "strength81"
+  }
+ ],
+ "skills": []
+}

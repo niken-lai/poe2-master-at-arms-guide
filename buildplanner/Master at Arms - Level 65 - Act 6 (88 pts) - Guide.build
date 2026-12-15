@@ -1,0 +1,272 @@
+{
+ "name": "Master at Arms - Act 6 (Lv65, 88點) 開荒攻略",
+ "author": "poe2-master-at-arms-guide",
+ "ascendancy": "Duelist1",
+ "passives": [
+  {
+   "id": "projectiles18"
+  },
+  {
+   "id": "projectiles19"
+  },
+  {
+   "id": "projectiles20"
+  },
+  {
+   "id": "projectiles21_"
+  },
+  {
+   "id": "duelist_mercenary_notable2"
+  },
+  {
+   "id": "projectiles7"
+  },
+  {
+   "id": "projectiles6__"
+  },
+  {
+   "id": "projectiles28_"
+  },
+  {
+   "id": "projectiles4__"
+  },
+  {
+   "id": "dexterity30_"
+  },
+  {
+   "id": "strength37"
+  },
+  {
+   "id": "attributes30_"
+  },
+  {
+   "id": "dexterity13"
+  },
+  {
+   "id": "movement_speed8_"
+  },
+  {
+   "id": "movement_speed11"
+  },
+  {
+   "id": "attributes42"
+  },
+  {
+   "id": "strength82"
+  },
+  {
+   "id": "dexterity79"
+  },
+  {
+   "id": "strength81"
+  },
+  {
+   "id": "strength83"
+  },
+  {
+   "id": "attributes7"
+  },
+  {
+   "id": "strength84"
+  },
+  {
+   "id": "strength85"
+  },
+  {
+   "id": "attributes85"
+  },
+  {
+   "id": "strength71"
+  },
+  {
+   "id": "attributes6"
+  },
+  {
+   "id": "strength70"
+  },
+  {
+   "id": "strength69"
+  },
+  {
+   "id": "attributes71"
+  },
+  {
+   "id": "strength67"
+  },
+  {
+   "id": "strength68"
+  },
+  {
+   "id": "attributes48"
+  },
+  {
+   "id": "attributes32"
+  },
+  {
+   "id": "warcries19_"
+  },
+  {
+   "id": "warcries23"
+  },
+  {
+   "id": "warcries24"
+  },
+  {
+   "id": "warcries20"
+  },
+  {
+   "id": "warcries21"
+  },
+  {
+   "id": "strength65_"
+  },
+  {
+   "id": "mace3"
+  },
+  {
+   "id": "mace5"
+  },
+  {
+   "id": "mace6_"
+  },
+  {
+   "id": "mace13"
+  },
+  {
+   "id": "mace12"
+  },
+  {
+   "id": "mace15"
+  },
+  {
+   "id": "passive_keystone_unwavering_stance_"
+  },
+  {
+   "id": "warcries9"
+  },
+  {
+   "id": "warcries7_"
+  },
+  {
+   "id": "warcries8"
+  },
+  {
+   "id": "warcries12"
+  },
+  {
+   "id": "strength36"
+  },
+  {
+   "id": "two_handed7"
+  },
+  {
+   "id": "two_handed5_"
+  },
+  {
+   "id": "two_handed6"
+  },
+  {
+   "id": "two_handed20"
+  },
+  {
+   "id": "two_handed15"
+  },
+  {
+   "id": "two_handed17"
+  },
+  {
+   "id": "enemies_on_low_life13"
+  },
+  {
+   "id": "melee57"
+  },
+  {
+   "id": "attack38_"
+  },
+  {
+   "id": "slow_attacks2_"
+  },
+  {
+   "id": "strength103"
+  },
+  {
+   "id": "strength64"
+  },
+  {
+   "id": "attributes17_"
+  },
+  {
+   "id": "area_attacks15"
+  },
+  {
+   "id": "boosted_skills4"
+  },
+  {
+   "id": "being_surrounded15"
+  },
+  {
+   "id": "two_handed14"
+  },
+  {
+   "id": "mace8"
+  },
+  {
+   "id": "dexterity77"
+  },
+  {
+   "id": "attack21"
+  },
+  {
+   "id": "area_attacks10"
+  },
+  {
+   "id": "fire_penetration21"
+  },
+  {
+   "id": "being_surrounded21"
+  },
+  {
+   "id": "being_surrounded14"
+  },
+  {
+   "id": "two_handed18"
+  },
+  {
+   "id": "slow_attacks3"
+  },
+  {
+   "id": "boosted_skills14"
+  },
+  {
+   "id": "melee58"
+  },
+  {
+   "id": "attributes8_"
+  },
+  {
+   "id": "attributes5"
+  },
+  {
+   "id": "enemies_on_low_life5"
+  },
+  {
+   "id": "boss_slaying2_"
+  },
+  {
+   "id": "attributes70"
+  },
+  {
+   "id": "being_surrounded13"
+  },
+  {
+   "id": "area_attacks17"
+  },
+  {
+   "id": "fire_penetration20"
+  },
+  {
+   "id": "area_attacks62"
+  }
+ ],
+ "skills": []
+}
