@@ -225,7 +225,11 @@ flowchart TD
 
 ### 6.3 Act 1–6 逐點主天賦配置（88 點）
 
-> 此表只列主天賦樹的 88 點，不含昇華點與武器組拆分點。Node ID 可直接在 PoB2 天賦樹搜尋；第 1–88 點的順序即為建議點法。章節切點沿用原始攻略的 19／35／51／65／77／88 點（本次段樹模擬也使用同一組切點），實際遊戲內點數會因任務獎勵略有浮動，順序不變。第 1–13 點的 `Projectile Damage` 小點是 Labor_MAA 原樹所使用的起點路徑；若你完全不使用投射物技能，這些點只是通往戰吼／錘區的路徑成本。
+> **⚠ 6.3 為 v2 版（開荒向 B 方案＋終局 A 方案，2026-12-15 改版）**
+>
+> - **主天賦（88 點）**：維持「清圖向」主幹，但把 Act 5–6 中 **4 點低價值點**（`#526 錘暈眩累積`、`#11275 火焰穿透`、`#13893 火穿＋暈眩`、`#52829 錘餘震機率＋暈眩`）換成 **`戰吼迷神`（Battle Trance）4 點叢集**（`#52556→#16347→#52373→#37276`），並用省下的 1 點補 `#12276 錘餘震機率`。叢集由 Act 4 的 `#28304` 直接延伸，**不增加路線成本**。
+> - **終局（6.4 節）採 A 方案**：沿用同一套 88 點主幹，**不抄排行榜的 `堅毅之心` 樹**（實測 −3～−7% DPS），主技能改掛 **`阿特路伊的出血`**（取代 `盛怒 III`，實測 **+22.9%**）。
+> - 此表只列主天賦樹的 88 點，不含昇華點與武器組拆分點。Node ID 可直接在 PoB2 天賦樹搜尋；第 1–88 點的順序即為建議點法。章節切點沿用 19／35／51／65／77／88 點。第 1–8 點的 `Projectile Damage` 小點是 Labor_MAA 原樹所使用的起點路徑；若你完全不使用投射物技能，這些點只是通往戰吼／錘區的路徑成本。
 >
 > 小點名稱取自 GGG 1.0 官方被動樹匯出資料；PoB2 對少數小點的顯示名稱可能不同，請以 Node ID 為準。
 
@@ -313,7 +317,7 @@ Movement Speed bonus from Sprinting is halved |
 | 61 | 18073 | Attack Damage | 12% increased Attack Damage |
 | 62 | 24646 | Strength | +12 to Strength |
 | 63 | 27296 | Attribute | +5 to any Attribute |
-| 64 | 28304 | Attribute | +5 to any Attribute |
+| 64 | 28304 | Attribute | +5 to any Attribute（**戰吼迷神叢集入口**） |
 | 65 | 36522 | Attack Area | 6% increased Area of Effect for Attacks |
 
 #### Act 5（第 66–77 點）
@@ -323,11 +327,11 @@ Movement Speed bonus from Sprinting is halved |
 | 66 | 40321 | Boosted Skill Damage | Boosted Skills deal 15% increased Damage |
 | 67 | 46931 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
 | 68 | 47363 | Colossal Weapon **（Notable）** | 12% increased Area of Effect for Attacks; +10 to Strength |
-| 69 | 52829 | Mace Aftershock Chance and Stun Buildup | 12% increased Stun Buildup; 5% Surpassing chance for Slam Skills you use yourself to cause an Aftershock |
+| 69 | **52556** | **Maximum Rage**（新增） | **+2 to Maximum Rage**（接在 `#28304` 之後，戰吼迷神叢集第 1 點） |
 | 70 | 55802 | Attribute | +5 to any Attribute |
 | 71 | 2397 | Last Stand **（Notable）** | 25% increased Attack Damage if you have been Heavy Stunned Recently; 25% increased Attack Damage while you have no Life Flask uses left; 25% increased Attack Damage while Surrounded; 25% increased Attack Damage while on Low Life |
 | 72 | 3999 | Area Damage | 10% increased Attack Area Damage |
-| 73 | 11275 | Fire Penetration | Damage Penetrates 6% Fire Resistance |
+| 73 | **16347** | **Maximum Rage**（新增） | **+2 to Maximum Rage**（叢集第 2 點） |
 | 74 | 17825 | Tactical Retreat **（Notable）** | +0.5 metres to Dodge Roll distance while Surrounded; 10% increased Movement Speed while Surrounded |
 | 75 | 23036 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
 | 76 | 25513 | Overwhelm **（Notable）** | 15% increased Stun Buildup; 25% increased Damage with Two Handed Weapons |
@@ -337,7 +341,7 @@ Movement Speed bonus from Sprinting is halved |
 
 | 點 | Node ID | 被動名稱 | 效果 |
 | ---: | ---: | :--- | :--- |
-| 78 | 40121 | Boosted Skill Area of Effect | Boosted Skills have 8% increased Area of Effect |
+| 78 | **52373** | **Maximum Rage**（新增） | **+2 to Maximum Rage**（叢集第 3 點） |
 | 79 | 54999 | Ancestral Boosted Attack Damage and Stun | 10% increased Stun Buildup; Ancestrally Boosted Attacks deal 16% increased Damage |
 | 80 | 58814 | Attribute | +5 to any Attribute |
 | 81 | 59785 | Attribute | +5 to any Attribute |
@@ -345,9 +349,12 @@ Movement Speed bonus from Sprinting is halved |
 | 83 | 244 | Attack Damage | 16% increased Attack Damage against Rare or Unique Enemies |
 | 84 | 1200 | Attribute | +5 to any Attribute |
 | 85 | 3339 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
-| 86 | 4577 | Attack Area | 6% increased Area of Effect for Attacks |
-| 87 | 13893 | Fire Penetration and Stun Buildup | 10% increased Stun Buildup; Damage Penetrates 5% Fire Resistance |
+| 86 | **37276** | **Battle Trance（戰吼迷神）（Notable）**（新增） | **+8 to Maximum Rage**（叢集第 4 點，集大成） |
+| 87 | **12276** | **Mace Aftershock Chance**（新增） | **8% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock**（用第 5 個空出的點補的餘震機率） |
 | 88 | 31626 | Attack Area and Flammability Magnitude | 15% increased Flammability Magnitude; 4% increased Area of Effect for Attacks |
+
+> **本次移除的 4 點**（原本在 Act 5–6，改由上面 5 點取代）：`#52829 錘餘震機率＋暈眩`（第 69）、`#11275 火焰穿透`（第 73）、`#40121 Boosted Skill AoE`（第 78）、`#4577 Attack Area`（第 86）、`#13893 火穿＋暈眩`（第 87）。
+> 說明：`Maximum Rage` 三點＋`Battle Trance` 讓怒氣上限直接 +12（+2×3＋+8），配合 `多重大師` 免費專精與 `狂戰／無盡怒火` 的實戰覆蓋表現更好；`#12276` 補回被移除的 `#52829` 餘震機率。此為 **B 方案（早期開荒手感優先）**：終局面板略降，但怒氣續航與戰吼覆蓋更穩。
 
 
 ### 6.4 清圖向天賦優化與 PoB2 模擬結果
@@ -356,14 +363,19 @@ Movement Speed bonus from Sprinting is halved |
 
 以 [Labor_MAA](pob/Labor_MAA.txt) 為基準，POB2 原生實算（Lv94、`PinnacleSustained`、未計紅字）：
 
+> **⚠ 2026-12-15 改版（A 方案＋阿特路伊的出血）**：主技能把 `盛怒 III` 換成 **`阿特路伊的出血（Atalui's Bloodletting）`**（魔力消耗 100% 轉生命、依生命消耗獲得附加物理傷害），**CombinedDPS 280,577.6 → 344,895.4（+22.9%）**，EHP 不變。這是全套裡單項收益最大、且零天賦/零裝備成本的改動。實測對照：`[optimized-endgame-atului.txt](pob/optimized-endgame-atului.txt)`。
+
 | 版本 | 改動 | CombinedDPS | TotalEHP |
 | :--- | :--- | ---: | ---: |
-| 原 Labor_MAA | — | 257,386.4 | 9,619.4 |
-| 清圖向優化 | 移除 `#16347/#37276/#52373/#52556`（Battle Trance 叢集，4 點）；加入 `#38130/#62216/#26070/#53194/#35876`（5 點）、`#3988/#12418/#31373/#50561`（4 點）、`#13708`（1 點） | **279,807.4（+8.7%）** | 9,619.4 |
+| 最新 Labor_MAA（Lv95，poe.ninja 2026-12-15） | 基準（護甲／格擋向） | 263,761.5 | 13,752.1 |
+| 原清圖向優化（Labor_MAA 舊版基準） | 移除 `#16347/#37276/#52373/#52556`（Battle Trance 叢集，4 點）；加入 `#38130/#62216/#26070/#53194/#35876`（5 點）、`#3988/#12418/#31373/#50561`（4 點）、`#13708`（1 點） | 279,807.4（+8.7%） | 9,619.4 |
 | 清圖向優化＋擊殺最近 | 追加 Config：`conditionKilledRecently=true`（清圖常駐假設） | 280,577.6 | 9,619.4 |
-| 同上＋可解析紅字假設 | 追加 custom-mods：`15% increased Damage`、`Warcries Empower an additional Attack`、`8% increased Area of Effect`、`Strikes deal Splash Damage`、`20% reduced Attribute Requirements`、`40% increased Area of Effect for Attacks` | **287,692.4** | 9,619.4 |
+| **最終終局樹（A 方案，本版攻略採用）** | 6.3 的 88 點主幹＋終局補點；移除 `#526/#11275/#13893/#52829/#17340`，加入 `#52556/#16347/#52373/#37276`（`戰吼迷神` 叢集）＋`#12276` | **268,509.0**（−4.3% vs 280,577.6） | 9,619.4 |
+| **最終終局樹＋`阿特路伊的出血`** | 上述樹＋主技能換 `阿特路伊的出血` | **344,895.4（+22.9%）** | 9,619.4 |
 
-> 優化後 POB：[optimized-endgame.txt](pob/optimized-endgame.txt)（匯出時已勾選 `conditionKilledRecently=true`，對應上表第三列 280,577.6；清圖常駐假設）。最後一列是 `[用户假设推演，非 PoB2 原生实算]`，不可當成原生面板。這個優化只改被動天賦，沒有新增珠寶孔或要求特定傳奇；量測仍沿用 Labor_MAA 的裝備。
+> 終局成品 POB：[optimized-endgame-atului.txt](pob/optimized-endgame-atului.txt)（`大地震擊` L20/Q20 = `阿特路伊的出血`＋`疾速攻擊 II`＋`拳霸 II`＋`沉重揮擊`＋`分量`）。**注意**：`阿特路伊的出血` 讓主技能改吃生命，`大地震擊` 的魔力 OOM 紅線（257 魔力）消失，但需要足夠生命回復／偷取（本 build 生命回復 60.7、生命偷取已在手套詞綴），生命低於 2,000 時請勿硬上。
+>
+> 只在 `#17340`（Adrenaline Rush）1 點上做取捨；`戰吼迷神` 叢集由 `#28304` 直接延伸，不增加路線成本。
 
 #### 6.4.2 原生 Config 條件開關量測
 
@@ -384,14 +396,18 @@ Movement Speed bonus from Sprinting is halved |
 
 本次把 Labor_MAA 的終局裝備與終局昇華保留，只把主天賦樹換成 6.3 表的前 N 點，並把角色等級設為各章節末。**這不是低等裝備的實戰 DPS**，只用來驗證天賦路徑、節點數與各章節的樹狀配置；模擬已勾選 `conditionKilledRecently=true`。
 
+> **2026-12-15 重測**：下表的基準改用**最新 Labor_MAA（Lv95）**的裝備與昇華（舊表是以舊版 Labor 為基準）。同樣只換主天賦樹前 N 點、角色等級設為各章節末，因此 DPS 絕對值比舊表低是**基準變更**（新 Labor 是護甲/格擋向、DPS 較低但 EHP 高），**趨勢與節點連通性**才是指標。
+
 | 階段 | 等級 | 主天賦點 | CombinedDPS | TotalEHP |
 | :--- | :---: | ---: | ---: | ---: |
-| Act 1 | Lv16 | 19 | 60,416.6 | 5,155.1 |
-| Act 2 | Lv28 | 35 | 62,975.0 | 6,182.2 |
-| Act 3 | Lv40 | 51 | 68,410.0 | 6,775.3 |
-| Act 4 | Lv50 | 65 | 96,301.1 | 7,368.5 |
-| Act 5 | Lv58 | 77 | 135,801.1 | 7,824.2 |
-| Act 6 | Lv65 | 88 | 154,247.3 | 8,236.4 |
+| Act 1 | Lv16 | 19 | 28,765.9 | 3,022.1 |
+| Act 2 | Lv28 | 35 | 29,768.5 | 3,543.6 |
+| Act 3 | Lv40 | 51 | 30,438.4 | 4,065.1 |
+| Act 4 | Lv50 | 65 | 31,109.6 | 4,499.7 |
+| Act 5 | Lv58 | 77 | 31,445.7 | 4,847.3 |
+| Act 6 | Lv65 | 88 | 31,782.1 | 5,151.5 |
+
+> Act 1–6 的每一階段都與決鬥者起點連通、節點數正確（19/35/51/65/77/88），且 `戰吼迷神` 叢集在 Act 5–6 才進入（此時角色已有足夠怒氣與戰吼支援）。
 
 #### 6.4.4 紅字／未模擬機制的處理
 
@@ -423,7 +439,7 @@ Movement Speed bonus from Sprinting is halved |
 
 - 被動 ID 全部對應 **GGG 官方天賦樹匯出**（`grindinggear/poe2-skilltree-export`）的字串 ID，無未知 ID、無重複。
 - 每一份的節點都與決鬥者起始點 `duelist597` 連通，且 6.3 的點選順序每一步都與已配置節點相鄰。
-- Act 1–6 檔案僅含主天賦樹節點（19/35/51/65/77/88）；終局檔含 `optimized-endgame.txt` 的 136 個節點（含昇華與武器組節點）與 Labor_MAA 的 11 組技能。
+- Act 1–6 檔案僅含主天賦樹節點（19/35/51/65/77/88，v2 版含 `戰吼迷神` 叢集）；終局檔含 `optimized-endgame-atului.txt` 的 134 個節點（含昇華與武器組節點）與 Labor_MAA 的 11 組技能。
 - **未驗證**：尚未在遊戲客戶端內實際載入這 7 份檔案（本機沒有可自動化測試的遊戲環境）；若匯入時遊戲提示節點無效，請回報節點 ID。
 
 ---

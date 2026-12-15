@@ -7,9 +7,6 @@
    "id": "boss_slaying2_"
   },
   {
-   "id": "mace5"
-  },
-  {
    "id": "attributes70"
   },
   {
@@ -20,9 +17,6 @@
   },
   {
    "id": "projectiles19"
-  },
-  {
-   "id": "mace6_"
   },
   {
    "id": "fire61"
@@ -73,10 +67,10 @@
    "id": "being_surrounded6"
   },
   {
-   "id": "fire_penetration21"
+   "id": "enemies_on_low_life13"
   },
   {
-   "id": "enemies_on_low_life13"
+   "id": "mace11"
   },
   {
    "id": "warcries7_"
@@ -92,9 +86,6 @@
   },
   {
    "id": "two_handed15"
-  },
-  {
-   "id": "fire_penetration20"
   },
   {
    "id": "mace13"
@@ -118,13 +109,13 @@
    "id": "attack38_"
   },
   {
+   "id": "rage2"
+  },
+  {
    "id": "attributes48"
   },
   {
    "id": "melee63"
-  },
-  {
-   "id": "movement_speed11"
   },
   {
    "id": "mace3"
@@ -238,6 +229,9 @@
    "id": "enemies_on_low_life6"
   },
   {
+   "id": "rage6"
+  },
+  {
    "id": "area_attacks16_"
   },
   {
@@ -254,9 +248,6 @@
   },
   {
    "id": "projectiles28_"
-  },
-  {
-   "id": "fire_penetration27"
   },
   {
    "id": "jewel_slot1985"
@@ -319,7 +310,10 @@
    "id": "dexterity79"
   },
   {
-   "id": "mace8"
+   "id": "rage1"
+  },
+  {
+   "id": "rage3"
   },
   {
    "id": "warcries20"
