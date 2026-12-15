@@ -192,8 +192,9 @@ flowchart LR
 
 > 下方天賦節點名稱與 `#NodeID` 皆由 `pob2 tree inspect` 與 `pob2 data tree` 實測核對自 [Labor_MAA](pob/Labor_MAA.txt) 與 [wednesdany](pob/wednesdany.txt)。
 >
-> 🧭 **互動天賦樹模擬器**（本站自製，功能對齊 Mobalytics 天賦樹模組）：[tree.html](tree.html) ｜ [直接用 Labor_MAA 配置開啟](tree.html?preset=Labor_MAA) ｜ [用 wednesdany 配置開啟](tree.html?preset=wednesdany)
-> 以 `pob2` 內建 PoE2 1.0 天賦樹資料轉出（4,916 節點／5,920 連線，含節點座標、名稱與詞綴），支援縮放、拖曳、hover 節點提示、點擊配置／取消（自動檢查連通性）、**主要／武器組一／武器組二** 三色分配與點數上限計數、6 份 PoB 配置切換、節點搜尋與「重要優先權」快速跳轉。深層連結參數：`?preset=<角色名>`、`?focus=<節點ID>&zoom=<縮放>`。
+> 🧭 **互動天賦樹模擬器**（本站自製，功能對齊 Mobalytics 天賦樹模組）：[tree.html](tree.html) ｜ [Labor_MAA 配置](tree.html?preset=Labor_MAA) ｜ [wednesdany 配置](tree.html?preset=wednesdany) ｜ [武器大師昇華樹](tree.html?view=asc) ｜ [Act 3 逐點配置](tree.html?stage=act3)
+> 以 `pob2` 內建 PoE2 1.0 天賦樹資料轉出（主樹 4,916 節點／5,920 連線 ＋ 26 棵昇華樹共 509 節點），支援縮放、拖曳、hover 節點提示、點擊配置／取消（自動檢查連通性）、**主要／武器組一／武器組二** 三色分配與點數上限計數、6 份 PoB 配置切換、節點搜尋與「重要優先權」快速跳轉。
+> v1.1 追加：**昇華天賦分頁**（主天賦樹／昇華切換，例：`武器大師 Master at Arms` 37 節點）、**Act 1→6 逐點階段分頁**（依 6.3 表格 19／35／51／65／77／88 點累積載入）、**PoB 分享碼／XML 匯入**（貼上 PoB 代碼即可還原主要／武器組一／武器組二／昇華配置）。深層連結參數：`?preset=<角色名>`、`?stage=act1..act6`、`?view=asc`、`?focus=<節點ID>&zoom=<縮放>`。
 
 ### 6.1 被動天賦樹路徑演進（Act 1–6 清圖向）
 

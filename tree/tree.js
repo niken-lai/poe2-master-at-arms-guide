@@ -1,21 +1,34 @@
-/* PoE2 1.0 被動天賦樹互動模組
- * - 資料：tree/poe2-tree.json（pob2 內建 PoE2 1.0 天賦樹資料轉出）、tree/presets.json（6 份 PoB 配置）
+/* PoE2 1.0 被動天賦樹互動模組 v1.1
+ * - 資料：tree/poe2-tree.json（主樹 + 26 棵昇華樹）、tree/presets.json（6 份 PoB 配置）、tree/stages.json（Act 1–6 逐點配置）
  * - 功能：平移/縮放（滾輪、按鈕、雙指）、hover 提示、點擊配置/取消（含連通性檢查）、
- *         主要 / 武器組一 / 武器組二 分配與計數、預設配置切換、節點搜尋、重點節點快速跳轉。
+ *         主要 / 武器組一 / 武器組二 分配與計數、昇華天賦分頁、Act 1→6 階段分頁、
+ *         預設配置切換、PoB 分享碼匯入、節點搜尋、重點節點快速跳轉。
  */
 (function () {
   'use strict';
 
   var TREE_URL = 'tree/poe2-tree.json';
   var PRESET_URL = 'tree/presets.json';
+  var STAGE_URL = 'tree/stages.json';
 
   var TYPE = {
-    start:     { r: 115, label: '職業起點', prio: 7 },
-    keystone:  { r: 92,  label: '關鍵天賦', prio: 6 },
-    notable:   { r: 76,  label: '核心天賦', prio: 5 },
-    socket:    { r: 58,  label: '珠寶插槽', prio: 4 },
-    attribute: { r: 34,  label: '屬性',     prio: 3 },
-    normal:    { r: 42,  label: '小天賦',   prio: 2 }
+    // 主天賦樹
+    start:      { r: 115, label: '職業起點',   prio: 7, lab: true },
+    keystone:   { r: 92,  label: '關鍵天賦',   prio: 6, lab: true },
+    notable:    { r: 76,  label: '核心天賦',   prio: 5, lab: true },
+    socket:     { r: 58,  label: '珠寶插槽',   prio: 4 },
+    attribute:  { r: 34,  label: '屬性',       prio: 3 },
+    normal:     { r: 42,  label: '小天賦',     prio: 2 },
+    // 昇華天賦樹
+    ascstart:   { r: 96,  label: '昇華起點',   prio: 8, lab: true },
+    ascnotable: { r: 70,  label: '昇華核心',   prio: 7, lab: true },
+    ascchoice:  { r: 60,  label: '昇華選擇',   prio: 6, lab: true },
+    ascnormal:  { r: 38,  label: '昇華小天賦', prio: 4 }
+  };
+
+  var MIN_PIX = {
+    normal: 1.4, attribute: 1.2, socket: 1.8, notable: 2.4, keystone: 2.8, start: 4,
+    ascnormal: 1.6, ascchoice: 2.2, ascnotable: 2.5, ascstart: 4
   };
 
   // 攻略第 6 節列出的重點節點（重要優先權）
@@ -56,21 +69,24 @@
   var presetSelect = $('presetSelect');
   var presetLink = $('presetLink');
 
-  var tree = null;
-  var presetsData = null;
+  var tree = null, presetsData = null, stagesData = null;
 
-  var units = [];              // 視覺節點（同座標節點合併）
-  var unitsById = new Map();   // nodeId -> unit index
-  var unitEdges = [];          // [ua, ub]
-  var state = null;            // Int8Array: 0 無 / 1 主要 / 2 武器組1 / 3 武器組2
-  var adj = null;              // Array<Array<number>> 相鄰 unit
-  var startUnits = new Set();
+  // 世界（主天賦樹 / 昇華天賦樹共用同一組繪圖與互動程式）
+  var mainWorld = null;
+  var ascWorlds = {};
+  var activeWorld = null;
+  var viewName = 'main';
+  var ascName = 'Master at Arms';
+
+  // active world 的鏡像變數（繪圖與互動直接使用）
+  var units = [], unitsById = new Map(), unitEdges = [], adj = [], state = null, startUnits = new Set();
   var bounds = { x0: -12500, y0: -12500, x1: 12800, y1: 12900 };
 
   var view = { scale: 0.05, tx: 0, ty: 0 };
   var mode = 1;
-  var caps = { main: 123, ws: 24 };
+  var caps = { main: 124, ws: 24 };
   var currentPreset = null;
+  var currentStage = -1;
 
   var hoverUnit = -1;
   var flashUnit = -1;
@@ -78,8 +94,8 @@
   var priorityChips = [];
   var pointers = new Map();
   var dragState = null;
-  var lastPointer = { x: 0, y: 0 };
   var needsDraw = true;
+  var bucket = { pinch: 0 };
 
   // ---------------------------------------------------------------- utils
 
@@ -90,96 +106,149 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
   }
 
   function screenToWorld(sx, sy) {
     return { x: (sx - view.tx) / view.scale, y: (sy - view.ty) / view.scale };
   }
 
-  // ---------------------------------------------------------------- build
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
 
-  function buildUnits(data) {
+  // ---------------------------------------------------------------- worlds
+
+  function buildWorld(nodeArr, edgeArr, startIds) {
+    var w = {
+      units: [], unitsById: new Map(), unitEdges: [], adj: [], state: null,
+      startUnits: new Set(), bounds: null
+    };
     var cells = new Map();
-    // 依類型優先度排序，第一個進 cell 的成為代表
-    var list = data.nodes.filter(function (n) { return n.t !== 'mastery'; });
+    var list = nodeArr.filter(function (n) { return n.t !== 'mastery'; });
     list.sort(function (a, b) {
       var pa = (TYPE[a.t] || TYPE.normal).prio, pb = (TYPE[b.t] || TYPE.normal).prio;
       if (pa !== pb) return pb - pa;
       return a.i - b.i;
     });
-
     for (var k = 0; k < list.length; k++) {
       var n = list[k];
       var key = Math.round(n.x) + ',' + Math.round(n.y);
       var u = cells.get(key);
       if (!u) {
-        u = {
-          idx: units.length,
-          x: n.x, y: n.y, key: key,
-          type: n.t,
-          ids: [], names: [], stats: [],
-          zh: ''
-        };
+        u = { idx: w.units.length, x: n.x, y: n.y, key: key, type: n.t, ids: [], names: [], stats: [], zh: '' };
         cells.set(key, u);
-        units.push(u);
+        w.units.push(u);
       }
       u.ids.push(n.i);
       if (n.n && u.names.indexOf(n.n) < 0) u.names.push(n.n);
-      if (n.s) {
-        for (var j = 0; j < n.s.length; j++) {
-          if (u.stats.indexOf(n.s[j]) < 0) u.stats.push(n.s[j]);
-        }
-      }
-      unitsById.set(n.i, u.idx);
+      if (n.s) for (var j = 0; j < n.s.length; j++) if (u.stats.indexOf(n.s[j]) < 0) u.stats.push(n.s[j]);
+      w.unitsById.set(n.i, u.idx);
     }
-
-    // 節點連線 -> unit 連線
     var seen = new Set();
-    var adjSets = [];
-    for (var i = 0; i < units.length; i++) adjSets.push([]);
-    for (var e = 0; e < data.edges.length; e++) {
-      var a = unitsById.get(data.edges[e][0]);
-      var b = unitsById.get(data.edges[e][1]);
+    for (var i = 0; i < w.units.length; i++) w.adj.push([]);
+    for (var e = 0; e < edgeArr.length; e++) {
+      var a = w.unitsById.get(edgeArr[e][0]);
+      var b = w.unitsById.get(edgeArr[e][1]);
       if (a === undefined || b === undefined || a === b) continue;
       var ek = a < b ? a + '-' + b : b + '-' + a;
       if (seen.has(ek)) continue;
       seen.add(ek);
-      unitEdges.push([a, b]);
-      adjSets[a].push(b);
-      adjSets[b].push(a);
+      w.unitEdges.push([a, b]);
+      w.adj[a].push(b);
+      w.adj[b].push(a);
     }
-    adj = adjSets;
-
-    // 職業起點
-    if (data.classes) {
-      data.classes.forEach(function (c) {
-        if (c.start !== undefined && unitsById.has(c.start)) {
-          startUnits.add(unitsById.get(c.start));
-        }
-      });
-      // DUELIST start 以 class name 對應不到時，用節點名稱補強
-    }
-    units.forEach(function (u) {
-      if (u.type === 'start') startUnits.add(u.idx);
+    (startIds || []).forEach(function (id) {
+      if (w.unitsById.has(id)) w.startUnits.add(w.unitsById.get(id));
     });
+    w.units.forEach(function (u) { if (u.type === 'start' || u.type === 'ascstart') w.startUnits.add(u.idx); });
+    w.state = new Int8Array(w.units.length);
+    // bounds
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    w.units.forEach(function (u) {
+      if (u.x < x0) x0 = u.x;
+      if (u.x > x1) x1 = u.x;
+      if (u.y < y0) y0 = u.y;
+      if (u.y > y1) y1 = u.y;
+    });
+    w.bounds = { x0: x0 - 300, y0: y0 - 300, x1: x1 + 300, y1: y1 + 300 };
+    return w;
+  }
 
+  function buildMainWorld() {
+    var starts = [];
+    (tree.classes || []).forEach(function (c) { if (c.start !== undefined) starts.push(c.start); });
+    mainWorld = buildWorld(tree.nodes, tree.edges, starts);
     // 中文名（重點節點）
     PRIORITY.forEach(function (p) {
-      var ui = unitsById.get(p.id);
-      if (ui !== undefined) units[ui].zh = p.zh;
+      var ui = mainWorld.unitsById.get(p.id);
+      if (ui !== undefined) mainWorld.units[ui].zh = p.zh;
     });
+  }
 
-    bounds = data.bounds;
-    state = new Int8Array(units.length);
+  function ensureAscWorld(name) {
+    if (ascWorlds[name]) return ascWorlds[name];
+    var a = tree.ascendancies && tree.ascendancies[name];
+    if (!a) return null;
+    var w = buildWorld(a.nodes, a.edges, [a.start]);
+    w.bounds = a.bounds;
+    ascWorlds[name] = w;
+    return w;
+  }
+
+  function useWorld(w) {
+    activeWorld = w;
+    units = w.units;
+    unitsById = w.unitsById;
+    unitEdges = w.unitEdges;
+    adj = w.adj;
+    state = w.state;
+    startUnits = w.startUnits;
+    bounds = w.bounds;
+    hoverUnit = -1;
+    flashUnit = -1;
+    hideTooltip();
+    fitView();
+    needsDraw = true;
+  }
+
+  function setView(name) {
+    // name: 'main' | 'asc'
+    if (name === 'asc') {
+      var w = ensureAscWorld(ascName);
+      if (!w) { toast('找不到「' + ascName + '」的昇華天賦資料'); return; }
+      viewName = 'asc';
+      useWorld(w);
+    } else {
+      viewName = 'main';
+      useWorld(mainWorld);
+    }
+    refreshCounters();
+    updateViewButtons();
+  }
+
+  function updateViewButtons() {
+    var bm = $('btnViewMain'), ba = $('btnViewAsc');
+    if (bm) bm.classList.toggle('active', viewName === 'main');
+    if (ba) ba.classList.toggle('active', viewName === 'asc');
+    if (ba) ba.textContent = '昇華：' + ascName;
+    var sb = $('stageBar');
+    if (sb) sb.style.display = viewName === 'main' ? '' : 'none';
+    var md = $('modeGroup');
+    if (md) md.style.display = viewName === 'main' ? '' : 'none';
+    ['cMain', 'cWs1', 'cWs2'].forEach(function (id) {
+      var el = $(id); if (el) el.style.display = viewName === 'main' ? '' : 'none';
+    });
+    var ca = $('cAsc');
+    if (ca) ca.style.display = viewName === 'asc' ? '' : 'none';
   }
 
   // ------------------------------------------------------------- allocation
 
-  function isAllocated(ui) { return state[ui] > 0; }
-
   function counts() {
-    var m = 0, w1 = 0, w2 = 0;
+    var m = 0, w1 = 0, w2 = 0, asc = 0;
     for (var i = 0; i < units.length; i++) {
       var s = state[i];
       if (!s) continue;
@@ -187,7 +256,15 @@
       else if (s === 2) w1++;
       else w2++;
     }
-    return { main: m, ws1: w1, ws2: w2 };
+    return { main: m, ws1: w1, ws2: w2, asc: asc };
+  }
+
+  function ascCount() {
+    var w = ascWorlds[ascName];
+    if (!w) return 0;
+    var n = 0;
+    for (var i = 0; i < w.units.length; i++) if (w.state[i] > 0 && !w.startUnits.has(i)) n++;
+    return n;
   }
 
   function refreshCounters() {
@@ -195,41 +272,32 @@
     setCounter('cMain', c.main, caps.main);
     setCounter('cWs1', c.ws1, caps.ws);
     setCounter('cWs2', c.ws2, caps.ws);
+    var ca = $('cAsc');
+    if (ca) ca.querySelector('.val').textContent = ascCount();
     for (var i = 0; i < priorityChips.length; i++) {
       var pc = priorityChips[i];
-      pc.el.classList.toggle('on', state[pc.ui] > 0);
+      var ui = mainWorld.unitsById.get(pc.id);
+      pc.el.classList.toggle('on', ui !== undefined && mainWorld.state[ui] > 0);
     }
   }
 
   function setCounter(id, used, cap) {
     var el = $(id);
+    if (!el) return;
     el.querySelector('.val').textContent = used + ' / ' + cap;
     el.querySelector('.val').classList.toggle('over', used > cap);
-  }
-
-  function findStartUnit() {
-    // 目前配置中已配置的起點；若無，回傳全部起點
-    var arr = [];
-    startUnits.forEach(function (u) { if (state[u] > 0) arr.push(u); });
-    if (arr.length) return arr;
-    startUnits.forEach(function (u) { arr.push(u); });
-    return arr;
   }
 
   function connectedAllocated() {
     var starts = [];
     startUnits.forEach(function (u) { if (state[u] > 0) starts.push(u); });
-    if (!starts.length) return true; // 沒有起點就不檢查
+    if (!starts.length) return true;
     var total = 0;
     for (var i = 0; i < units.length; i++) if (state[i] > 0) total++;
     var seen = new Uint8Array(units.length);
     var queue = starts.slice();
-    seen[queue[0]] = 1;
-    for (var q = 0; q < queue.length; q++) {
-      seen[queue[q]] = 1;
-    }
-    var head = 0;
-    var reached = 0;
+    for (var q = 0; q < queue.length; q++) seen[queue[q]] = 1;
+    var head = 0, reached = 0;
     while (head < queue.length) {
       var cur = queue[head++];
       reached++;
@@ -239,7 +307,6 @@
         if (state[v] > 0 && !seen[v]) { seen[v] = 1; queue.push(v); }
       }
     }
-    // 上面 reached 會把起點算進去
     return reached >= total;
   }
 
@@ -250,9 +317,15 @@
   }
 
   function allocateUnit(ui) {
-    if (startUnits.has(ui)) { toast('職業起點固定配置，無法取消'); return; }
+    if (startUnits.has(ui)) { toast('起點固定配置，無法取消'); return; }
     if (!hasAllocatedNeighbour(ui)) {
       toast('必須從已配置的天賦節點延伸（相鄰節點才能點）');
+      return;
+    }
+    if (viewName === 'asc') {
+      state[ui] = 1;
+      refreshCounters();
+      needsDraw = true;
       return;
     }
     var c = counts();
@@ -271,7 +344,7 @@
   }
 
   function deallocateUnit(ui) {
-    if (startUnits.has(ui)) { toast('職業起點固定配置，無法取消'); return; }
+    if (startUnits.has(ui)) { toast('起點固定配置，無法取消'); return; }
     var old = state[ui];
     state[ui] = 0;
     if (!connectedAllocated()) {
@@ -289,34 +362,50 @@
 
   // ---------------------------------------------------------------- presets
 
+  function clearAllStates() {
+    if (mainWorld) mainWorld.state.fill(0);
+    Object.keys(ascWorlds).forEach(function (k) { ascWorlds[k].state.fill(0); });
+  }
+
+  function applyNodeList(list, ascWorld, st) {
+    (list || []).forEach(function (id) {
+      var u = mainWorld.unitsById.get(id);
+      if (u !== undefined) { if (mainWorld.state[u] === 0) mainWorld.state[u] = st; return; }
+      if (ascWorld) {
+        var au = ascWorld.unitsById.get(id);
+        if (au !== undefined && ascWorld.state[au] === 0) ascWorld.state[au] = 1;
+      }
+    });
+  }
+
   function applyPreset(p) {
-    state.fill(0);
+    clearAllStates();
     currentPreset = p;
+    currentStage = -1;
+    updateStageButtons();
     if (p) {
       var pp = p.points && p.points.points ? p.points.points : null;
       if (pp) {
-        caps.main = pp.usedMax || 123;
+        caps.main = pp.usedMax || 124;
         if (pp.weaponSets && pp.weaponSets[0]) caps.ws = pp.weaponSets[0].max || 24;
       }
-      (p.ws1 || []).forEach(function (id) {
-        var u = unitsById.get(id);
-        if (u !== undefined) state[u] = 2;
-      });
-      (p.ws2 || []).forEach(function (id) {
-        var u = unitsById.get(id);
-        if (u !== undefined) state[u] = 3;
-      });
-      (p.main || []).forEach(function (id) {
-        var u = unitsById.get(id);
-        if (u !== undefined && state[u] === 0) state[u] = 1;
-      });
+      ascName = p.ascendancy || 'Master at Arms';
+      var aw = ensureAscWorld(ascName);
+      applyNodeList(p.ws1, aw, 2);
+      applyNodeList(p.ws2, aw, 3);
+      applyNodeList(p.main, aw, 1);
     } else {
-      caps.main = 123; caps.ws = 24;
-      // 自訂：先配置決鬥者起點
+      caps.main = 124; caps.ws = 24;
       var duelist = null;
-      tree.classes.forEach(function (c) { if (c.name === 'Duelist') duelist = c.start; });
-      if (duelist !== undefined && unitsById.has(duelist)) state[unitsById.get(duelist)] = 1;
+      (tree.classes || []).forEach(function (c) { if (c.name === 'Duelist') duelist = c.start; });
+      if (duelist !== undefined && mainWorld.unitsById.has(duelist)) mainWorld.state[mainWorld.unitsById.get(duelist)] = 1;
+      // 自訂也保留目前昇華起點
+      var aw2 = ensureAscWorld(ascName);
+      if (aw2 && aw2.startUnits.size) aw2.startUnits.forEach(function (u) { aw2.state[u] = 1; });
     }
+    if (viewName === 'asc' && !ensureAscWorld(ascName)) { viewName = 'main'; useWorld(mainWorld); }
+    if (viewName === 'asc') useWorld(ensureAscWorld(ascName));
+    updateViewButtons();
     refreshCounters();
     needsDraw = true;
   }
@@ -352,6 +441,149 @@
     } else presetLink.hidden = true;
   }
 
+  // ----------------------------------------------------------------- stages
+
+  function stageCounts() {
+    // 累積節點數
+    var out = [];
+    var acc = [];
+    (stagesData.stages || []).forEach(function (s) {
+      acc = acc.concat(s.nodes || []);
+      out.push({ total: acc.length, nodes: acc.slice() });
+    });
+    return out;
+  }
+
+  function applyStage(idx) {
+    var sc = stageCounts();
+    if (idx < 0 || idx >= sc.length) return;
+    clearAllStates();
+    currentStage = idx;
+    currentPreset = null;
+    presetSelect.value = '__custom__';
+    presetLink.hidden = true;
+    // 昇華起點保留
+    var aw = ensureAscWorld(ascName);
+    if (aw && aw.startUnits.size) aw.startUnits.forEach(function (u) { aw.state[u] = 1; });
+    var list = sc[idx].nodes;
+    var n = 0;
+    list.forEach(function (id) {
+      var u = mainWorld.unitsById.get(id);
+      if (u !== undefined) { mainWorld.state[u] = 1; n++; }
+      else if (aw) { var au = aw.unitsById.get(id); if (au !== undefined) aw.state[au] = 1; }
+    });
+    caps.main = Math.max(19, n);
+    caps.ws = 24;
+    if (viewName !== 'main') setView('main'); else { refreshCounters(); needsDraw = true; }
+    updateStageButtons();
+    toast('已套用 ' + stagesData.stages[idx].label + ' 逐點配置：' + n + ' 點');
+  }
+
+  function updateStageButtons() {
+    var box = $('stageButtons');
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function (b, i) {
+      b.classList.toggle('active', i === currentStage);
+    });
+  }
+
+  function buildStageBar() {
+    var box = $('stageButtons');
+    if (!box || !stagesData) return;
+    box.innerHTML = '';
+    var sc = stageCounts();
+    (stagesData.stages || []).forEach(function (s, i) {
+      var b = document.createElement('button');
+      b.className = 'stage-btn';
+      b.innerHTML = s.label + ' <span class="cnt">' + sc[i].total + ' 點</span>';
+      b.title = '套用 ' + s.label + ' 為止的 ' + sc[i].total + ' 點主天賦配置';
+      b.addEventListener('click', function () { applyStage(i); });
+      box.appendChild(b);
+    });
+  }
+
+  // ------------------------------------------------------------- PoB import
+
+  function b64ToBytes(b64) {
+    var s = b64.replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function inflateBytes(bytes, fmt) {
+    var ds = new DecompressionStream(fmt);
+    var stream = new Blob([bytes]).stream().pipeThrough(ds);
+    return new Response(stream).text();
+  }
+
+  function decodePobCode(code) {
+    code = (code || '').trim();
+    if (!code) return Promise.reject(new Error('沒有輸入內容'));
+    if (code.charAt(0) === '<') return Promise.resolve(code);
+    if (typeof DecompressionStream === 'undefined') {
+      return Promise.reject(new Error('此瀏覽器不支援解壓縮（請改用 XML 匯入）'));
+    }
+    var bytes = b64ToBytes(code);
+    return inflateBytes(bytes, 'deflate').catch(function () {
+      return inflateBytes(bytes.slice(2), 'deflate-raw');
+    }).catch(function () {
+      throw new Error('無法解碼 PoB 代碼（格式不正確？）');
+    });
+  }
+
+  function parsePobXml(xml) {
+    var doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error('XML 解析失敗');
+    var build = doc.querySelector('Build');
+    if (!build) throw new Error('找不到 <Build> 節點');
+    function ids(attrOwner) {
+      if (!attrOwner) return [];
+      var v = attrOwner.getAttribute('nodes') || '';
+      return v.split(',').map(function (x) { return parseInt(x, 10); }).filter(function (x) { return !isNaN(x); });
+    }
+    var spec = doc.querySelector('Tree > Spec') || doc.querySelector('Spec');
+    var ws1 = doc.querySelector('WeaponSet1');
+    var ws2 = doc.querySelector('WeaponSet2');
+    var main = ids(spec), s1 = ids(ws1), s2 = ids(ws2);
+    var set1 = new Set(s1), set2 = new Set(s2);
+    var mainOnly = main.filter(function (id) { return !set1.has(id) && !set2.has(id); });
+    return {
+      level: parseInt(build.getAttribute('level') || '0', 10) || 0,
+      className: build.getAttribute('className') || '',
+      ascendancy: build.getAttribute('ascendClassName') || '',
+      main: mainOnly, ws1: s1, ws2: s2
+    };
+  }
+
+  function applyImported(b) {
+    clearAllStates();
+    currentPreset = null;
+    currentStage = -1;
+    updateStageButtons();
+    presetSelect.value = '__custom__';
+    presetLink.hidden = true;
+    if (b.ascendancy && tree.ascendancies && tree.ascendancies[b.ascendancy]) ascName = b.ascendancy;
+    var aw = ensureAscWorld(ascName);
+    applyNodeList(b.ws1, aw, 2);
+    applyNodeList(b.ws2, aw, 3);
+    applyNodeList(b.main, aw, 1);
+    var c = { main: 0, ws1: 0, ws2: 0 };
+    b.main.forEach(function (id) { if (mainWorld.unitsById.has(id)) c.main++; });
+    b.ws1.forEach(function (id) { if (mainWorld.unitsById.has(id)) c.ws1++; });
+    b.ws2.forEach(function (id) { if (mainWorld.unitsById.has(id)) c.ws2++; });
+    caps.main = Math.max(124, c.main);
+    caps.ws = Math.max(24, c.ws1, c.ws2);
+    if (viewName === 'asc') useWorld(ensureAscWorld(ascName) || mainWorld);
+    updateViewButtons();
+    refreshCounters();
+    needsDraw = true;
+    toast('已匯入 ' + (b.level ? 'Lv' + b.level + ' ' : '') + (b.className || '') + (b.ascendancy ? '／' + b.ascendancy : '') +
+      '：主要 ' + c.main + '、武器組一 ' + c.ws1 + '、武器組二 ' + c.ws2);
+  }
+
   // ---------------------------------------------------------------- drawing
 
   var dpr = 1;
@@ -384,7 +616,7 @@
 
   function zoomAt(sx, sy, factor) {
     var before = screenToWorld(sx, sy);
-    var ns = clamp(view.scale * factor, 0.016, 0.9);
+    var ns = clamp(view.scale * factor, 0.012, 1.2);
     if (ns === view.scale) return;
     view.scale = ns;
     view.tx = sx - before.x * ns;
@@ -413,7 +645,6 @@
     var x0 = -tx / s - 200, x1 = (w - tx) / s + 200;
     var y0 = -ty / s - 200, y1 = (h - ty) / s + 200;
 
-    // ---- edges (world space)
     ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * tx, dpr * ty);
     ctx.lineCap = 'round';
 
@@ -431,7 +662,6 @@
     }
     ctx.stroke();
 
-    // allocated edges by colour group
     var allocW = baseW * 2.1;
     var colors = ['', 'rgba(224,166,62,0.95)', 'rgba(63,155,255,0.95)', 'rgba(79,201,115,0.95)'];
     for (var g = 1; g <= 3; g++) {
@@ -451,7 +681,6 @@
       if (any) ctx.stroke();
     }
 
-    // hover ring (under nodes)
     if (hoverUnit >= 0) {
       var hu = units[hoverUnit];
       var hr = (TYPE[hu.type] || TYPE.normal).r * 1.35;
@@ -462,7 +691,6 @@
       ctx.stroke();
     }
 
-    // flash ring
     if (flashUnit >= 0 && ts < flashUntil) {
       var fu = units[flashUnit];
       var k = (ts % 700) / 700;
@@ -474,30 +702,25 @@
       ctx.stroke();
     }
 
-    // ---- nodes
-    var minPix = {
-      normal: 1.4, attribute: 1.2, socket: 1.8, notable: 2.4, keystone: 2.8, start: 4
-    };
-
     for (var i = 0; i < units.length; i++) {
       var u = units[i];
       if (u.x < x0 || u.x > x1 || u.y < y0 || u.y > y1) continue;
       var st = state[i];
       var def = TYPE[u.type] || TYPE.normal;
       var r = def.r;
-      var minR = (minPix[u.type] || 1.4) / s;
+      var minR = (MIN_PIX[u.type] || 1.4) / s;
       if (r < minR) r = minR;
 
       var fill, stroke;
       var strokePx = clamp(r * s * 0.22, 1.0, 2.4);
       var lw = strokePx / s;
       if (!st) {
-        fill = u.type === 'notable' || u.type === 'keystone' ? '#2a3346' : '#1d2534';
+        fill = (u.type === 'notable' || u.type === 'keystone' || u.type === 'ascnotable' || u.type === 'ascchoice') ? '#2a3346' : '#1d2534';
         stroke = 'rgba(120,138,166,0.55)';
         if (u.type === 'keystone') stroke = 'rgba(200,150,80,0.55)';
-        if (u.type === 'notable') stroke = 'rgba(170,160,120,0.5)';
+        if (u.type === 'notable' || u.type === 'ascnotable' || u.type === 'ascchoice') stroke = 'rgba(170,160,120,0.5)';
         if (u.type === 'socket') stroke = 'rgba(110,150,200,0.55)';
-        if (u.type === 'start') { fill = '#243044'; stroke = 'rgba(210,190,120,0.7)'; }
+        if (u.type === 'start' || u.type === 'ascstart') { fill = '#243044'; stroke = 'rgba(210,190,120,0.7)'; }
       } else if (st === 1) {
         fill = '#e0a63e'; stroke = '#ffe1a0';
       } else if (st === 2) {
@@ -522,7 +745,7 @@
           ctx.fillStyle = '#0b0d12';
           ctx.fill();
         }
-      } else if (u.type === 'start') {
+      } else if (u.type === 'start' || u.type === 'ascstart') {
         ctx.beginPath();
         ctx.arc(u.x, u.y, r, 0, Math.PI * 2);
         ctx.fillStyle = fill; ctx.fill();
@@ -537,7 +760,7 @@
         ctx.closePath();
         ctx.fillStyle = fill; ctx.fill();
         ctx.lineWidth = lw * 0.8; ctx.strokeStyle = stroke; ctx.stroke();
-      } else if (u.type === 'notable') {
+      } else if (u.type === 'notable' || u.type === 'ascnotable' || u.type === 'ascchoice') {
         ctx.beginPath();
         ctx.arc(u.x, u.y, r, 0, Math.PI * 2);
         ctx.fillStyle = fill; ctx.fill();
@@ -555,8 +778,9 @@
       }
     }
 
-    // ---- labels (screen space) for notable / keystone / start
-    if (s > 0.075) {
+    // labels
+    var labelThreshold = viewName === 'asc' ? 0.05 : 0.075;
+    if (s > labelThreshold) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       var fs = clamp(s * 260, 11, 15);
       ctx.font = '600 ' + fs.toFixed(1) + 'px "Noto Sans TC","Microsoft JhengHei",sans-serif';
@@ -565,12 +789,17 @@
       var placed = [];
       for (var li = 0; li < units.length; li++) {
         var lu = units[li];
-        if (lu.type !== 'notable' && lu.type !== 'keystone' && lu.type !== 'start') continue;
+        var tdef = TYPE[lu.type] || TYPE.normal;
+        if (!tdef.lab) continue;
         if (lu.x < x0 || lu.x > x1 || lu.y < y0 || lu.y > y1) continue;
         var sx = lu.x * s + tx, sy = lu.y * s + ty;
-        var label = lu.type === 'start' ? (tree.classes.filter(function (c) { return c.start && unitsById.get(c.start) === li; })[0] || {}).name || 'START' : lu.names[0];
+        var label = lu.names[0];
+        if (lu.type === 'start') {
+          var cls = (tree.classes || []).filter(function (c) { return c.start && mainWorld.unitsById.get(c.start) === li; })[0];
+          if (cls) label = cls.name;
+        }
         if (!label) continue;
-        var rr = (TYPE[lu.type] || TYPE.normal).r * s;
+        var rr = tdef.r * s;
         var tw = ctx.measureText(label).width;
         var lx0 = sx - tw / 2 - 2, lx1 = sx + tw / 2 + 2, ly0 = sy + rr + 3, ly1 = ly0 + fs + 2;
         var hitBox = false;
@@ -613,6 +842,7 @@
   // ---------------------------------------------------------------- tooltip
 
   function stateLabel(st) {
+    if (viewName === 'asc') return st > 0 ? { cls: 's-main', txt: '已配置：昇華天賦' } : { cls: 's-none', txt: '未配置' };
     if (st === 1) return { cls: 's-main', txt: '已配置：主要' };
     if (st === 2) return { cls: 's-ws1', txt: '已配置：武器組一' };
     if (st === 3) return { cls: 's-ws2', txt: '已配置：武器組二' };
@@ -633,7 +863,8 @@
       html += '</ul>';
     }
     html += '<div class="tt-id">#' + u.ids.join(' / #') + '</div>';
-    html += '<div class="tt-tip">' + (mode === 1 ? '點擊：以此節點作為主要天賦配置／取消' : (mode === 2 ? '點擊：分配給武器組一／取消' : '點擊：分配給武器組二／取消')) + '</div>';
+    html += '<div class="tt-tip">' + (viewName === 'asc' ? '點擊：配置／取消昇華天賦' :
+      (mode === 1 ? '點擊：以此節點作為主要天賦配置／取消' : (mode === 2 ? '點擊：分配給武器組一／取消' : '點擊：分配給武器組二／取消'))) + '</div>';
     tooltip.innerHTML = html;
     tooltip.classList.add('show');
 
@@ -646,12 +877,6 @@
   }
 
   function hideTooltip() { tooltip.classList.remove('show'); }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
 
   // ------------------------------------------------------------- interaction
 
@@ -674,11 +899,9 @@
 
     canvas.addEventListener('pointermove', function (ev) {
       var p = pointerPos(ev);
-      lastPointer = p;
       if (pointers.has(ev.pointerId)) pointers.set(ev.pointerId, p);
 
       if (pointers.size === 2) {
-        // pinch zoom
         var pts = Array.from(pointers.values());
         var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (bucket.pinch) {
@@ -706,10 +929,7 @@
       }
 
       var ui = pickUnit(p.x, p.y);
-      if (ui !== hoverUnit) {
-        hoverUnit = ui;
-        needsDraw = true;
-      }
+      if (ui !== hoverUnit) { hoverUnit = ui; needsDraw = true; }
       if (ui >= 0) showTooltip(ui, ev.clientX, ev.clientY);
       else hideTooltip();
     });
@@ -733,11 +953,7 @@
     }
     canvas.addEventListener('pointerup', endPointer);
     canvas.addEventListener('pointercancel', endPointer);
-    canvas.addEventListener('pointerleave', function () {
-      hoverUnit = -1;
-      hideTooltip();
-      needsDraw = true;
-    });
+    canvas.addEventListener('pointerleave', function () { hoverUnit = -1; hideTooltip(); needsDraw = true; });
 
     canvas.addEventListener('wheel', function (ev) {
       ev.preventDefault();
@@ -747,28 +963,21 @@
     }, { passive: false });
 
     canvas.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
-
     window.addEventListener('resize', function () { resize(); });
-    if (window.ResizeObserver) {
-      new ResizeObserver(function () { resize(); }).observe(stage);
-    }
+    if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(stage);
   }
-
-  var bucket = { pinch: 0 };
 
   // ------------------------------------------------------------------- ui
 
   function bindToolbar() {
-    $('btnZoomIn').addEventListener('click', function () {
-      zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1.35);
-    });
-    $('btnZoomOut').addEventListener('click', function () {
-      zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1 / 1.35);
-    });
+    $('btnZoomIn').addEventListener('click', function () { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1.35); });
+    $('btnZoomOut').addEventListener('click', function () { zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1 / 1.35); });
     $('btnFit').addEventListener('click', fitView);
     $('btnCenter').addEventListener('click', function () {
-      var st = findStartUnit();
-      if (st.length) centerOn(st[0], Math.max(view.scale, 0.11));
+      var pick = -1;
+      startUnits.forEach(function (u) { if (state[u] > 0 && pick < 0) pick = u; });
+      if (pick < 0) startUnits.forEach(function (u) { if (pick < 0) pick = u; });
+      if (pick >= 0) centerOn(pick, Math.max(view.scale, 0.11));
     });
     $('btnFull').addEventListener('click', function () {
       if (!document.fullscreenElement) {
@@ -786,45 +995,51 @@
       });
     });
 
+    $('btnViewMain').addEventListener('click', function () { if (viewName !== 'main') setView('main'); });
+    $('btnViewAsc').addEventListener('click', function () { if (viewName !== 'asc') setView('asc'); });
+
     $('btnClear').addEventListener('click', function () {
       presetSelect.value = '__custom__';
       onPresetChange();
-      toast('已清空配置（保留職業起點）');
+      toast('已清空配置（保留職業／昇華起點）');
     });
 
     $('btnExport').addEventListener('click', function () {
-      var out = { main: [], ws1: [], ws2: [] };
-      for (var i = 0; i < units.length; i++) {
-        var s = state[i];
+      var out = { main: [], ws1: [], ws2: [], asc: [] };
+      for (var i = 0; i < mainWorld.units.length; i++) {
+        var s = mainWorld.state[i];
         if (!s) continue;
-        var u = units[i];
+        var u = mainWorld.units[i];
         var key = s === 1 ? 'main' : (s === 2 ? 'ws1' : 'ws2');
         for (var k = 0; k < u.ids.length; k++) out[key].push(u.ids[k]);
+      }
+      var aw = ascWorlds[ascName];
+      if (aw) {
+        for (var j = 0; j < aw.units.length; j++) {
+          if (aw.state[j] > 0) for (var k2 = 0; k2 < aw.units[j].ids.length; k2++) out.asc.push(aw.units[j].ids[k2]);
+        }
       }
       var text = JSON.stringify(out);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () { toast('已複製目前配置的節點 JSON 到剪貼簿'); },
           function () { toast('複製失敗'); });
-      } else {
-        toast('瀏覽器不支援剪貼簿，配置：' + text.slice(0, 60) + '…');
-      }
+      } else toast('瀏覽器不支援剪貼簿');
     });
 
     presetSelect.addEventListener('change', onPresetChange);
 
-    // priority chips
+    // ---- priority chips
     var listEl = $('priorityList');
-    var numbered = PRIORITY.map(function (p, i) { return { p: p, i: i + 1 }; });
     listEl.innerHTML = '';
-    numbered.forEach(function (item) {
-      var ui = unitsById.get(item.p.id);
-      if (ui === undefined) return;
+    PRIORITY.forEach(function (p, i) {
+      if (!mainWorld.unitsById.has(p.id)) return;
       var chip = document.createElement('button');
       chip.className = 'chip';
-      chip.title = '#' + item.p.id + ' ' + item.p.en;
-      var isAlloc = state[ui] > 0;
-      chip.innerHTML = '<span class="num">' + item.i + '</span><span>' + item.p.zh + '</span><span class="en">' + item.p.en + '</span>';
+      chip.title = '#' + p.id + ' ' + p.en;
+      chip.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + p.zh + '</span><span class="en">' + p.en + '</span>';
       chip.addEventListener('click', function () {
+        if (viewName !== 'main') setView('main');
+        var ui = mainWorld.unitsById.get(p.id);
         centerOn(ui, Math.max(view.scale, 0.16));
         flashUnit = ui;
         flashUntil = performance.now() + 2400;
@@ -833,7 +1048,7 @@
         setTimeout(hideTooltip, 2400);
       });
       listEl.appendChild(chip);
-      priorityChips.push({ el: chip, ui: ui });
+      priorityChips.push({ el: chip, id: p.id });
     });
 
     $('priorityToggle').addEventListener('click', function () {
@@ -842,7 +1057,7 @@
       $('priorityToggle').textContent = box.classList.contains('collapsed') ? '展開優先權 ▾' : '折疊優先權 ▴';
     });
 
-    // search
+    // ---- search
     var input = $('searchInput');
     var results = $('searchResults');
     var rows = [];
@@ -854,7 +1069,7 @@
       var out = [];
       for (var i = 0; i < units.length; i++) {
         var u = units[i];
-        if (u.type === 'start') continue;
+        if (u.type === 'start' || u.type === 'ascstart') continue;
         var hit = false;
         for (var k = 0; k < u.names.length; k++) if (u.names[k].toLowerCase().indexOf(ql) >= 0) { hit = true; break; }
         if (!hit && u.zh && u.zh.indexOf(q.trim()) >= 0) hit = true;
@@ -907,6 +1122,31 @@
       if (ev.key === '-') zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1 / 1.3);
       if (ev.key === '0') fitView();
     });
+
+    // ---- PoB import modal
+    var modal = $('importModal');
+    var ta = $('importText');
+    $('btnImport').addEventListener('click', function () {
+      modal.classList.add('open');
+      ta.focus();
+    });
+    $('importCancel').addEventListener('click', function () {
+      modal.classList.remove('open');
+    });
+    modal.addEventListener('click', function (ev) {
+      if (ev.target === modal) modal.classList.remove('open');
+    });
+    $('importApply').addEventListener('click', function () {
+      var raw = ta.value;
+      decodePobCode(raw).then(function (xml) {
+        var b = parsePobXml(xml);
+        if (!b.main.length && !b.ws1.length && !b.ws2.length) throw new Error('沒有找到天賦節點');
+        applyImported(b);
+        modal.classList.remove('open');
+      }).catch(function (err) {
+        toast('匯入失敗：' + err.message);
+      });
+    });
   }
 
   // ------------------------------------------------------------- main loop
@@ -926,44 +1166,56 @@
     });
   }
 
+  function getParam(name) {
+    try {
+      var m = new RegExp('[?&]' + name + '=([^&]+)').exec(location.search);
+      return m ? decodeURIComponent(m[1]) : null;
+    } catch (e) { return null; }
+  }
+
   function init() {
     bindEvents();
-    Promise.all([loadJson(TREE_URL), loadJson(PRESET_URL)]).then(function (res) {
+    Promise.all([loadJson(TREE_URL), loadJson(PRESET_URL), loadJson(STAGE_URL)]).then(function (res) {
       tree = res[0];
       presetsData = res[1];
-      buildUnits(tree);
+      stagesData = res[2];
+      buildMainWorld();
       fillPresetSelect();
+      buildStageBar();
       bindToolbar();
+      useWorld(mainWorld);
       resize();
       fitView();
 
-      var wanted = null;
-      try {
-        var m = /[?&]preset=([^&]+)/.exec(location.search);
-        if (m) wanted = decodeURIComponent(m[1]);
-      } catch (err) {}
+      var wanted = getParam('preset');
       var found = (presetsData.presets || []).filter(function (p) { return p.id === wanted; })[0] ||
         (presetsData.presets || []).filter(function (p) { return p.id === 'Labor_MAA'; })[0] ||
         (presetsData.presets || [])[0];
       if (found) presetSelect.value = found.id; else presetSelect.value = '__custom__';
       onPresetChange();
-      refreshCounters();
+      updateViewButtons();
 
-      // 深層連結：?focus=<nodeId>&zoom=<scale>
-      try {
-        var mf = /[?&]focus=(\d+)/.exec(location.search);
-        var mz = /[?&]zoom=([0-9.]+)/.exec(location.search);
-        if (mf) {
-          var fui = unitsById.get(parseInt(mf[1], 10));
-          if (fui !== undefined) {
-            centerOn(fui, mz ? parseFloat(mz[1]) : 0.16);
-            flashUnit = fui;
-            flashUntil = performance.now() + 2400;
-            needsDraw = true;
-          }
+      var stg = getParam('stage');
+      if (stg) {
+        var idx = (stagesData.stages || []).findIndex(function (s) { return s.id === stg; });
+        if (idx >= 0) applyStage(idx);
+      }
+
+      var mf = getParam('focus');
+      if (mf) {
+        var fui = unitsById.get(parseInt(mf, 10));
+        var mz = getParam('zoom');
+        if (fui !== undefined) {
+          centerOn(fui, mz ? parseFloat(mz) : 0.16);
+          flashUnit = fui;
+          flashUntil = performance.now() + 2400;
+          needsDraw = true;
         }
-      } catch (err2) {}
+      }
 
+      if (getParam('view') === 'asc') setView('asc');
+
+      refreshCounters();
       loadingEl.classList.add('hide');
       loadingEl.style.display = 'none';
       requestAnimationFrame(loop);
@@ -979,20 +1231,35 @@
   // 對外除錯／測試介面（不影響一般使用）
   window.PoETreeDebug = {
     ready: function () { return !!tree && !!state; },
+    view: function () { return view; },
+    viewName: function () { return viewName; },
+    ascName: function () { return ascName; },
     units: function () { return units; },
     state: function () { return state; },
     counts: counts,
+    ascCount: ascCount,
     caps: function () { return caps; },
     unitOf: function (id) { return unitsById.get(id); },
+    mainUnitOf: function (id) { return mainWorld ? mainWorld.unitsById.get(id) : undefined; },
     toggle: toggleUnit,
     setMode: function (m) { mode = m; },
-    view: function () { return view; },
-    screenOf: function (ui) {
-      return { x: units[ui].x * view.scale + view.tx, y: units[ui].y * view.scale + view.ty };
-    },
+    setView: setView,
+    screenOf: function (ui) { return { x: units[ui].x * view.scale + view.tx, y: units[ui].y * view.scale + view.ty }; },
     centerOn: centerOn,
     pickAt: pickUnit,
     neighbours: function (ui) { return adj[ui]; },
-    startUnits: function () { return Array.from(startUnits); }
+    startUnits: function () { return Array.from(startUnits); },
+    applyStage: applyStage,
+    decodeAndImport: function (raw) {
+      return decodePobCode(raw).then(function (xml) {
+        var b = parsePobXml(xml);
+        applyImported(b);
+        return b;
+      });
+    },
+    world: function (which) {
+      if (which === 'main') return mainWorld;
+      return ascWorlds[which] || ensureAscWorld(which);
+    }
   };
 })();

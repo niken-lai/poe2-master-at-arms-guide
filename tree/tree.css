@@ -312,3 +312,73 @@ canvas#tree-canvas.dragging { cursor: grabbing; }
   .topbar .doc-title { display: none; }
   .search-box { width: 180px; }
 }
+
+/* ---------- v1.1: view toggle / stages / import modal ---------- */
+.view-btn { padding: 4px 10px; font-size: 12px; }
+.view-btn.active { color: var(--accent); border-color: var(--accent); background: rgba(212, 163, 89, 0.14); }
+
+.counter.asc .dot { background: #b48cff; }
+
+.stagebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #121620;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.stagebar-label { color: var(--muted); white-space: nowrap; }
+.stage-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+.stage-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+.stage-btn .cnt { color: var(--muted); font-size: 11px; margin-left: 2px; }
+.stage-btn.active { color: var(--main-color); border-color: var(--main-color); background: rgba(224, 166, 62, 0.14); }
+.stage-btn.active .cnt { color: var(--main-color); }
+
+.tooltip .tt-type.t-ascnotable { color: #d6b3ff; border-color: #5a4180; }
+.tooltip .tt-type.t-ascchoice { color: #b48cff; border-color: #4a3a6b; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 10, 0.72);
+  display: none;
+  place-items: center;
+  z-index: 100;
+  padding: 16px;
+}
+.modal.open { display: grid; }
+.modal-card {
+  width: min(720px, 100%);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 18px 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.modal-card h3 { margin: 0 0 6px; color: #f6e7cb; font-size: 16px; }
+.modal-hint { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.modal-hint code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; color: #f2c97d; }
+.modal-card textarea {
+  width: 100%;
+  height: 220px;
+  resize: vertical;
+  background: #0d111a;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  outline: none;
+}
+.modal-card textarea:focus { border-color: var(--accent); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.modal-actions .primary { border-color: var(--accent); color: var(--accent); }
+.modal-actions .primary:hover { background: rgba(212, 163, 89, 0.16); }
