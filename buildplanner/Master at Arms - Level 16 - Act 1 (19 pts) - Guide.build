@@ -4,34 +4,22 @@
  "ascendancy": "Duelist1",
  "passives": [
   {
-   "id": "projectiles18"
+   "id": "armour_and_evasion2"
   },
   {
-   "id": "projectiles19"
+   "id": "strength34"
   },
   {
-   "id": "projectiles20"
+   "id": "strength33_"
   },
   {
-   "id": "projectiles21_"
+   "id": "strength32"
   },
   {
-   "id": "duelist_mercenary_notable2"
+   "id": "strength35"
   },
   {
-   "id": "projectiles7"
-  },
-  {
-   "id": "projectiles6__"
-  },
-  {
-   "id": "projectiles28_"
-  },
-  {
-   "id": "projectiles4__"
-  },
-  {
-   "id": "dexterity30_"
+   "id": "strength36"
   },
   {
    "id": "strength37"
@@ -49,16 +37,28 @@
    "id": "movement_speed11"
   },
   {
-   "id": "attributes42"
+   "id": "two_handed7"
   },
   {
-   "id": "strength82"
+   "id": "two_handed5_"
   },
   {
-   "id": "dexterity79"
+   "id": "two_handed6"
   },
   {
-   "id": "strength81"
+   "id": "two_handed20"
+  },
+  {
+   "id": "two_handed14"
+  },
+  {
+   "id": "two_handed17"
+  },
+  {
+   "id": "two_handed18"
+  },
+  {
+   "id": "enemies_on_low_life13"
   }
  ],
  "skills": []

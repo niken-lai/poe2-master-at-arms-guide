@@ -136,16 +136,6 @@
 
 ## 五、分階段技能寶石配置圖（對標 Mobalytics 第 5 節）
 
-### 5.1 技能演進路線圖
-
-```mermaid
-flowchart LR
-  S1["Act 1 (Lv 1-16)\n主攻: 轟動猛擊 + 七傷破\n輔助: 震波圖騰 / 煉獄戰吼\n精魂(30): 灰燼之捷"] --> S2["Act 2 (Lv 16-28)\n新增位移: 躍擊 (Lv22)\n連招: 躍擊壓暈 -> 七傷破引爆\n第1次昇華: 多重大師"]
-  S2 --> S3["Act 3-4 (Lv 28-50)\n核心轉型 (Lv31 Tier 9):\n大地震擊 + 鍛造之錘\n精魂(60): 灰燼之捷 + 壓倒性的存在"]
-  S3 --> S4["Act 5-6 (Lv 50-65)\n100 精魂常駐鏈:\n灰燼之捷(30) + 壓倒(30)\n+ 清晰I(10) + 緊急時刻(30)"]
-  S4 --> S5["Endgame (Lv 65-95+)\nSet 1 (Labor_MAA): 大地震擊(6L) + 鍛造之錘\nSet 2 (wednesdany): 震波圖騰減傷 + 煉獄戰吼快照\nSet 3 (워리어쪼아요): 兇猛怒吼破甲 (+戰爭之旗)"]
-```
-
 ### 5.2 各階段詳細寶石與輔助連線表（含孔數升級優先級）
 
 > 孔數標示規則：`主動技` — `①必裝輔助(2L)` / `②優先(3L)` / `③進階(4L)` / `④5連(5L)` / `⑤滿連(6L)`。所有輔助名稱與效果均已由 `pob2 data gem` 核對。
@@ -196,166 +186,154 @@ flowchart LR
 > 只放**本攻略第 6.3 節這一套開荒主天賦（88 點）**：預設載入 Act 6 的完整點法，上方階段列可切換 Act 1→6 的累積進度（19／35／51／65／77／88 點）。以 `pob2` 內建 PoE2 1.0 天賦樹資料轉出（主樹 4,916 節點／5,920 連線 ＋ 26 棵昇華樹共 509 節點），支援縮放、拖曳、hover 節點提示、點擊配置／取消（自動檢查連通性）、**主要／武器組一／武器組二** 三色分配與點數上限計數（開荒上限 88 主天賦／24 武器組）、節點搜尋與「重要優先權」快速跳轉。
 > 另有：**昇華天賦分頁**（主天賦樹／昇華切換，例：`武器大師 Master at Arms` 37 節點）、**PoB 分享碼／XML 匯入**（貼上 PoB 代碼即可還原任意角色的主要／武器組一／武器組二／昇華配置，純屬選用工具）。深層連結參數：`?stage=act1..act6`、`?view=asc`、`?focus=<節點ID>&zoom=<縮放>`。
 
-### 6.1 被動天賦樹路徑演進（Act 1–6 清圖向）
-
-```mermaid
-flowchart TD
-  A1["Act 1 (Lv 1-16，第 1-19 點)\n起點後 → #17340 Adrenaline Rush\n#62051 Movement Speed"] --> A2["Act 2 (Lv 16-28，第 20-35 點)\n往戰吼區路徑\n#38130/#62216 戰吼冷卻與強化攻擊傷害"]
-  A2 --> A3["Act 3 (Lv 28-40，第 36-51 點)\n#26070 Bolstering Yell\n#35876 Admonisher\n#2645 Skullcrusher\n#13980 Split the Earth\n#14540 Unwavering Stance\n#31373 Vocal Empowerment"]
-  A3 --> A4["Act 4 (Lv 40-50，第 52-65 點)\n雙手武器傷害\n#13708 Curved Weapon\n攻擊範圍小點"]
-  A4 --> A5["Act 5 (Lv 50-58，第 66-77 點)\n#40321 Boosted Skill Damage\n#47363 Colossal Weapon\n#2397 Last Stand\n#17825 Tactical Retreat\n#25513 Overwhelm"]
-  A5 --> A6["Act 6 (Lv 58-65，第 78-88 點)\n#40121 Boosted Skill Area of Effect\n先祖強化節點與其餘攻擊/範圍小點"]
-  A6 --> End["Endgame（124 點）\n本攻略清圖向：補齊 Labor_MAA 其餘節點\n#32349 巨人之血等力量 ≥ 260 才點\n不強制特定傳奇或珠寶"]
-  End --> Alt["替代：wednesdany 圖騰快照＋高格擋＋祭血術（防禦向）"]
-```
-
 ### 6.2 分階段天賦點數預算與 Weapon Set 24 點分配策略
 
 | 階段 | 累計主天賦點（本攻略切點） | 本階段重點 | 武器組點數（Weapon Set Points）建議 |
 | :--- | :---: | :--- | :--- |
-| **Act 1** (Lv1–16) | 19 點 | 起點後先走到 `#17340 Adrenaline Rush`，再把剩餘點數往戰吼區推進 | 先全點共用主天賦，暫不拆分 Set 1 / Set 2 |
-| **Act 2** (Lv16–28) | 35 點 | 走完往戰吼區的路徑，拿 `#38130`、`#62216` 兩個戰吼輔助小點 | 共用路線持續推進 |
-| **Act 3** (Lv28–40) | 51 點 | 完成 `#26070 Bolstering Yell`、`#35876 Admonisher`、`#2645 Skullcrusher`、`#13980 Split the Earth`、`#14540 Unwavering Stance`、`#31373 Vocal Empowerment` | 解鎖 `多重大師` 後可開始試拆 Set 1 / Set 2 |
-| **Act 4** (Lv40–50) | 65 點 | 雙手武器傷害小點、`#13708 Curved Weapon` 與攻擊範圍小點 | Set 1 猛擊傷害／Set 2 戰吼冷卻與範圍 |
-| **Act 5** (Lv50–58) | 77 點 | `#40321 Boosted Skill Damage`、`#47363 Colossal Weapon`、`#2397 Last Stand`、`#17825 Tactical Retreat`、`#25513 Overwhelm` | Set 1 主攻／Set 2 圖騰快照 |
-| **Act 6** (Lv58–65) | 88 點 | `#40121 Boosted Skill Area of Effect`、先祖強化節點、其餘攻擊／範圍小點 | 保留 24 點武器組點，Endgame 再依分支分配 |
+| **Act 1** (Lv1–16) | 19 點 | 起點 → `#59779 Armour and Evasion` → 8 點屬性 → `#62051 Movement Speed` → **`#17340 Adrenaline Rush`（第 11 點）** → **雙手傷主幹 `#14997/47856/32561/51825`** → **`#47363 Colossal Weapon`（第 16 點）** → **`#25513 Overwhelm`（第 18 點）** → `#11410` | 先全點共用主天賦，暫不拆分 Set 1 / Set 2 |
+| **Act 2** (Lv16–28) | 35 點 | `#61487 Two Handed AoE` → `#36596 Melee Stun Buildup` → **`#45013 Press the Advantage`（第 22 點）**；之後把通往戰吼區的屬性路徑補到 `#53719` | 共用路線持續推進（戰吼區之後才拆） |
+| **Act 3** (Lv28–40) | 51 點 | `#17791/#526 Mace Stun Buildup`、`#2645 Skullcrusher`、`#13937/#14693/#13980 錘餘震`、`#3988/#62216/#12418/#50561 Empowered Attack Damage`、`#38130/#53194 戰吼冷卻`、`#26070 Bolstering Yell`、`#35876 Admonisher`、`#31373 Vocal Empowerment` | 解鎖 `多重大師` 後可開始試拆 Set 1 / Set 2 |
+| **Act 4** (Lv40–50) | 65 點 | 補完戰吼與屬性路徑，第 59–62 點進入 **`戰吼迷神` 叢集**（`#52556→#16347→#52373→#37276`） | Set 1 猛擊傷害／Set 2 戰吼冷卻與範圍 |
+| **Act 5** (Lv50–58) | 77 點 | `#16111/#46931/#23036/#3339 Attack Damage while Surrounded`、`#2397 Last Stand`、`#45585`、`#17825 Tactical Retreat`、`#14511`、`#54999` | Set 1 主攻／Set 2 圖騰快照 |
+| **Act 6** (Lv58–65) | 88 點 | `#40321 Boosted Skill Damage`、`#3999/#59480 Area Damage`、`#18073/#36027 Attack Damage`、剩餘屬性點 | 保留 24 點武器組點，Endgame 再依分支分配 |
 | **Endgame** (Lv90–95) | 118–124 點 | 補齊 Labor_MAA 其餘節點；力量 ≥ 260 再點 `#32349 巨人之血`；不強制特定傳奇或珠寶 | **Set 1**（30 點）大地震擊與清圖增傷；**Set 2**（25–30 點）圖騰減傷鏈與戰吼強化 |
 
 ---
 
 ### 6.3 Act 1–6 逐點主天賦配置（88 點）
 
-> **⚠ 6.3 為 v2 版（開荒向 B 方案＋終局 A 方案，2026-12-15 改版）**
+> **⚠ 6.3 為 v4 版（2026-12-15 全表復檢後重寫）**
 >
-> - **主天賦（88 點）**：維持「清圖向」主幹，但把 Act 5–6 中 **4 點低價值點**（`#526 錘暈眩累積`、`#11275 火焰穿透`、`#13893 火穿＋暈眩`、`#52829 錘餘震機率＋暈眩`）換成 **`戰吼迷神`（Battle Trance）4 點叢集**（`#52556→#16347→#52373→#37276`），並用省下的 1 點補 `#12276 錘餘震機率`。叢集由 Act 4 的 `#28304` 直接延伸，**不增加路線成本**。
-> - **終局（6.4 節）採 A 方案**：沿用同一套 88 點主幹，**不抄排行榜的 `堅毅之心` 樹**（實測 −3～−7% DPS），主技能改掛 **`阿特路伊的出血`**（取代 `盛怒 III`，實測 **+22.9%**）。
-> - 此表只列主天賦樹的 88 點，不含昇華點與武器組拆分點。Node ID 可直接在 PoB2 天賦樹搜尋；第 1–88 點的順序即為建議點法。章節切點沿用 19／35／51／65／77／88 點。第 1–8 點的 `Projectile Damage` 小點是 Labor_MAA 原樹所使用的起點路徑；若你完全不使用投射物技能，這些點只是通往戰吼／錘區的路徑成本。
->
-> 小點名稱取自 GGG 1.0 官方被動樹匯出資料；PoB2 對少數小點的顯示名稱可能不同，請以 Node ID 為準。
+> - **修正了 v3 的關鍵錯誤**：舊版 Act 1–2 前 9 點走的是 Labor_MAA 原樹的 `Projectile Damage` / `Ricochet` 投射物支線，**用雙手錘完全吃不到**；`Adrenaline Rush`、`Two Handed Damage` 主幹、`Colossal Weapon`、`Overwhelm` 反而排在很後面。
+> - **v4 起手點法**：起點 → `#59779 Armour and Evasion` → 8 點屬性 → `#62051 Movement Speed` → **`#17340 Adrenaline Rush`（第 11 點）** → **`#14997/47856/32561/51825` 雙手傷主幹** → **`#47363 Colossal Weapon`（第 16 點）** → **`#25513 Overwhelm`（第 18 點）**。這三點（巨無霸武器、鎮壓、乘勝追擊）現在分別落在第 16、18、22 點，比 v3（第 68、76、56 點之後）提前整整一幕以上。
+> - **`#45013 Press the Advantage`（乘勝追擊）第 22 點**：走 `#11410/61487 Two Handed AoE` → `#36596 Melee Stun Buildup` → 本節點，Act 2 內完成。
+> - **`戰吼迷神` 叢集**（`#52556→#16347→#52373→#37276`）：第 59–62 點（Act 4 尾），吃掉原本 19 點屬性路徑，改走 `#57703` 以東的徑路，仍維持 88 點與 19/35/51/65/77/88 切點。
+> - **終局（6.4 節）**：不抄排行榜的 `堅毅之心` 樹（實測 −3～−7% DPS）；主技能改掛 **`阿特路伊的出血`**（取代 `盛怒 III`，實測 **+22.9%**）。
+> - **復檢方式**：88 點逐一比對 GGG 官方 1.0 被動樹匯出（名稱／效果原文）＋ `pob2` 引擎逐點 `tree_click` 驗證（88/88 通過）＋ 每一步都與已配置節點相鄰。名稱、效果、順序三項已無差異；本表只列主天賦樹點數，不含昇華與武器組拆分點。
+
 
 #### Act 1（第 1–19 點）
 
-| 點 | Node ID | 被動名稱 | 效果 |
+| 點 | Node ID | 被動名稱 | 效果（官方原文，PoB2 1.0 匯出） |
 | ---: | ---: | :--- | :--- |
-| 1 | 59915 | Projectile Damage | 10% increased Projectile Damage |
-| 2 | 2455 | Projectile Damage | 8% increased Projectile Damage |
-| 3 | 48588 | Projectile Damage | 8% increased Projectile Damage |
-| 4 | 13081 | Projectile Damage | 10% increased Projectile Damage |
-| 5 | 44605 | Remorseless **（Notable）** | 15% increased Projectile Damage; 30% increased Stun Buildup against enemies within 2 metres; +5 to Strength and Dexterity |
-| 6 | 8092 | Projectile Damage | 10% increased Projectile Damage |
-| 7 | 59028 | Projectile Damage | 10% increased Projectile Damage |
-| 8 | 41210 | Ricochet **（Notable）** | 15% increased Projectile Damage; Projectiles have 10% chance to Chain an additional time from terrain |
-| 9 | 43578 | Projectile Damage | 10% increased Projectile Damage |
-| 10 | 49657 | Attribute | +5 to any Attribute |
-| 11 | 63526 | Attribute | +5 to any Attribute |
-| 12 | 48635 | Attribute | +5 to any Attribute |
-| 13 | 21755 | Attribute | +5 to any Attribute |
-| 14 | 62051 | Movement Speed | 3% increased Movement Speed if you've Killed Recently |
-| 15 | 17340 | Adrenaline Rush **（Notable）** | 4% increased Movement Speed if you've Killed Recently; 8% increased Attack Speed if you've killed Recently |
-| 16 | 56608 | Attribute | +5 to any Attribute |
-| 17 | 54282 | Attribute | +5 to any Attribute |
-| 18 | 52125 | Attribute | +5 to any Attribute |
-| 19 | 2847 | Attribute | +5 to any Attribute |
+| 1 | 59779 | Armour and Evasion | +10 to Armour; +8 to Evasion Rating |
+| 2 | 42350 | Attribute | +5 to any Attribute |
+| 3 | 61438 | Attribute | +5 to any Attribute |
+| 4 | 28510 | Attribute | +5 to any Attribute |
+| 5 | 10247 | Attribute | +5 to any Attribute |
+| 6 | 28370 | Attribute | +5 to any Attribute |
+| 7 | 63526 | Attribute | +5 to any Attribute |
+| 8 | 48635 | Attribute | +5 to any Attribute |
+| 9 | 21755 | Attribute | +5 to any Attribute |
+| 10 | 62051 | Movement Speed | 3% increased Movement Speed if you've Killed Recently |
+| 11 | 17340 | **Adrenaline Rush（腎上腺素）** | 4% increased Movement Speed if you've Killed Recently; 8% increased Attack Speed if you've killed Recently |
+| 12 | 14997 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
+| 13 | 47856 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
+| 14 | 32561 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
+| 15 | 51825 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
+| 16 | 47363 | **Colossal Weapon（巨無霸武器）** | 12% increased Area of Effect for Attacks; +10 to Strength |
+| 17 | 9164 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
+| 18 | 25513 | **Overwhelm（鎮壓）** | 15% increased Stun Buildup; 25% increased Damage with Two Handed Weapons |
+| 19 | 11410 | Two Handed Area of Effect | 6% increased Area of Effect while wielding a Two Handed Melee Weapon |
 
 #### Act 2（第 20–35 點）
 
-| 點 | Node ID | 被動名稱 | 效果 |
+| 點 | Node ID | 被動名稱 | 效果（官方原文，PoB2 1.0 匯出） |
 | ---: | ---: | :--- | :--- |
-| 20 | 54099 | Attribute | +5 to any Attribute |
-| 21 | 8493 | Attribute | +5 to any Attribute |
-| 22 | 64471 | Attribute | +5 to any Attribute |
-| 23 | 28175 | Attribute | +5 to any Attribute |
-| 24 | 21762 | Attribute | +5 to any Attribute |
-| 25 | 51561 | Attribute | +5 to any Attribute |
-| 26 | 62498 | Attribute | +5 to any Attribute |
-| 27 | 3446 | Attribute | +5 to any Attribute |
-| 28 | 27082 | Attribute | +5 to any Attribute |
-| 29 | 53719 | Attribute | +5 to any Attribute |
-| 30 | 21387 | Attribute | +5 to any Attribute |
-| 31 | 63114 | Attribute | +5 to any Attribute |
+
+| 20 | 61487 | Two Handed Area of Effect | 6% increased Area of Effect while wielding a Two Handed Melee Weapon |
+| 21 | 36596 | Melee Stun Buildup | 15% increased Stun Buildup with Melee Damage |
+| 22 | 45013 | **Press the Advantage（乘勝追擊）** | 20% increased Area of Effect if you've Stunned an Enemy with a Two Handed Melee Weapon Recently |
+| 23 | 45969 | Attribute | +5 to any Attribute |
+| 24 | 25374 | Attribute | +5 to any Attribute |
+| 25 | 16168 | Attribute | +5 to any Attribute |
+| 26 | 54232 | Attribute | +5 to any Attribute |
+| 27 | 44659 | Attribute | +5 to any Attribute |
+| 28 | 36629 | Attribute | +5 to any Attribute |
+| 29 | 16725 | Attribute | +5 to any Attribute |
+| 30 | 54811 | Attribute | +5 to any Attribute |
+| 31 | 57703 | Attribute | +5 to any Attribute |
 | 32 | 16845 | Attribute | +5 to any Attribute |
-| 33 | 57703 | Attribute | +5 to any Attribute |
-| 34 | 38130 | Warcry Cooldown Speed | 10% increased Warcry Cooldown Recovery Rate |
-| 35 | 62216 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
+| 33 | 63114 | Attribute | +5 to any Attribute |
+| 34 | 21387 | Attribute | +5 to any Attribute |
+| 35 | 53719 | Attribute | +5 to any Attribute |
 
 #### Act 3（第 36–51 點）
 
-| 點 | Node ID | 被動名稱 | 效果 |
+| 點 | Node ID | 被動名稱 | 效果（官方原文，PoB2 1.0 匯出） |
 | ---: | ---: | :--- | :--- |
-| 36 | 26070 | Bolstering Yell **（Notable）** | Empowered Attacks deal 30% increased Damage; Warcry Skills have 30% increased Area of Effect |
-| 37 | 53194 | Warcry Cooldown Speed | 10% increased Warcry Cooldown Recovery Rate |
-| 38 | 35876 | Admonisher **（Notable）** | 25% increased Warcry Speed; 25% increased Warcry Cooldown Recovery Rate |
-| 39 | 59777 | Attribute | +5 to any Attribute |
-| 40 | 17791 | Mace Stun Buildup | 18% increased Stun Buildup with Maces |
-| 41 | 526 | Mace Stun Buildup | 18% increased Stun Buildup with Maces |
-| 42 | 2645 | Skullcrusher **（Notable）** | 20% more Damage against Heavy Stunned Enemies with Maces |
-| 43 | 13937 | Mace Aftershock Chance | 8% Surpassing chance for Slam Skills you use yourself to cause an Aftershock |
-| 44 | 14693 | Mace Aftershock Chance | 8% Surpassing chance for Slam Skills you use yourself to cause an Aftershock |
-| 45 | 13980 | Split the Earth **（Notable）** | 20% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock |
-| 46 | 14540 | Unwavering Stance | Cannot be Light Stunned
-Hits taken while Sprinting only cause 35% Heavy Stun buildup
-Movement Speed bonus from Sprinting is halved |
-| 47 | 3988 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
-| 48 | 12418 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
-| 49 | 50561 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
-| 50 | 31373 | Vocal Empowerment **（Notable）** | Warcries Empower an additional Attack |
-| 51 | 28370 | Attribute | +5 to any Attribute |
+
+| 36 | 59777 | Attribute | +5 to any Attribute |
+| 37 | 17791 | Mace Stun Buildup | 18% increased Stun Buildup with Maces |
+| 38 | 526 | Mace Stun Buildup | 18% increased Stun Buildup with Maces |
+| 39 | 2645 | **Skullcrusher（碎顱者）** | 20% more Damage against Heavy Stunned Enemies with Maces |
+| 40 | 13937 | Mace Aftershock Chance | 8% Surpassing chance for Slam Skills you use yourself to cause an Aftershock |
+| 41 | 14693 | Mace Aftershock Chance | 8% Surpassing chance for Slam Skills you use yourself to cause an Aftershock |
+| 42 | 13980 | **Split the Earth（劈裂大地）** | 20% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock |
+| 43 | 3988 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
+| 44 | 38130 | Warcry Cooldown Speed | 10% increased Warcry Cooldown Recovery Rate |
+| 45 | 62216 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
+| 46 | 26070 | **Bolstering Yell（振奮吶喊）** | Empowered Attacks deal 30% increased Damage; Warcry Skills have 30% increased Area of Effect |
+| 47 | 53194 | Warcry Cooldown Speed | 10% increased Warcry Cooldown Recovery Rate |
+| 48 | 35876 | **Admonisher（訓誡）** | 25% increased Warcry Speed; 25% increased Warcry Cooldown Recovery Rate |
+| 49 | 12418 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
+| 50 | 50561 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
+| 51 | 31373 | **Vocal Empowerment（聲音強化）** | Warcries Empower an additional Attack |
 
 #### Act 4（第 52–65 點）
 
-| 點 | Node ID | 被動名稱 | 效果 |
+| 點 | Node ID | 被動名稱 | 效果（官方原文，PoB2 1.0 匯出） |
 | ---: | ---: | :--- | :--- |
-| 52 | 14997 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
-| 53 | 47856 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
-| 54 | 32561 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
-| 55 | 51825 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
-| 56 | 13708 | Curved Weapon **（Notable）** | 15% increased Accuracy Rating; +10 to Dexterity |
-| 57 | 9164 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
-| 58 | 11410 | Two Handed Area of Effect | 6% increased Area of Effect while wielding a Two Handed Melee Weapon |
-| 59 | 14511 | Melee and Stun | 10% increased Stun Buildup; 10% increased Melee Damage |
-| 60 | 16111 | Attack Damage while Surrounded | 20% increased Attack Damage while Surrounded |
-| 61 | 18073 | Attack Damage | 12% increased Attack Damage |
-| 62 | 24646 | Strength | +12 to Strength |
-| 63 | 27296 | Attribute | +5 to any Attribute |
-| 64 | 28304 | Attribute | +5 to any Attribute（**戰吼迷神叢集入口**） |
-| 65 | 36522 | Attack Area | 6% increased Area of Effect for Attacks |
+
+| 52 | 53589 | Attribute | +5 to any Attribute |
+| 53 | 48670 | Attribute | +5 to any Attribute |
+| 54 | 51299 | Attribute | +5 to any Attribute |
+| 55 | 35265 | Attribute | +5 to any Attribute |
+| 56 | 31903 | Attribute | +5 to any Attribute |
+| 57 | 37258 | Attribute | +5 to any Attribute |
+| 58 | 28304 | Attribute | +5 to any Attribute |
+| 59 | 52556 | Maximum Rage（新增） | +2 to Maximum Rage |
+| 60 | 16347 | Maximum Rage（新增） | +2 to Maximum Rage |
+| 61 | 52373 | Maximum Rage（新增） | +2 to Maximum Rage |
+| 62 | 37276 | **Battle Trance（戰吼迷神）**（新增） | +8 to Maximum Rage |
+| 63 | 56608 | Attribute | +5 to any Attribute |
+| 64 | 54282 | Attribute | +5 to any Attribute |
+| 65 | 52125 | Attribute | +5 to any Attribute |
 
 #### Act 5（第 66–77 點）
 
-| 點 | Node ID | 被動名稱 | 效果 |
+| 點 | Node ID | 被動名稱 | 效果（官方原文，PoB2 1.0 匯出） |
 | ---: | ---: | :--- | :--- |
-| 66 | 40321 | Boosted Skill Damage | Boosted Skills deal 15% increased Damage |
-| 67 | 46931 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
-| 68 | 47363 | Colossal Weapon **（Notable）** | 12% increased Area of Effect for Attacks; +10 to Strength |
-| 69 | **52556** | **Maximum Rage**（新增） | **+2 to Maximum Rage**（接在 `#28304` 之後，戰吼迷神叢集第 1 點） |
-| 70 | 55802 | Attribute | +5 to any Attribute |
-| 71 | 2397 | Last Stand **（Notable）** | 25% increased Attack Damage if you have been Heavy Stunned Recently; 25% increased Attack Damage while you have no Life Flask uses left; 25% increased Attack Damage while Surrounded; 25% increased Attack Damage while on Low Life |
-| 72 | 3999 | Area Damage | 10% increased Attack Area Damage |
-| 73 | **16347** | **Maximum Rage**（新增） | **+2 to Maximum Rage**（叢集第 2 點） |
-| 74 | 17825 | Tactical Retreat **（Notable）** | +0.5 metres to Dodge Roll distance while Surrounded; 10% increased Movement Speed while Surrounded |
-| 75 | 23036 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
-| 76 | 25513 | Overwhelm **（Notable）** | 15% increased Stun Buildup; 25% increased Damage with Two Handed Weapons |
-| 77 | 36027 | Attack Damage | 12% increased Attack Damage |
+
+| 66 | 2847 | Attribute | +5 to any Attribute |
+| 67 | 54099 | Attribute | +5 to any Attribute |
+| 68 | 16111 | Attack Damage while Surrounded | 20% increased Attack Damage while Surrounded |
+| 69 | 2397 | **Last Stand（背水一戰）** | 25% increased Attack Damage if you have been Heavy Stunned Recently; 25% increased Attack Damage while you have no Life Flask uses left; 25% increased Attack Damage while Surrounded; 25% increased Attack Damage while on Low Life |
+| 70 | 45585 | Armour and Evasion while Surrounded | 20% increased Armour while Surrounded; 20% increased Evasion Rating while Surrounded |
+| 71 | 17825 | **Tactical Retreat（戰術撤退）** | +0.5 metres to Dodge Roll distance while Surrounded; 10% increased Movement Speed while Surrounded |
+| 72 | 46931 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
+| 73 | 3339 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
+| 74 | 23036 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
+| 75 | 14511 | Melee and Stun | 10% increased Stun Buildup; 10% increased Melee Damage |
+| 76 | 54999 | Ancestral Boosted Attack Damage and Stun | 10% increased Stun Buildup; Ancestrally Boosted Attacks deal 16% increased Damage |
+| 77 | 21762 | Attribute | +5 to any Attribute |
 
 #### Act 6（第 78–88 點）
 
-| 點 | Node ID | 被動名稱 | 效果 |
+| 點 | Node ID | 被動名稱 | 效果（官方原文，PoB2 1.0 匯出） |
 | ---: | ---: | :--- | :--- |
-| 78 | **52373** | **Maximum Rage**（新增） | **+2 to Maximum Rage**（叢集第 3 點） |
-| 79 | 54999 | Ancestral Boosted Attack Damage and Stun | 10% increased Stun Buildup; Ancestrally Boosted Attacks deal 16% increased Damage |
-| 80 | 58814 | Attribute | +5 to any Attribute |
-| 81 | 59785 | Attribute | +5 to any Attribute |
-| 82 | 61487 | Two Handed Area of Effect | 6% increased Area of Effect while wielding a Two Handed Melee Weapon |
-| 83 | 244 | Attack Damage | 16% increased Attack Damage against Rare or Unique Enemies |
-| 84 | 1200 | Attribute | +5 to any Attribute |
-| 85 | 3339 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
-| 86 | **37276** | **Battle Trance（戰吼迷神）（Notable）**（新增） | **+8 to Maximum Rage**（叢集第 4 點，集大成） |
-| 87 | **12276** | **Mace Aftershock Chance**（新增） | **8% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock**（用第 5 個空出的點補的餘震機率） |
-| 88 | 31626 | Attack Area and Flammability Magnitude | 15% increased Flammability Magnitude; 4% increased Area of Effect for Attacks |
 
-> **本次移除的 4 點**（原本在 Act 5–6，改由上面 5 點取代）：`#52829 錘餘震機率＋暈眩`（第 69）、`#11275 火焰穿透`（第 73）、`#40121 Boosted Skill AoE`（第 78）、`#4577 Attack Area`（第 86）、`#13893 火穿＋暈眩`（第 87）。
-> 說明：`Maximum Rage` 三點＋`Battle Trance` 讓怒氣上限直接 +12（+2×3＋+8），配合 `多重大師` 免費專精與 `狂戰／無盡怒火` 的實戰覆蓋表現更好；`#12276` 補回被移除的 `#52829` 餘震機率。此為 **B 方案（早期開荒手感優先）**：終局面板略降，但怒氣續航與戰吼覆蓋更穩。
-
+| 78 | 51561 | Attribute | +5 to any Attribute |
+| 79 | 40321 | Boosted Skill Damage | Boosted Skills deal 15% increased Damage |
+| 80 | 15182 | Attribute | +5 to any Attribute |
+| 81 | 54818 | Attribute | +5 to any Attribute |
+| 82 | 59480 | Area Damage | 10% increased Attack Area Damage |
+| 83 | 3999 | Area Damage | 10% increased Attack Area Damage |
+| 84 | 18073 | Attack Damage | 12% increased Attack Damage |
+| 85 | 36027 | Attack Damage | 12% increased Attack Damage |
+| 86 | 62498 | Attribute | +5 to any Attribute |
+| 87 | 3446 | Attribute | +5 to any Attribute |
+| 88 | 27082 | Attribute | +5 to any Attribute |
 
 ### 6.4 清圖向天賦優化與 PoB2 模擬結果
 

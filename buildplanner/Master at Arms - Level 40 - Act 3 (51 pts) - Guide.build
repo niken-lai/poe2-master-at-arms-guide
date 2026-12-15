@@ -4,34 +4,22 @@
  "ascendancy": "Duelist1",
  "passives": [
   {
-   "id": "projectiles18"
+   "id": "armour_and_evasion2"
   },
   {
-   "id": "projectiles19"
+   "id": "strength34"
   },
   {
-   "id": "projectiles20"
+   "id": "strength33_"
   },
   {
-   "id": "projectiles21_"
+   "id": "strength32"
   },
   {
-   "id": "duelist_mercenary_notable2"
+   "id": "strength35"
   },
   {
-   "id": "projectiles7"
-  },
-  {
-   "id": "projectiles6__"
-  },
-  {
-   "id": "projectiles28_"
-  },
-  {
-   "id": "projectiles4__"
-  },
-  {
-   "id": "dexterity30_"
+   "id": "strength36"
   },
   {
    "id": "strength37"
@@ -49,73 +37,76 @@
    "id": "movement_speed11"
   },
   {
-   "id": "attributes42"
+   "id": "two_handed7"
   },
   {
-   "id": "strength82"
+   "id": "two_handed5_"
   },
   {
-   "id": "dexterity79"
+   "id": "two_handed6"
   },
   {
-   "id": "strength81"
+   "id": "two_handed20"
   },
   {
-   "id": "strength83"
+   "id": "two_handed14"
   },
   {
-   "id": "attributes7"
+   "id": "two_handed17"
   },
   {
-   "id": "strength84"
+   "id": "two_handed18"
   },
   {
-   "id": "strength85"
+   "id": "enemies_on_low_life13"
   },
   {
-   "id": "attributes85"
+   "id": "enemies_on_low_life5"
   },
   {
-   "id": "strength71"
+   "id": "enemies_on_low_life6"
   },
   {
-   "id": "attributes6"
+   "id": "enemies_on_low_life9_"
   },
   {
-   "id": "strength70"
+   "id": "strength31"
   },
   {
-   "id": "strength69"
+   "id": "strength86"
   },
   {
-   "id": "attributes71"
+   "id": "strength27"
   },
   {
-   "id": "strength67"
+   "id": "strength24_"
   },
   {
-   "id": "strength68"
+   "id": "strength23"
   },
   {
-   "id": "attributes48"
+   "id": "strength22"
+  },
+  {
+   "id": "strength21"
+  },
+  {
+   "id": "strength15"
   },
   {
    "id": "attributes32"
   },
   {
-   "id": "warcries19_"
+   "id": "attributes48"
   },
   {
-   "id": "warcries23"
+   "id": "strength68"
   },
   {
-   "id": "warcries24"
+   "id": "strength67"
   },
   {
-   "id": "warcries20"
-  },
-  {
-   "id": "warcries21"
+   "id": "attributes71"
   },
   {
    "id": "strength65_"
@@ -139,10 +130,22 @@
    "id": "mace15"
   },
   {
-   "id": "passive_keystone_unwavering_stance_"
+   "id": "warcries9"
   },
   {
-   "id": "warcries9"
+   "id": "warcries19_"
+  },
+  {
+   "id": "warcries23"
+  },
+  {
+   "id": "warcries24"
+  },
+  {
+   "id": "warcries20"
+  },
+  {
+   "id": "warcries21"
   },
   {
    "id": "warcries7_"
@@ -152,9 +155,6 @@
   },
   {
    "id": "warcries12"
-  },
-  {
-   "id": "strength36"
   }
  ],
  "skills": []
