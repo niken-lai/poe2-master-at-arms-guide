@@ -4,7 +4,7 @@
 > **終局目標藍本**：結合 6 份 1.0 前段玩家實戰配置（[Labor_MAA](pob/Labor_MAA.txt) / [wednesdany](pob/wednesdany.txt) / [Prozuuuuu](pob/Prozuuuuu.txt) 等，詳見第一節一覽表），目標鎖定「**後期強度最高 ＋ 清圖強 ＋ 生存高**」的 **雙手錘猛擊／大地震擊（Sunder）武器大師**。
 > **結構對標**：格式與細節完整對齊 Mobalytics Starter Guide（含第 5 節「分階段技能寶石配置圖」與第 6 節「分階段被動天賦樹配置圖」），並已透過 **`pob2`** 完成分級模擬復檢。
 >
-> **最後復檢**：2026-12-15，`pob2 0.2.9`（engine pin `3d6df1a66009`）。終局對照表以直接載入 `pob/` 內 POB 的 `pob2 diagnose`／`pob2 compare` 為準；分級模擬曲線仍為 `what-if` 模擬，詳見第 2 節註解。
+> **最後復檢**：2026-12-15，`pob2 0.2.9`（engine pin `3d6df1a66009`）。終局對照表以直接載入 `pob/` 內 POB 的 `pob2 diagnose`／`pob2 compare` 為準；分級模擬曲線仍為 `what-if` 模擬，詳見第 2 節註解；清圖向天賦優化與逐點段樹見 6.3–6.4。
 
 ---
 
@@ -20,13 +20,15 @@
 | 檔案（原編號） | poe.ninja 角色頁 | 職業／昇華 | 等級 | 用途 |
 | :--- | :--- | :--- | :---: | :--- |
 | [TheWizardxSeadubs.txt](pob/TheWizardxSeadubs.txt) *(1)* | [Prec0cious-1317 / TheWizardxSeadubs](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/Prec0cious-1317/TheWizardxSeadubs) | 戰士／奇塔弗工匠 | Lv97 | 戰士錘盾／戰吼參考（非武器大師） |
-| [워리어쫄아요.txt](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt) *(2)* | [경로당틀니딱딱-2258 / 워리어쫄아요](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/%EA%B2%BD%EB%A1%9C%EB%8B%B9%ED%8B%80%EB%8B%88%EB%94%B1%EB%94%B1-2258/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94) | 戰士／泰坦 | Lv96 | 泰坦錘系猛擊＋`兇猛怒吼`（階段 C Set 3 來源） |
+| [워리어쪼아요.txt](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt) *(2)* | [경로당틀니딱딱-2258 / 워리어쪼아요](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/%EA%B2%BD%EB%A1%9C%EB%8B%B9%ED%8B%80%EB%8B%88%EB%94%B1%EB%94%B1-2258/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94) | 戰士／泰坦 | Lv96 | 泰坦錘系猛擊＋`兇猛怒吼`（階段 C Set 3 來源） |
 | [sotsunakuCoW.txt](pob/sotsunakuCoW.txt) *(3)* | [BansheesVeil-4479 / sotsunakuCoW](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/BansheesVeil-4479/sotsunakuCoW) | 決鬥者／武器大師 | Lv95 | 武器大師錘系構築參考 |
 | [wednesdany.txt](pob/wednesdany.txt) *(4)* | [cclemon-4830 / wednesdany](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/cclemon-4830/wednesdany) | 決鬥者／武器大師 | Lv95 | 防禦核心：`震波圖騰`快照、47% 格擋、`祭血術` |
 | [Labor_MAA.txt](pob/Labor_MAA.txt) *(5)* | [labor-8920 / Labor_MAA](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/labor-8920/Labor_MAA) | 決鬥者／武器大師 | Lv94 | 輸出核心：`限制之令`、`巨人之血`、`大地震擊` |
 | [Prozuuuuu.txt](pob/Prozuuuuu.txt) *(6)* | [prozureofficial-4985 / Prozuuuuu](https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/prozureofficial-4985/Prozuuuuu) | 決鬥者／武器大師 | Lv90 | 無精魂 `岡姆的壯志` 路線（不建議長期停留） |
 
-> 檔名已由原本的 `1.txt`～`6.txt` 改為對應的 poe.ninja 角色名（括號內為原始編號，1→6 依序對應上表）。TheWizardxSeadubs／워리어쫄아요 是戰士（Warrior）昇華，不是武器大師；本攻略以 sotsunakuCoW／wednesdany／Labor_MAA／Prozuuuuu 四份武器大師構築為主，只有階段 C 的 Set 3 連線取自 워리어쫄아요（泰坦）。
+> 檔名已由原本的 `1.txt`～`6.txt` 改為對應的 poe.ninja 角色名（括號內為原始編號，1→6 依序對應上表）。TheWizardxSeadubs／워리어쪼아요 是戰士（Warrior）昇華，不是武器大師；本攻略以 sotsunakuCoW／wednesdany／Labor_MAA／Prozuuuuu 四份武器大師構築為主，只有階段 C 的 Set 3 連線取自 워리어쪼아요（泰坦）。
+>
+> 本次清圖向優化終局設定：[optimized-endgame.txt](pob/optimized-endgame.txt)（以 Labor_MAA 為基準，改動見 6.4）。
 
 ### 終局雙藍本實測對照（PoB2 `PinnacleSustained` 基準）
 
@@ -40,11 +42,13 @@
 
 > **標註 `[PoB2未模拟]` 機制說明**：
 > PoB2 1.0 過渡樹目前尚未將 **武器大師昇華紅字**（`卡魯神器` 耗血 15% 轉附加物理傷＆魔力藥劑 Guard、`多重大師` 3 套武器組＋免費專精、`成長歲月`）、**猛擊餘震溢出（Surpassing Aftershock）** 與 **Set 2 震波圖騰快照減傷** 算入靜態面板。
-> **終局目標建議**：在「有精魂的高護甲金裝胸甲」基礎上，同時融合 **[Labor_MAA](pob/Labor_MAA.txt) 的大地震擊輸出＆`限制之令`（常駐被包圍）** 與 **[wednesdany](pob/wednesdany.txt) 的 Set 2 震波圖騰防禦快照＋高格擋／補滿抗性**（Set 3 的 `兇猛怒吼` 取自 [워리어쫄아요](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt)）；**不建議**長期停留在無精魂的 `岡姆的壯志` 路線（[Prozuuuuu](pob/Prozuuuuu.txt)）。
+> **終局目標建議**：在「有精魂的高護甲金裝胸甲」基礎上，同時融合 **[Labor_MAA](pob/Labor_MAA.txt) 的大地震擊輸出＆`限制之令`（常駐被包圍）** 與 **[wednesdany](pob/wednesdany.txt) 的 Set 2 震波圖騰防禦快照＋高格擋／補滿抗性**（Set 3 的 `兇猛怒吼` 取自 [워리어쪼아요](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt)）；**不建議**長期停留在無精魂的 `岡姆的壯志` 路線（[Prozuuuuu](pob/Prozuuuuu.txt)）。
 
 ---
 
 ## 二、PoB2 模擬復檢報告（修正原攻略 5 項實測差異）
+
+> 本節的「分級模擬曲線」是先前以固定裝備 `what-if` 的基準；2026-12-15 已用 6.3 的逐點主天賦重新跑 6 個章節（見 6.4.3），兩者用途不同。
 
 使用 `pob2`（`diagnose`、`spirit`、`tree inspect`、`what-if` 分級測試與武器組切換模擬）對本攻略與 [Labor_MAA](pob/Labor_MAA.txt) / [wednesdany](pob/wednesdany.txt) 復檢後，修正並標註以下 5 項關鍵實測結論：
 
@@ -126,7 +130,7 @@
   1. `Oriana's Dream` 擊敗 `Oriana, the Fractured` → **+2 武器組天賦**
   2. `The Ziggurat Refuge` 擊敗最終王 `The Beast` 找 Doryani → **+2 武器組天賦**
 - **六章永久總計**：`24 點武器組天賦` ｜ `100 精魂` ｜ `+10% 火/冰/電抗` ｜ `+20 生命 & +5% 最大生命` ｜ `+5% 最大魔力` ｜ `+1 護符欄位`。
-- **進異界轉型 5 步**：(1) 火/冰/電補滿 75% 且預留 +15%～+30% 溢抗；(2) 換高護甲＋帶精魂金裝胸甲（不穿無精魂 `岡姆的壯志`）；(3) 入手頭盔 `限制之令（Constricting Command）` 常駐被包圍；(4) 建置 Set 2（取自 [wednesdany](pob/wednesdany.txt)）`震波圖騰`＋`煉獄戰吼` 快照與 Set 3（取自 [워리어쫄아요](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt)）`兇猛怒吼`；(5) 力量達 **260+**（含 `多重大師`）再決定是否點 `巨人之血` 配塔盾，或決定是否轉 `祭血術`。
+- **進異界轉型 5 步**：(1) 火/冰/電補滿 75% 且預留 +15%～+30% 溢抗；(2) 換高護甲＋帶精魂金裝胸甲（不穿無精魂 `岡姆的壯志`）；(3) 入手頭盔 `限制之令（Constricting Command）` 常駐被包圍；(4) 建置 Set 2（取自 [wednesdany](pob/wednesdany.txt)）`震波圖騰`＋`煉獄戰吼` 快照與 Set 3（取自 [워리어쪼아요](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt)）`兇猛怒吼`；(5) 力量達 **260+**（含 `多重大師`）再決定是否點 `巨人之血` 配塔盾，或決定是否轉 `祭血術`。
 
 ---
 
@@ -139,7 +143,7 @@ flowchart LR
   S1["Act 1 (Lv 1-16)\n主攻: 轟動猛擊 + 七傷破\n輔助: 震波圖騰 / 煉獄戰吼\n精魂(30): 灰燼之捷"] --> S2["Act 2 (Lv 16-28)\n新增位移: 躍擊 (Lv22)\n連招: 躍擊壓暈 -> 七傷破引爆\n第1次昇華: 多重大師"]
   S2 --> S3["Act 3-4 (Lv 28-50)\n核心轉型 (Lv31 Tier 9):\n大地震擊 + 鍛造之錘\n精魂(60): 灰燼之捷 + 壓倒性的存在"]
   S3 --> S4["Act 5-6 (Lv 50-65)\n100 精魂常駐鏈:\n灰燼之捷(30) + 壓倒(30)\n+ 清晰I(10) + 緊急時刻(30)"]
-  S4 --> S5["Endgame (Lv 65-95+)\nSet 1 (Labor_MAA): 大地震擊(6L) + 鍛造之錘\nSet 2 (wednesdany): 震波圖騰減傷 + 煉獄戰吼快照\nSet 3 (워리어쫄아요): 兇猛怒吼破甲 (+戰爭之旗)"]
+  S4 --> S5["Endgame (Lv 65-95+)\nSet 1 (Labor_MAA): 大地震擊(6L) + 鍛造之錘\nSet 2 (wednesdany): 震波圖騰減傷 + 煉獄戰吼快照\nSet 3 (워리어쪼아요): 兇猛怒吼破甲 (+戰爭之旗)"]
 ```
 
 ### 5.2 各階段詳細寶石與輔助連線表（含孔數升級優先級）
@@ -170,7 +174,7 @@ flowchart LR
 | **常駐光環** | **壓倒性的存在** *(Tier 8)* | ① `清晰 I (+30%回魔)` *(若已轉祭血術則拔掉清晰)* | **30 + 10 = 40 精魂** |
 | **常駐保命** | **緊急時刻** *(Tier 8)* | ① `冷卻時間恢復 II (+40%冷卻)` *(Act 5 拿到 100 精魂後開啟)* | **30 精魂** |
 
-#### 階段 C：Endgame 終局完全體（Set 1 與常駐取自 [Labor_MAA](pob/Labor_MAA.txt)，Set 2 取自 [wednesdany](pob/wednesdany.txt)，Set 3 取自 [워리어쫄아요](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt)）
+#### 階段 C：Endgame 終局完全體（Set 1 與常駐取自 [Labor_MAA](pob/Labor_MAA.txt)，Set 2 取自 [wednesdany](pob/wednesdany.txt)，Set 3 取自 [워리어쪼아요](pob/%EC%9B%8C%EB%A6%AC%EC%96%B4%EC%AA%BC%EC%95%84%EC%9A%94.txt)）
 
 | 武器組分工 | 技能配置 | 輔助寶石完整 6 連 / 輔助組 | 精魂 / 備註 |
 | :--- | :--- | :--- | :--- |
@@ -179,7 +183,7 @@ flowchart LR
 | **Set 1（位移收割，Labor_MAA）** | **躍擊** (L18) | `疾速攻擊 II` + `盛怒 II` + `終止` | 進場＋觸發撲殺／低血斬殺 |
 | **Set 2（圖騰快照，wednesdany）** | **震波圖騰** (L19) | `疾速攻擊 II` + `應急圖騰 II` + `堅韌圖騰 II` + `增幅光環 II` | 切 Set 2 插下拿護甲/全抗/23%轉傷給圖騰 |
 | **Set 2（戰吼快照，Labor_MAA）** | **煉獄戰吼** (L18/Q20) | `憤怒戰吼` + `迴響戰吼` + `火焰專精` + `增幅光環 II` + (`冷卻恢復 II`) | 吃 Set 2 戰吼強化與餘震快照 |
-| **Set 3（破甲工具，워리어쫄아요）** | **兇猛怒吼** (L9/Q20) | `暴露戰吼` + `孜孜不倦` + `憤怒戰吼` + `效率 II` | 切 Set 3 破甲與吼出怒氣 |
+| **Set 3（破甲工具，워리어쪼아요）** | **兇猛怒吼** (L9/Q20) | `暴露戰吼` + `孜孜不倦` + `憤怒戰吼` + `效率 II` | 切 Set 3 破甲與吼出怒氣 |
 | **全局 / 增傷精魂** | **灰燼之捷** / **戰爭之旗** | 灰燼：`元素武裝 II` + `增幅光環 II`；戰旗：`增幅光環 I` + `延長持續時間 II` | 連同 `壓倒性的存在+清晰I` + `緊急時刻` 總計 **127 精魂**（胸甲/項鍊須補精魂） |
 
 ---
@@ -188,32 +192,209 @@ flowchart LR
 
 > 下方天賦節點名稱與 `#NodeID` 皆由 `pob2 tree inspect` 與 `pob2 data tree` 實測核對自 [Labor_MAA](pob/Labor_MAA.txt) 與 [wednesdany](pob/wednesdany.txt)。
 
-### 6.1 被動天賦樹路徑演進與雙分支配置圖
+### 6.1 被動天賦樹路徑演進（Act 1–6 清圖向）
 
 ```mermaid
 flowchart TD
-  Start["決鬥者起點 Duelist (classId=3)\nAct 1-2: 往左/上連入戰士猛擊區\n優先拿力量小點、生命與雙手物理傷"] --> Core1["Act 2-3 主幹核心 (Lv 20-40)\n#2645 Skullcrusher 迎頭痛擊 (錘傷)\n#13980 Split the Earth 劈裂大地 (20%錘猛擊餘震)\n#64443 Impact Force 衝擊之力 (5%餘震)"]
-  Core1 --> Core2["Act 4-5 機動與霸體核心 (Lv 40-58)\n#37276 Battle Trance 戰鬥迷神 (怒氣上限與加成)\n#14540 Unwavering Stance 烈士意志 (免疫輕微暈眩)\n周邊護甲輪盤與生命回復節點"]
-  Core2 --> Split{"Act 6 -> Endgame 終局路線分流\n(依據胸甲/頭盔/武器組分配)"}
-
-  Split -->|"分支 A: 極限輸出與被包圍 (Labor_MAA 路線)"| BranchA["裝備: 限制之令頭盔 (常駐被包圍)\n被包圍天賦群:\n#35028 In the Thick of It 刀山火海\n#2397 Last Stand 背水一戰\n#59208 Frantic Fighter 狂熱戰士\n#24766 Paranoia 偏執\n#17825 Tactical Retreat 戰術撤退\n#25711 Thrill of Battle 激戰熱血"]
-  BranchA --> BranchA2["武器條件達標後 (Str >= 260 含多重大師):\n#32349 Giant's Blood 巨人之血\n(單手拿雙手錘 + 副手塔盾)\n插滿 3 個珠寶孔 (含水井之心鑽石)"]
-
-  Split -->|"分支 B: 圖騰快照與高格擋生存 (wednesdany 路線)"| BranchB["Weapon Set 1/2 武器組天賦拆分 (30/30):\n戰吼核心輪盤:\n#35876 Admonisher 訓誡\n#38053 Deafening Cries 戰吼如雷\n#26070 Bolstering Yell 振奮吶喊\n#29762 Guttural Roar 刺耳吶喊\n#1169 Urgent Call 緊急呼喊 / #9187 Escalation 疾升"]
-  BranchB --> BranchB2["盾牌格擋與無魔耗生存:\n#10500 Mighty Tower 巍峨高塔 / #45599 Lay Siege 重重圍困\n#45751 Colossal Shield 巨盾 / #5686 Chillproof 防冰緩\n#51749 Blood Magic 祭血術 (解決 257 耗魔紅線)"]
+  A1["Act 1 (Lv 1-16，第 1-19 點)\n起點後 → #17340 Adrenaline Rush\n#62051 Movement Speed"] --> A2["Act 2 (Lv 16-28，第 20-35 點)\n往戰吼區路徑\n#38130/#62216 戰吼冷卻與強化攻擊傷害"]
+  A2 --> A3["Act 3 (Lv 28-40，第 36-51 點)\n#26070 Bolstering Yell\n#35876 Admonisher\n#2645 Skullcrusher\n#13980 Split the Earth\n#14540 Unwavering Stance\n#31373 Vocal Empowerment"]
+  A3 --> A4["Act 4 (Lv 40-50，第 52-65 點)\n雙手武器傷害\n#13708 Curved Weapon\n攻擊範圍小點"]
+  A4 --> A5["Act 5 (Lv 50-58，第 66-77 點)\n#40321 Boosted Skill Damage\n#47363 Colossal Weapon\n#2397 Last Stand\n#17825 Tactical Retreat\n#25513 Overwhelm"]
+  A5 --> A6["Act 6 (Lv 58-65，第 78-88 點)\n#40121 Boosted Skill Area of Effect\n先祖強化節點與其餘攻擊/範圍小點"]
+  A6 --> End["Endgame（124 點）\n本攻略清圖向：補齊 Labor_MAA 其餘節點\n#32349 巨人之血等力量 ≥ 260 才點\n不強制特定傳奇或珠寶"]
+  End --> Alt["替代：wednesdany 圖騰快照＋高格擋＋祭血術（防禦向）"]
 ```
 
 ### 6.2 分階段天賦點數預算與 Weapon Set 24 點分配策略
 
-| 階段 | 預估累計天賦點 | 優先投資區域 | 武器組點數（Weapon Set Points）建議 |
+| 階段 | 累計主天賦點（本攻略切點） | 本階段重點 | 武器組點數（Weapon Set Points）建議 |
 | :--- | :---: | :--- | :--- |
-| **Act 1** (Lv1–16) | ~19 點 | 決鬥者起點 → 力量過路點、基礎生命、早期攻擊速度與物理傷 | 先全點共用天賦（+4 點），暫不拆分 Set 1 / Set 2 |
-| **Act 2** (Lv16–28) | ~35 點 | 進戰士／錘類區：`#2645 迎頭痛擊`、暈眩累積、早期護甲 | 共用路線持續推進（累計 +8 點） |
-| **Act 3** (Lv28–40) | ~51 點 | 點出 `#13980 劈裂大地`（20% 錘猛擊餘震）、生命與元素抗性過渡點 | 解鎖 `多重大師` 後可保留少數武器組點試配戰吼 |
-| **Act 4** (Lv40–50) | ~65 點 | 點出 `#37276 戰鬥迷神`、`#14540 烈士意志`、周邊大型生命／護甲輪盤 | 準備往圖騰減傷／戰吼輪盤拉線 |
-| **Act 5** (Lv50–58) | ~77 點 | 補齊 `#64443 衝擊之力` 與抗性／藥劑回復輪盤 | 開始把可拆分點數預留給 Set 1（猛擊傷）vs Set 2（圖騰/戰吼） |
-| **Act 6** (Lv58–65) | ~88 點 | 完成 24 點戰役武器組天賦全額領取，開出 2 個珠寶插槽 | 依終局選擇套用 **分支 A（被包圍＋巨人之血）** 或 **分支 B（戰吼/圖騰＋格擋/祭血術）** |
-| **Endgame** (Lv90–95) | 112–118 / 124 點 | 拿齊第 3 顆珠寶插槽、補齊屬性（力量 ≥ 260 若開 `巨人之血`）、修剪無效過路點 | **完美配置**：共用主幹拿血/甲/基本猛擊；**Set 1**（30 點）全投大地震擊與被包圍增傷；**Set 2**（25–30 點）全投圖騰減傷鏈與戰吼強化 |
+| **Act 1** (Lv1–16) | 19 點 | 起點後先走到 `#17340 Adrenaline Rush`，再把剩餘點數往戰吼區推進 | 先全點共用主天賦，暫不拆分 Set 1 / Set 2 |
+| **Act 2** (Lv16–28) | 35 點 | 走完往戰吼區的路徑，拿 `#38130`、`#62216` 兩個戰吼輔助小點 | 共用路線持續推進 |
+| **Act 3** (Lv28–40) | 51 點 | 完成 `#26070 Bolstering Yell`、`#35876 Admonisher`、`#2645 Skullcrusher`、`#13980 Split the Earth`、`#14540 Unwavering Stance`、`#31373 Vocal Empowerment` | 解鎖 `多重大師` 後可開始試拆 Set 1 / Set 2 |
+| **Act 4** (Lv40–50) | 65 點 | 雙手武器傷害小點、`#13708 Curved Weapon` 與攻擊範圍小點 | Set 1 猛擊傷害／Set 2 戰吼冷卻與範圍 |
+| **Act 5** (Lv50–58) | 77 點 | `#40321 Boosted Skill Damage`、`#47363 Colossal Weapon`、`#2397 Last Stand`、`#17825 Tactical Retreat`、`#25513 Overwhelm` | Set 1 主攻／Set 2 圖騰快照 |
+| **Act 6** (Lv58–65) | 88 點 | `#40121 Boosted Skill Area of Effect`、先祖強化節點、其餘攻擊／範圍小點 | 保留 24 點武器組點，Endgame 再依分支分配 |
+| **Endgame** (Lv90–95) | 118–124 點 | 補齊 Labor_MAA 其餘節點；力量 ≥ 260 再點 `#32349 巨人之血`；不強制特定傳奇或珠寶 | **Set 1**（30 點）大地震擊與清圖增傷；**Set 2**（25–30 點）圖騰減傷鏈與戰吼強化 |
+
+---
+
+### 6.3 Act 1–6 逐點主天賦配置（88 點）
+
+> 此表只列主天賦樹的 88 點，不含昇華點與武器組拆分點。Node ID 可直接在 PoB2 天賦樹搜尋；第 1–88 點的順序即為建議點法。章節切點沿用原始攻略的 19／35／51／65／77／88 點（本次段樹模擬也使用同一組切點），實際遊戲內點數會因任務獎勵略有浮動，順序不變。第 1–13 點的 `Projectile Damage` 小點是 Labor_MAA 原樹所使用的起點路徑；若你完全不使用投射物技能，這些點只是通往戰吼／錘區的路徑成本。
+>
+> 小點名稱取自 GGG 1.0 官方被動樹匯出資料；PoB2 對少數小點的顯示名稱可能不同，請以 Node ID 為準。
+
+#### Act 1（第 1–19 點）
+
+| 點 | Node ID | 被動名稱 | 效果 |
+| ---: | ---: | :--- | :--- |
+| 1 | 59915 | Projectile Damage | 10% increased Projectile Damage |
+| 2 | 2455 | Projectile Damage | 8% increased Projectile Damage |
+| 3 | 48588 | Projectile Damage | 8% increased Projectile Damage |
+| 4 | 13081 | Projectile Damage | 10% increased Projectile Damage |
+| 5 | 44605 | Remorseless **（Notable）** | 15% increased Projectile Damage; 30% increased Stun Buildup against enemies within 2 metres; +5 to Strength and Dexterity |
+| 6 | 8092 | Projectile Damage | 10% increased Projectile Damage |
+| 7 | 59028 | Projectile Damage | 10% increased Projectile Damage |
+| 8 | 41210 | Ricochet **（Notable）** | 15% increased Projectile Damage; Projectiles have 10% chance to Chain an additional time from terrain |
+| 9 | 43578 | Projectile Damage | 10% increased Projectile Damage |
+| 10 | 49657 | Attribute | +5 to any Attribute |
+| 11 | 63526 | Attribute | +5 to any Attribute |
+| 12 | 48635 | Attribute | +5 to any Attribute |
+| 13 | 21755 | Attribute | +5 to any Attribute |
+| 14 | 62051 | Movement Speed | 3% increased Movement Speed if you've Killed Recently |
+| 15 | 17340 | Adrenaline Rush **（Notable）** | 4% increased Movement Speed if you've Killed Recently; 8% increased Attack Speed if you've killed Recently |
+| 16 | 56608 | Attribute | +5 to any Attribute |
+| 17 | 54282 | Attribute | +5 to any Attribute |
+| 18 | 52125 | Attribute | +5 to any Attribute |
+| 19 | 2847 | Attribute | +5 to any Attribute |
+
+#### Act 2（第 20–35 點）
+
+| 點 | Node ID | 被動名稱 | 效果 |
+| ---: | ---: | :--- | :--- |
+| 20 | 54099 | Attribute | +5 to any Attribute |
+| 21 | 8493 | Attribute | +5 to any Attribute |
+| 22 | 64471 | Attribute | +5 to any Attribute |
+| 23 | 28175 | Attribute | +5 to any Attribute |
+| 24 | 21762 | Attribute | +5 to any Attribute |
+| 25 | 51561 | Attribute | +5 to any Attribute |
+| 26 | 62498 | Attribute | +5 to any Attribute |
+| 27 | 3446 | Attribute | +5 to any Attribute |
+| 28 | 27082 | Attribute | +5 to any Attribute |
+| 29 | 53719 | Attribute | +5 to any Attribute |
+| 30 | 21387 | Attribute | +5 to any Attribute |
+| 31 | 63114 | Attribute | +5 to any Attribute |
+| 32 | 16845 | Attribute | +5 to any Attribute |
+| 33 | 57703 | Attribute | +5 to any Attribute |
+| 34 | 38130 | Warcry Cooldown Speed | 10% increased Warcry Cooldown Recovery Rate |
+| 35 | 62216 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
+
+#### Act 3（第 36–51 點）
+
+| 點 | Node ID | 被動名稱 | 效果 |
+| ---: | ---: | :--- | :--- |
+| 36 | 26070 | Bolstering Yell **（Notable）** | Empowered Attacks deal 30% increased Damage; Warcry Skills have 30% increased Area of Effect |
+| 37 | 53194 | Warcry Cooldown Speed | 10% increased Warcry Cooldown Recovery Rate |
+| 38 | 35876 | Admonisher **（Notable）** | 25% increased Warcry Speed; 25% increased Warcry Cooldown Recovery Rate |
+| 39 | 59777 | Attribute | +5 to any Attribute |
+| 40 | 17791 | Mace Stun Buildup | 18% increased Stun Buildup with Maces |
+| 41 | 526 | Mace Stun Buildup | 18% increased Stun Buildup with Maces |
+| 42 | 2645 | Skullcrusher **（Notable）** | 20% more Damage against Heavy Stunned Enemies with Maces |
+| 43 | 13937 | Mace Aftershock Chance | 8% Surpassing chance for Slam Skills you use yourself to cause an Aftershock |
+| 44 | 14693 | Mace Aftershock Chance | 8% Surpassing chance for Slam Skills you use yourself to cause an Aftershock |
+| 45 | 13980 | Split the Earth **（Notable）** | 20% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock |
+| 46 | 14540 | Unwavering Stance | Cannot be Light Stunned
+Hits taken while Sprinting only cause 35% Heavy Stun buildup
+Movement Speed bonus from Sprinting is halved |
+| 47 | 3988 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
+| 48 | 12418 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
+| 49 | 50561 | Empowered Attack Damage | Empowered Attacks deal 16% increased Damage |
+| 50 | 31373 | Vocal Empowerment **（Notable）** | Warcries Empower an additional Attack |
+| 51 | 28370 | Attribute | +5 to any Attribute |
+
+#### Act 4（第 52–65 點）
+
+| 點 | Node ID | 被動名稱 | 效果 |
+| ---: | ---: | :--- | :--- |
+| 52 | 14997 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
+| 53 | 47856 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
+| 54 | 32561 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
+| 55 | 51825 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
+| 56 | 13708 | Curved Weapon **（Notable）** | 15% increased Accuracy Rating; +10 to Dexterity |
+| 57 | 9164 | Two Handed Damage | 10% increased Damage with Two Handed Weapons |
+| 58 | 11410 | Two Handed Area of Effect | 6% increased Area of Effect while wielding a Two Handed Melee Weapon |
+| 59 | 14511 | Melee and Stun | 10% increased Stun Buildup; 10% increased Melee Damage |
+| 60 | 16111 | Attack Damage while Surrounded | 20% increased Attack Damage while Surrounded |
+| 61 | 18073 | Attack Damage | 12% increased Attack Damage |
+| 62 | 24646 | Strength | +12 to Strength |
+| 63 | 27296 | Attribute | +5 to any Attribute |
+| 64 | 28304 | Attribute | +5 to any Attribute |
+| 65 | 36522 | Attack Area | 6% increased Area of Effect for Attacks |
+
+#### Act 5（第 66–77 點）
+
+| 點 | Node ID | 被動名稱 | 效果 |
+| ---: | ---: | :--- | :--- |
+| 66 | 40321 | Boosted Skill Damage | Boosted Skills deal 15% increased Damage |
+| 67 | 46931 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
+| 68 | 47363 | Colossal Weapon **（Notable）** | 12% increased Area of Effect for Attacks; +10 to Strength |
+| 69 | 52829 | Mace Aftershock Chance and Stun Buildup | 12% increased Stun Buildup; 5% Surpassing chance for Slam Skills you use yourself to cause an Aftershock |
+| 70 | 55802 | Attribute | +5 to any Attribute |
+| 71 | 2397 | Last Stand **（Notable）** | 25% increased Attack Damage if you have been Heavy Stunned Recently; 25% increased Attack Damage while you have no Life Flask uses left; 25% increased Attack Damage while Surrounded; 25% increased Attack Damage while on Low Life |
+| 72 | 3999 | Area Damage | 10% increased Attack Area Damage |
+| 73 | 11275 | Fire Penetration | Damage Penetrates 6% Fire Resistance |
+| 74 | 17825 | Tactical Retreat **（Notable）** | +0.5 metres to Dodge Roll distance while Surrounded; 10% increased Movement Speed while Surrounded |
+| 75 | 23036 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
+| 76 | 25513 | Overwhelm **（Notable）** | 15% increased Stun Buildup; 25% increased Damage with Two Handed Weapons |
+| 77 | 36027 | Attack Damage | 12% increased Attack Damage |
+
+#### Act 6（第 78–88 點）
+
+| 點 | Node ID | 被動名稱 | 效果 |
+| ---: | ---: | :--- | :--- |
+| 78 | 40121 | Boosted Skill Area of Effect | Boosted Skills have 8% increased Area of Effect |
+| 79 | 54999 | Ancestral Boosted Attack Damage and Stun | 10% increased Stun Buildup; Ancestrally Boosted Attacks deal 16% increased Damage |
+| 80 | 58814 | Attribute | +5 to any Attribute |
+| 81 | 59785 | Attribute | +5 to any Attribute |
+| 82 | 61487 | Two Handed Area of Effect | 6% increased Area of Effect while wielding a Two Handed Melee Weapon |
+| 83 | 244 | Attack Damage | 16% increased Attack Damage against Rare or Unique Enemies |
+| 84 | 1200 | Attribute | +5 to any Attribute |
+| 85 | 3339 | Attack Damage while Surrounded | 25% increased Attack Damage while Surrounded |
+| 86 | 4577 | Attack Area | 6% increased Area of Effect for Attacks |
+| 87 | 13893 | Fire Penetration and Stun Buildup | 10% increased Stun Buildup; Damage Penetrates 5% Fire Resistance |
+| 88 | 31626 | Attack Area and Flammability Magnitude | 15% increased Flammability Magnitude; 4% increased Area of Effect for Attacks |
+
+
+### 6.4 清圖向天賦優化與 PoB2 模擬結果
+
+#### 6.4.1 終局樹優化（不依賴特定裝備或珠寶）
+
+以 [Labor_MAA](pob/Labor_MAA.txt) 為基準，POB2 原生實算（Lv94、`PinnacleSustained`、未計紅字）：
+
+| 版本 | 改動 | CombinedDPS | TotalEHP |
+| :--- | :--- | ---: | ---: |
+| 原 Labor_MAA | — | 257,386.4 | 9,619.4 |
+| 清圖向優化 | 移除 `#16347/#37276/#52373/#52556`（Battle Trance 叢集，4 點）；加入 `#38130/#62216/#26070/#53194/#35876`（5 點）、`#3988/#12418/#31373/#50561`（4 點）、`#13708`（1 點） | **279,807.4（+8.7%）** | 9,619.4 |
+| 清圖向優化＋擊殺最近 | 追加 Config：`conditionKilledRecently=true`（清圖常駐假設） | 280,577.6 | 9,619.4 |
+| 同上＋可解析紅字假設 | 追加 custom-mods：`15% increased Damage`、`Warcries Empower an additional Attack`、`8% increased Area of Effect`、`Strikes deal Splash Damage`、`20% reduced Attribute Requirements`、`40% increased Area of Effect for Attacks` | **287,692.4** | 9,619.4 |
+
+> 優化後 POB：[optimized-endgame.txt](pob/optimized-endgame.txt)。最後一列是 `[用户假设推演，非 PoB2 原生实算]`，不可當成原生面板。這個優化只改被動天賦，沒有新增珠寶孔或要求特定傳奇；量測仍沿用 Labor_MAA 的裝備。
+
+#### 6.4.2 原生 Config 條件開關量測
+
+以下以清圖向優化樹（未加 custom-mods）為基準，基準值為 279,807.4 DPS／9,619.4 EHP：
+
+| 條件 | 開關 | CombinedDPS | 說明 |
+| :--- | :--- | ---: | :--- |
+| 擊殺最近 | `conditionKilledRecently=true` | 280,577.6 | CombinedDPS +0.3%、TotalDPS +5.9%；清圖可視為常駐 |
+| 敵人重暈 | `conditionEnemyHeavyStunned=true` | 356,976.9 | +27.6%；需要先重暈 |
+| 護甲破碎 | `conditionEnemyArmourBroken=true` | 329,232.8 | +17.7%；需要先破甲 |
+| 稀有／傳奇 | `conditionEnemyRareOrUnique=true` | 279,807.4 | 無變動 |
+| 衝刺 | `conditionSprinting=true` | 279,807.4 | 無變動 |
+| Onslaught | `buffOnslaught=true` | 273,309.5 | 此構築反而 -2.3%，未納入優化 |
+
+> 這些條件不是常駐；表中是把單一條件打開後的 POB2 原生結果，實戰請按觸發條件解讀，不要相加。
+
+#### 6.4.3 Act 1–6 段樹驗證
+
+本次把 Labor_MAA 的終局裝備與終局昇華保留，只把主天賦樹換成 6.3 表的前 N 點，並把角色等級設為各章節末。**這不是低等裝備的實戰 DPS**，只用來驗證天賦路徑、節點數與各章節的樹狀配置；模擬已勾選 `conditionKilledRecently=true`。
+
+| 階段 | 等級 | 主天賦點 | CombinedDPS | TotalEHP |
+| :--- | :---: | ---: | ---: | ---: |
+| Act 1 | Lv16 | 19 | 60,416.6 | 5,155.1 |
+| Act 2 | Lv28 | 35 | 62,975.0 | 6,182.2 |
+| Act 3 | Lv40 | 51 | 68,410.0 | 6,775.3 |
+| Act 4 | Lv50 | 65 | 96,301.1 | 7,368.5 |
+| Act 5 | Lv58 | 77 | 135,801.1 | 7,824.2 |
+| Act 6 | Lv65 | 88 | 154,247.3 | 8,236.4 |
+
+#### 6.4.4 紅字／未模擬機制的處理
+
+- **核心 3 條**（`成長歲月`、`多重大師`、`戰鬥傳統`）是昇華選擇節點，PoB2 未解析；本攻略不把它們的收益算進 DPS，也不依靠它們做天賦取捨。實際已選的 `卡魯神器` 子節點仍保留在 Labor_MAA 的建置中。
+- **可用 custom-mod 近似者**：`Vocal Empowerment`（`Warcries Empower an additional Attack`）實測 hypothetical +0.74% DPS；`Boosted Skill Damage` 以 `15% increased Damage` 近似 +1.78%；`Fulmination`（未納入本次樹）以 `40% increased Damage with Hits against Ignited Enemies` 實測 +4.75%。這些都是假設推演，不是原生實算。
+- **面板不反映但對清圖有用者**：`Strikes deal Splash Damage`、`8% increased Area of Effect`、`40% increased Area of Effect for Attacks`；custom-mod 解析成功但 CombinedDPS 不變，因此只用於清圖取捨，不列入 DPS 增益。
+- **無法解析者**：`Split the Earth` 與錘餘震機率、`煉獄戰吼` 的 exert／combust 重疊、部分裝備紅字（貝伊拉的悲痛、卓越魔力藥劑、儀式通道、信仰之錘）標 `[PoB2未模拟]`。因「不綁定裝備及珠寶」，裝備紅字不作為優化前提。完整清單可用 `pob2 diagnose --all-red` 重現。
 
 ---
 
