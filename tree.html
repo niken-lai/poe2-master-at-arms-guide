@@ -3,19 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PoE2 1.0 被動天賦樹模擬器 · 武器大師 Master at Arms</title>
+  <title>PoE2 1.0 開荒天賦樹 · 武器大師 Master at Arms（攻略 88 點逐幕配置）</title>
   <link rel="stylesheet" href="tree/tree.css" />
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="./">← 回攻略首頁</a>
-    <div class="doc-title">PoE2 1.0 被動天賦樹 <small>· 決鬥者／武器大師 Master at Arms · 可縮放、可點擊配置</small></div>
+    <div class="doc-title">PoE2 1.0 開荒天賦樹 <small>· 決鬥者／武器大師 Master at Arms · 攻略 6.3 的 88 點逐幕配置</small></div>
     <div class="spacer"></div>
-    <div class="preset-wrap">
-      <label for="presetSelect">天賦配置</label>
-      <select id="presetSelect"></select>
-      <a id="presetLink" class="preset-link" target="_blank" rel="noopener" hidden></a>
-    </div>
     <button id="btnImport" title="貼上 PoB 分享碼或 PoB2 XML 匯入配置">匯入 PoB</button>
     <button id="btnClear" title="清空目前配置">清空</button>
     <button id="btnExport" title="複製目前配置的節點 JSON">匯出</button>
@@ -48,9 +43,9 @@
   </div>
 
   <div class="stagebar" id="stageBar">
-    <span class="stagebar-label">Act 1→6 逐點配置（攻略 6.3）：</span>
+    <span class="stagebar-label">開荒主天賦（攻略 6.3 逐點配置，共 88 點）：</span>
     <div class="stage-buttons" id="stageButtons"></div>
-    <span class="hint">點階段按鈕可載入該幕為止的累積點法</span>
+    <span class="hint">預設載入 Act 6（88 點）；點其他幕可看該幕為止的累積點法</span>
   </div>
 
   <div class="stage" id="stage">

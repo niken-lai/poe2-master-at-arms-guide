@@ -1,14 +1,13 @@
-/* PoE2 1.0 被動天賦樹互動模組 v1.1
- * - 資料：tree/poe2-tree.json（主樹 + 26 棵昇華樹）、tree/presets.json（6 份 PoB 配置）、tree/stages.json（Act 1–6 逐點配置）
+/* PoE2 1.0 被動天賦樹互動模組 v1.2
+ * - 資料：tree/poe2-tree.json（主樹 + 26 棵昇華樹）、tree/stages.json（攻略 6.3 的 Act 1–6 逐點配置 88 點）
  * - 功能：平移/縮放（滾輪、按鈕、雙指）、hover 提示、點擊配置/取消（含連通性檢查）、
  *         主要 / 武器組一 / 武器組二 分配與計數、昇華天賦分頁、Act 1→6 階段分頁、
- *         預設配置切換、PoB 分享碼匯入、節點搜尋、重點節點快速跳轉。
+ *         PoB 分享碼匯入、節點搜尋、重點節點快速跳轉。
  */
 (function () {
   'use strict';
 
   var TREE_URL = 'tree/poe2-tree.json';
-  var PRESET_URL = 'tree/presets.json';
   var STAGE_URL = 'tree/stages.json';
 
   var TYPE = {
@@ -66,10 +65,8 @@
   var tooltip = $('tooltip');
   var toastEl = $('toast');
   var loadingEl = $('loading');
-  var presetSelect = $('presetSelect');
-  var presetLink = $('presetLink');
 
-  var tree = null, presetsData = null, stagesData = null;
+  var tree = null, stagesData = null;
 
   // 世界（主天賦樹 / 昇華天賦樹共用同一組繪圖與互動程式）
   var mainWorld = null;
@@ -84,8 +81,7 @@
 
   var view = { scale: 0.05, tx: 0, ty: 0 };
   var mode = 1;
-  var caps = { main: 124, ws: 24 };
-  var currentPreset = null;
+  var caps = { main: 88, ws: 24 };
   var currentStage = -1;
 
   var hoverUnit = -1;
@@ -360,7 +356,7 @@
     if (state[ui] > 0) deallocateUnit(ui); else allocateUnit(ui);
   }
 
-  // ---------------------------------------------------------------- presets
+  // ------------------------------------------------------- shared allocation
 
   function clearAllStates() {
     if (mainWorld) mainWorld.state.fill(0);
@@ -378,67 +374,29 @@
     });
   }
 
-  function applyPreset(p) {
+  // 清空成「只有決鬥者起點＋昇華起點」的自訂狀態（攻略開荒上限 88 主天賦 / 24 武器組）
+  function clearToCustom() {
     clearAllStates();
-    currentPreset = p;
     currentStage = -1;
     updateStageButtons();
-    if (p) {
-      var pp = p.points && p.points.points ? p.points.points : null;
-      if (pp) {
-        caps.main = pp.usedMax || 124;
-        if (pp.weaponSets && pp.weaponSets[0]) caps.ws = pp.weaponSets[0].max || 24;
-      }
-      ascName = p.ascendancy || 'Master at Arms';
-      var aw = ensureAscWorld(ascName);
-      applyNodeList(p.ws1, aw, 2);
-      applyNodeList(p.ws2, aw, 3);
-      applyNodeList(p.main, aw, 1);
-    } else {
-      caps.main = 124; caps.ws = 24;
-      var duelist = null;
-      (tree.classes || []).forEach(function (c) { if (c.name === 'Duelist') duelist = c.start; });
-      if (duelist !== undefined && mainWorld.unitsById.has(duelist)) mainWorld.state[mainWorld.unitsById.get(duelist)] = 1;
-      // 自訂也保留目前昇華起點
-      var aw2 = ensureAscWorld(ascName);
-      if (aw2 && aw2.startUnits.size) aw2.startUnits.forEach(function (u) { aw2.state[u] = 1; });
-    }
-    if (viewName === 'asc' && !ensureAscWorld(ascName)) { viewName = 'main'; useWorld(mainWorld); }
+    var duelist = null;
+    (tree.classes || []).forEach(function (c) { if (c.name === 'Duelist') duelist = c.start; });
+    if (duelist !== undefined && mainWorld.unitsById.has(duelist)) mainWorld.state[mainWorld.unitsById.get(duelist)] = 1;
+    var aw = ensureAscWorld(ascName);
+    if (aw && aw.startUnits.size) aw.startUnits.forEach(function (u) { aw.state[u] = 1; });
+    caps.main = 88; caps.ws = 24;
     if (viewName === 'asc') useWorld(ensureAscWorld(ascName));
-    updateViewButtons();
     refreshCounters();
     needsDraw = true;
   }
 
-  function fillPresetSelect() {
-    presetSelect.innerHTML = '';
-    (presetsData.presets || []).forEach(function (p) {
-      var o = document.createElement('option');
-      o.value = p.id;
-      o.textContent = p.label + '（Lv' + p.level + ' · ' + p.className + '／' + p.ascendancy + '）';
-      presetSelect.appendChild(o);
-    });
-    var custom = document.createElement('option');
-    custom.value = '__custom__';
-    custom.textContent = '自訂配置（決鬥者起點）';
-    presetSelect.appendChild(custom);
-  }
-
-  function onPresetChange() {
-    var val = presetSelect.value;
-    if (val === '__custom__') {
-      applyPreset(null);
-      presetLink.hidden = true;
-      return;
-    }
-    var p = (presetsData.presets || []).filter(function (x) { return x.id === val; })[0];
-    if (!p) return;
-    applyPreset(p);
-    if (p.ninja) {
-      presetLink.href = p.ninja;
-      presetLink.textContent = 'poe.ninja 角色頁 ↗';
-      presetLink.hidden = false;
-    } else presetLink.hidden = true;
+  // 確保職業起點已配置（不計入點數，但連通性判斷需要它）
+  function ensureStartAllocated(className) {
+    var name = className || 'Duelist';
+    var st = undefined;
+    (tree.classes || []).forEach(function (c) { if (c.name === name) st = c.start; });
+    if (st === undefined) (tree.classes || []).forEach(function (c) { if (c.name === 'Duelist') st = c.start; });
+    if (st !== undefined && mainWorld.unitsById.has(st)) mainWorld.state[mainWorld.unitsById.get(st)] = 1;
   }
 
   // ----------------------------------------------------------------- stages
@@ -459,9 +417,6 @@
     if (idx < 0 || idx >= sc.length) return;
     clearAllStates();
     currentStage = idx;
-    currentPreset = null;
-    presetSelect.value = '__custom__';
-    presetLink.hidden = true;
     // 昇華起點保留
     var aw = ensureAscWorld(ascName);
     if (aw && aw.startUnits.size) aw.startUnits.forEach(function (u) { aw.state[u] = 1; });
@@ -472,6 +427,7 @@
       if (u !== undefined) { mainWorld.state[u] = 1; n++; }
       else if (aw) { var au = aw.unitsById.get(id); if (au !== undefined) aw.state[au] = 1; }
     });
+    ensureStartAllocated('Duelist');
     caps.main = Math.max(19, n);
     caps.ws = 24;
     if (viewName !== 'main') setView('main'); else { refreshCounters(); needsDraw = true; }
@@ -560,16 +516,14 @@
 
   function applyImported(b) {
     clearAllStates();
-    currentPreset = null;
     currentStage = -1;
     updateStageButtons();
-    presetSelect.value = '__custom__';
-    presetLink.hidden = true;
     if (b.ascendancy && tree.ascendancies && tree.ascendancies[b.ascendancy]) ascName = b.ascendancy;
     var aw = ensureAscWorld(ascName);
     applyNodeList(b.ws1, aw, 2);
     applyNodeList(b.ws2, aw, 3);
     applyNodeList(b.main, aw, 1);
+    ensureStartAllocated(b.className);
     var c = { main: 0, ws1: 0, ws2: 0 };
     b.main.forEach(function (id) { if (mainWorld.unitsById.has(id)) c.main++; });
     b.ws1.forEach(function (id) { if (mainWorld.unitsById.has(id)) c.ws1++; });
@@ -999,8 +953,7 @@
     $('btnViewAsc').addEventListener('click', function () { if (viewName !== 'asc') setView('asc'); });
 
     $('btnClear').addEventListener('click', function () {
-      presetSelect.value = '__custom__';
-      onPresetChange();
+      clearToCustom();
       toast('已清空配置（保留職業／昇華起點）');
     });
 
@@ -1025,8 +978,6 @@
           function () { toast('複製失敗'); });
       } else toast('瀏覽器不支援剪貼簿');
     });
-
-    presetSelect.addEventListener('change', onPresetChange);
 
     // ---- priority chips
     var listEl = $('priorityList');
@@ -1175,31 +1126,24 @@
 
   function init() {
     bindEvents();
-    Promise.all([loadJson(TREE_URL), loadJson(PRESET_URL), loadJson(STAGE_URL)]).then(function (res) {
+    Promise.all([loadJson(TREE_URL), loadJson(STAGE_URL)]).then(function (res) {
       tree = res[0];
-      presetsData = res[1];
-      stagesData = res[2];
+      stagesData = res[1];
       buildMainWorld();
-      fillPresetSelect();
       buildStageBar();
       bindToolbar();
       useWorld(mainWorld);
       resize();
       fitView();
 
-      var wanted = getParam('preset');
-      var found = (presetsData.presets || []).filter(function (p) { return p.id === wanted; })[0] ||
-        (presetsData.presets || []).filter(function (p) { return p.id === 'Labor_MAA'; })[0] ||
-        (presetsData.presets || [])[0];
-      if (found) presetSelect.value = found.id; else presetSelect.value = '__custom__';
-      onPresetChange();
-      updateViewButtons();
-
+      // 預設載入攻略的完整開荒天賦樹（Act 6 = 88 點）；可用 ?stage=act1..act6 指定
+      var stages = stagesData.stages || [];
       var stg = getParam('stage');
-      if (stg) {
-        var idx = (stagesData.stages || []).findIndex(function (s) { return s.id === stg; });
-        if (idx >= 0) applyStage(idx);
-      }
+      var idx = stg ? stages.findIndex(function (s) { return s.id === stg; }) : -1;
+      if (idx < 0) idx = stages.length - 1;
+      if (idx >= 0) applyStage(idx);
+      else clearToCustom();
+      updateViewButtons();
 
       var mf = getParam('focus');
       if (mf) {
