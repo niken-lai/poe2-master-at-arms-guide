@@ -359,7 +359,7 @@ Movement Speed bonus from Sprinting is halved |
 | 清圖向優化＋擊殺最近 | 追加 Config：`conditionKilledRecently=true`（清圖常駐假設） | 280,577.6 | 9,619.4 |
 | 同上＋可解析紅字假設 | 追加 custom-mods：`15% increased Damage`、`Warcries Empower an additional Attack`、`8% increased Area of Effect`、`Strikes deal Splash Damage`、`20% reduced Attribute Requirements`、`40% increased Area of Effect for Attacks` | **287,692.4** | 9,619.4 |
 
-> 優化後 POB：[optimized-endgame.txt](pob/optimized-endgame.txt)。最後一列是 `[用户假设推演，非 PoB2 原生实算]`，不可當成原生面板。這個優化只改被動天賦，沒有新增珠寶孔或要求特定傳奇；量測仍沿用 Labor_MAA 的裝備。
+> 優化後 POB：[optimized-endgame.txt](pob/optimized-endgame.txt)（匯出時已勾選 `conditionKilledRecently=true`，對應上表第三列 280,577.6；清圖常駐假設）。最後一列是 `[用户假设推演，非 PoB2 原生实算]`，不可當成原生面板。這個優化只改被動天賦，沒有新增珠寶孔或要求特定傳奇；量測仍沿用 Labor_MAA 的裝備。
 
 #### 6.4.2 原生 Config 條件開關量測
 
