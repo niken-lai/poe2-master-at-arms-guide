@@ -1,4 +1,4 @@
-# tree/ — 互動開荒天賦樹模組資料與程式（v1.2）
+# tree/ — 互動開荒天賦樹模組資料與程式（v1.3）
 
 `tree.html`（站台根目錄）使用的被動天賦樹模組，功能對齊 Mobalytics 的天賦樹區塊：
 **只呈現本攻略第 6.3 節的那一套開荒主天賦（88 點）**，預設載入 Act 6 的完整點法。
@@ -7,8 +7,19 @@
 | :--- | :--- |
 | `poe2-tree.json` | PoE2 1.0 資料：主天賦樹 4,916 節點／5,920 連線（x/y 座標、名稱、詞綴、類型）＋ 12 職業起始點 ＋ **26 棵昇華樹**（509 節點、36 連線／棵，另附自動排版座標） |
 | `stages.json` | 攻略 6.3 的 Act 1–6 逐點主天賦配置（19／16／16／14／12／11 = 88 點，累積後為 19/35/51/65/77/88） |
+| `assets/ui-assets.json` | 原版遊戲圖片對照表：節點圖示座標、外框座標、職業／昇華畫像路徑、群組底圖與軌道半徑 |
+| `assets/ui/icons.jpg` | 由 PoE2 原版 `skills.webp` 圖集裁切重排的節點圖示（602 張，含昇華與武器專精圖示） |
+| `assets/ui/frames.jpg` | 原版 `frame.webp` 節點外框（已配置節點使用） |
+| `assets/ui/<class>-class.jpg`、`assets/ui/<class><ascendancy>.jpg` | 原版職業與昇華畫像（各 480px，畫在主天賦樹／昇華樹的起點上） |
 | `tree.js` | Canvas 2D 渲染器＋互動邏輯（縮放、平移、hover、配置／取消、連通性檢查、三組武器天賦、階段分頁、昇華分頁、PoB 匯入、搜尋、重點節點跳轉） |
 | `tree.css` | 模組樣式 |
+
+## 圖片資源來源（與 Mobalytics 天賦樹相同的遊戲原版美術）
+
+- 取自 Path of Building: Path of Exile 2 內建的 1.0 圖集：`src/TreeData/1_0/skills.webp`（節點圖示）、`frame.webp`（節點外框）、`background-<class>.webp`（職業／昇華畫像）。
+- 切圖座標來自 `tree.lua` 的 `spriteCoords`（技能圖示 49×49、外框 `PSSkillFrame` 51×51、畫像 1500×1500 分格）。
+- 本機建置流程：`build/build_ui_assets.ps1`（萃取座標→`ui.json`）→ `build/crop_assets.ps1`（裁切圖集與畫像）→ `build/pack_assets.ps1`（輸出 `ui-assets.json` 並同步到 repo）。
+- 遊戲美術版權屬 Grinding Gear Games，本頁僅作攻略示意、非商業用途。
 
 ## 資料來源與座標公式
 

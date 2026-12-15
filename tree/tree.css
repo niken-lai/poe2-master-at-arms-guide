@@ -382,3 +382,15 @@ canvas#tree-canvas.dragging { cursor: grabbing; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
 .modal-actions .primary { border-color: var(--accent); color: var(--accent); }
 .modal-actions .primary:hover { background: rgba(212, 163, 89, 0.16); }
+
+/* ---------- v1.3: original game art ---------- */
+.stage { background: #030304; }
+
+.tooltip {
+  background: linear-gradient(180deg, rgba(22, 20, 16, 0.98), rgba(9, 8, 7, 0.98));
+  border-color: #4a3f2c;
+}
+.tooltip .tt-name { color: #f0d9a8; }
+.tooltip .tt-en { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 1px; }
+.tooltip .tt-type.t-ascnotable { color: #e8cf9a; border-color: #6b5734; }
+.tooltip .tt-type.t-ascchoice { color: #e8cf9a; border-color: #6b5734; }
