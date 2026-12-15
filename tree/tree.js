@@ -1,8 +1,8 @@
-/* PoE2 1.0 被動天賦樹互動模組 v1.2
- * - 資料：tree/poe2-tree.json（主樹 + 26 棵昇華樹）、tree/stages.json（攻略 6.3 的 Act 1–6 逐點配置 88 點）
- * - 功能：平移/縮放（滾輪、按鈕、雙指）、hover 提示、點擊配置/取消（含連通性檢查）、
- *         主要 / 武器組一 / 武器組二 分配與計數、昇華天賦分頁、Act 1→6 階段分頁、
- *         PoB 分享碼匯入、節點搜尋、重點節點快速跳轉。
+/* PoE2 1.0 被動天賦樹互動模組 v2
+ * - 資料：tree/poe2-tree.json（pob2 PoE2 1.0 主樹 + 昇華樹，已逐點復核）、tree/stages.json（攻略 88 點開荒點法）
+ * - 素材：tree/assets/ui-assets.json + ui/icons.jpg + ui/frames.jpg（遊戲原版節點圖示／外框）
+ * - 畫面：節點＝圓盤＋圖示＋外框、裝備群光暈、精通環；連線＝未配置灰線／已配置金色發光
+ * - 主天賦樹中央不再繪製職業／昇華立繪
  */
 (function () {
   'use strict';
@@ -12,50 +12,48 @@
   var ASSET_URL = 'tree/assets/ui-assets.json';
 
   var TYPE = {
-    // 主天賦樹
-    start:      { r: 262, label: '職業起點',   prio: 7, lab: true },
-    keystone:   { r: 109, label: '關鍵天賦',   prio: 6, lab: true },
-    notable:    { r: 76,  label: '核心天賦',   prio: 5, lab: true },
-    socket:     { r: 76,  label: '珠寶插槽',   prio: 4 },
-    attribute:  { r: 40,  label: '屬性',       prio: 3 },
-    normal:     { r: 51,  label: '小天賦',     prio: 2 },
-    // 昇華天賦樹
-    ascstart:   { r: 240, label: '昇華起點',   prio: 8, lab: true },
-    ascnotable: { r: 103, label: '昇華核心',   prio: 7, lab: true },
-    ascchoice:  { r: 103, label: '昇華選擇',   prio: 6, lab: true },
-    ascnormal:  { r: 80,  label: '昇華小天賦', prio: 4 }
+    start:      { r: 62,  label: '職業起點',   prio: 7, lab: true },
+    keystone:   { r: 58,  label: '關鍵天賦',   prio: 6, lab: true },
+    notable:    { r: 44,  label: '核心天賦',   prio: 5, lab: true },
+    socket:     { r: 38,  label: '珠寶插槽',   prio: 4, lab: true },
+    attribute:  { r: 26,  label: '屬性',       prio: 3 },
+    normal:     { r: 30,  label: '小天賦',     prio: 2 },
+    mastery:    { r: 30,  label: '精通',       prio: 4 },
+    ascstart:   { r: 52,  label: '昇華起點',   prio: 8, lab: true },
+    ascnotable: { r: 44,  label: '昇華核心',   prio: 7, lab: true },
+    ascchoice:  { r: 40,  label: '昇華選擇',   prio: 6, lab: true },
+    ascnormal:  { r: 30,  label: '昇華小天賦', prio: 4 }
   };
 
   var MIN_PIX = {
-    normal: 1.6, attribute: 1.4, socket: 2.0, notable: 2.4, keystone: 2.8, start: 3.2,
-    ascnormal: 1.8, ascchoice: 2.4, ascnotable: 2.6, ascstart: 3.2
+    normal: 3.2, attribute: 2.6, socket: 3.6, notable: 4.4, keystone: 5.0, start: 6.0, mastery: 3.4,
+    ascnormal: 3.4, ascchoice: 4.2, ascnotable: 4.6, ascstart: 6.0
   };
 
-  // 攻略第 6 節列出的重點節點（重要優先權）
   var PRIORITY = [
-    { id: 2645,  zh: '迎頭痛擊',   en: 'Skullcrusher' },
-    { id: 13980, zh: '劈裂大地',   en: 'Split the Earth' },
-    { id: 64443, zh: '衝擊之力',   en: 'Impact Force' },
-    { id: 37276, zh: '戰鬥迷神',   en: 'Battle Trance' },
-    { id: 14540, zh: '烈士意志',   en: 'Unwavering Stance' },
-    { id: 35028, zh: '刀山火海',   en: 'In the Thick of It' },
-    { id: 2397,  zh: '背水一戰',   en: 'Last Stand' },
-    { id: 59208, zh: '狂熱戰士',   en: 'Frantic Fighter' },
-    { id: 24766, zh: '偏執',       en: 'Paranoia' },
-    { id: 17825, zh: '戰術撤退',   en: 'Tactical Retreat' },
-    { id: 25711, zh: '激戰熱血',   en: 'Thrill of Battle' },
-    { id: 32349, zh: '巨人之血',   en: "Giant's Blood" },
-    { id: 35876, zh: '訓誡',       en: 'Admonisher' },
-    { id: 38053, zh: '戰吼如雷',   en: 'Deafening Cries' },
-    { id: 26070, zh: '振奮吶喊',   en: 'Bolstering Yell' },
-    { id: 29762, zh: '刺耳吶喊',   en: 'Guttural Roar' },
-    { id: 1169,  zh: '緊急呼喊',   en: 'Urgent Call' },
-    { id: 9187,  zh: '疾升',       en: 'Escalation' },
-    { id: 10500, zh: '巍峨高塔',   en: 'Mighty Tower' },
-    { id: 45599, zh: '重重圍困',   en: 'Lay Siege' },
-    { id: 45751, zh: '巨盾',       en: 'Colossal Shield' },
-    { id: 5686,  zh: '防冰緩',     en: 'Chillproof' },
-    { id: 51749, zh: '祭血術',     en: 'Blood Magic' }
+    { id: 2645, zh: '迎頭痛擊', en: 'Skullcrusher' },
+    { id: 13980, zh: '劈裂大地', en: 'Split the Earth' },
+    { id: 64443, zh: '衝擊之力', en: 'Impact Force' },
+    { id: 37276, zh: '戰吼迷神', en: 'Battle Trance' },
+    { id: 14540, zh: '烈士意志', en: 'Unwavering Stance' },
+    { id: 35028, zh: '刀山火海', en: 'In the Thick of It' },
+    { id: 2397, zh: '背水一戰', en: 'Last Stand' },
+    { id: 59208, zh: '狂熱戰士', en: 'Frantic Fighter' },
+    { id: 24766, zh: '偏執', en: 'Paranoia' },
+    { id: 17825, zh: '戰術撤退', en: 'Tactical Retreat' },
+    { id: 25711, zh: '激戰熱血', en: 'Thrill of Battle' },
+    { id: 32349, zh: '巨人之血', en: "Giant's Blood" },
+    { id: 35876, zh: '訓誡', en: 'Admonisher' },
+    { id: 38053, zh: '戰吼如雷', en: 'Deafening Cries' },
+    { id: 26070, zh: '振奮吶喊', en: 'Bolstering Yell' },
+    { id: 29762, zh: '刺耳吶喊', en: 'Guttural Roar' },
+    { id: 1169, zh: '緊急呼喊', en: 'Urgent Call' },
+    { id: 9187, zh: '疾升', en: 'Escalation' },
+    { id: 10500, zh: '巍峨高塔', en: 'Mighty Tower' },
+    { id: 45599, zh: '重重圍困', en: 'Lay Siege' },
+    { id: 45751, zh: '巨盾', en: 'Colossal Shield' },
+    { id: 5686, zh: '防冰緩', en: 'Chillproof' },
+    { id: 51749, zh: '祭血術', en: 'Blood Magic' }
   ];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -67,21 +65,18 @@
   var toastEl = $('toast');
   var loadingEl = $('loading');
 
-  var tree = null, stagesData = null;
-  var assets = null;            // tree/assets/ui-assets.json（原版遊戲圖片對照）
+  var tree = null, stagesData = null, assets = null;
   var imgIcons = null, imgFrames = null;
-  var artCache = {};            // 職業／昇華畫像 Image 快取
 
-  // 世界（主天賦樹 / 昇華天賦樹共用同一組繪圖與互動程式）
   var mainWorld = null;
   var ascWorlds = {};
   var activeWorld = null;
   var viewName = 'main';
   var ascName = 'Master at Arms';
 
-  // active world 的鏡像變數（繪圖與互動直接使用）
   var units = [], unitsById = new Map(), unitEdges = [], adj = [], state = null, startUnits = new Set();
   var bounds = { x0: -12500, y0: -12500, x1: 12800, y1: 12900 };
+  var groupRings = [];
 
   var view = { scale: 0.05, tx: 0, ty: 0 };
   var mode = 1;
@@ -98,8 +93,6 @@
   var needsDraw = true;
   var bucket = { pinch: 0 };
 
-  // ---------------------------------------------------------------- utils
-
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
 
   var toastTimer = 0;
@@ -110,9 +103,7 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
   }
 
-  function screenToWorld(sx, sy) {
-    return { x: (sx - view.tx) / view.scale, y: (sy - view.ty) / view.scale };
-  }
+  function screenToWorld(sx, sy) { return { x: (sx - view.tx) / view.scale, y: (sy - view.ty) / view.scale }; }
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -122,13 +113,9 @@
 
   // ---------------------------------------------------------------- worlds
 
-  function buildWorld(nodeArr, edgeArr, startIds) {
-    var w = {
-      units: [], unitsById: new Map(), unitEdges: [], adj: [], state: null,
-      startUnits: new Set(), bounds: null, className: null
-    };
+  function buildWorld(nodeArr, edgeArr, startIds, groups) {
+    var w = { units: [], unitsById: new Map(), unitEdges: [], adj: [], state: null, startUnits: new Set(), bounds: null, className: null, groups: [] };
     var cells = new Map();
-    // 保留 mastery（門檻天賦）節點：遊戲中它們也會顯示，只在沒有圖示時用小花示意
     var list = nodeArr.slice();
     list.sort(function (a, b) {
       var pa = (TYPE[a.t] || TYPE.normal).prio, pb = (TYPE[b.t] || TYPE.normal).prio;
@@ -140,13 +127,11 @@
       var key = Math.round(n.x) + ',' + Math.round(n.y);
       var u = cells.get(key);
       if (!u) {
-        u = { idx: w.units.length, x: n.x, y: n.y, key: key, type: n.t, ids: [], names: [], stats: [], zh: '' };
+        u = { idx: w.units.length, x: n.x, y: n.y, key: key, type: n.t, ids: [], names: [], stats: [], zh: '', g: n.g, orbit: n.o };
         cells.set(key, u);
         w.units.push(u);
       }
       u.ids.push(n.i);
-      if (!u.icons) u.icons = [];
-      if (u.icons.indexOf(n.i) < 0) u.icons.push(n.i);
       if (n.n && u.names.indexOf(n.n) < 0) u.names.push(n.n);
       if (n.s) for (var j = 0; j < n.s.length; j++) if (u.stats.indexOf(n.s[j]) < 0) u.stats.push(n.s[j]);
       w.unitsById.set(n.i, u.idx);
@@ -164,66 +149,59 @@
       w.adj[a].push(b);
       w.adj[b].push(a);
     }
-    (startIds || []).forEach(function (id) {
-      if (w.unitsById.has(id)) w.startUnits.add(w.unitsById.get(id));
-    });
+    (startIds || []).forEach(function (id) { if (w.unitsById.has(id)) w.startUnits.add(w.unitsById.get(id)); });
     w.units.forEach(function (u) { if (u.type === 'start' || u.type === 'ascstart') w.startUnits.add(u.idx); });
     w.state = new Int8Array(w.units.length);
-    // bounds
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     w.units.forEach(function (u) {
-      if (u.x < x0) x0 = u.x;
-      if (u.x > x1) x1 = u.x;
-      if (u.y < y0) y0 = u.y;
-      if (u.y > y1) y1 = u.y;
+      if (u.x < x0) x0 = u.x; if (u.x > x1) x1 = u.x;
+      if (u.y < y0) y0 = u.y; if (u.y > y1) y1 = u.y;
     });
     w.bounds = { x0: x0 - 300, y0: y0 - 300, x1: x1 + 300, y1: y1 + 300 };
+    if (groups) w.groups = groups;
+    // 節點是否需要圖示
+    w.units.forEach(function (u) {
+      var has = false;
+      if (assets && assets.icons) {
+        for (var i = 0; i < u.ids.length; i++) { if (assets.icons[u.ids[i]]) { has = true; break; } }
+      }
+      u.hasIcon = has;
+    });
     return w;
   }
 
   function buildMainWorld() {
     var starts = [];
     (tree.classes || []).forEach(function (c) { if (c.start !== undefined) starts.push(c.start); });
-    mainWorld = buildWorld(tree.nodes, tree.edges, starts);
+    mainWorld = buildWorld(tree.nodes, tree.edges, starts, tree.groups || []);
     mainWorld.className = 'Duelist';
-    // 中文名（重點節點）
     PRIORITY.forEach(function (p) {
       var ui = mainWorld.unitsById.get(p.id);
       if (ui !== undefined) mainWorld.units[ui].zh = p.zh;
     });
-    tagTextNodes(mainWorld);
+    // 主樹群組環
+    groupRings = [];
+    (tree.groups || []).forEach(function (g) {
+      // g = [x, y, maxRadius, [[orbit, radius], ...]]
+      groupRings.push({ x: g[0], y: g[1], r: g[2], orbits: g[3] || [] });
+    });
   }
 
   function ensureAscWorld(name) {
     if (ascWorlds[name]) return ascWorlds[name];
     var a = tree.ascendancies && tree.ascendancies[name];
     if (!a) return null;
-    var w = buildWorld(a.nodes, a.edges, [a.start]);
+    var w = buildWorld(a.nodes, a.edges, [a.start], null);
     w.bounds = a.bounds;
     w.className = ascClassOf(name);
-    tagTextNodes(w);
     ascWorlds[name] = w;
     return w;
   }
 
-  // 找出昇華所屬職業（用於職業畫像背景）
   function ascClassOf(ascName) {
     var found = null;
-    (tree.classes || []).forEach(function (c) {
-      if (c.asc && c.asc.indexOf(ascName) >= 0) found = c.name;
-    });
+    (tree.classes || []).forEach(function (c) { if (c.asc && c.asc.indexOf(ascName) >= 0) found = c.name; });
     return found;
-  }
-
-  // 沒有圖示的小點（例如 Attribute 選項節點）標記為純文字節點
-  function tagTextNodes(w) {
-    w.units.forEach(function (u) {
-      var hasIcon = false;
-      if (assets && assets.icons) {
-        for (var i = 0; i < u.ids.length; i++) { if (assets.icons[u.ids[i]]) { hasIcon = true; break; } }
-      }
-      u.hasIcon = hasIcon;
-    });
   }
 
   function useWorld(w) {
@@ -235,6 +213,7 @@
     state = w.state;
     startUnits = w.startUnits;
     bounds = w.bounds;
+    groupRings = (viewName === 'main') ? groupRings : [];
     hoverUnit = -1;
     flashUnit = -1;
     hideTooltip();
@@ -243,7 +222,6 @@
   }
 
   function setView(name) {
-    // name: 'main' | 'asc'
     if (name === 'asc') {
       var w = ensureAscWorld(ascName);
       if (!w) { toast('找不到「' + ascName + '」的昇華天賦資料'); return; }
@@ -266,9 +244,7 @@
     if (sb) sb.style.display = viewName === 'main' ? '' : 'none';
     var md = $('modeGroup');
     if (md) md.style.display = viewName === 'main' ? '' : 'none';
-    ['cMain', 'cWs1', 'cWs2'].forEach(function (id) {
-      var el = $(id); if (el) el.style.display = viewName === 'main' ? '' : 'none';
-    });
+    ['cMain', 'cWs1', 'cWs2'].forEach(function (id) { var el = $(id); if (el) el.style.display = viewName === 'main' ? '' : 'none'; });
     var ca = $('cAsc');
     if (ca) ca.style.display = viewName === 'asc' ? '' : 'none';
   }
@@ -276,7 +252,7 @@
   // ------------------------------------------------------------- allocation
 
   function counts() {
-    var m = 0, w1 = 0, w2 = 0, asc = 0;
+    var m = 0, w1 = 0, w2 = 0;
     for (var i = 0; i < units.length; i++) {
       var s = state[i];
       if (!s) continue;
@@ -284,7 +260,7 @@
       else if (s === 2) w1++;
       else w2++;
     }
-    return { main: m, ws1: w1, ws2: w2, asc: asc };
+    return { main: m, ws1: w1, ws2: w2 };
   }
 
   function ascCount() {
@@ -293,6 +269,16 @@
     var n = 0;
     for (var i = 0; i < w.units.length; i++) if (w.state[i] > 0 && !w.startUnits.has(i)) n++;
     return n;
+  }
+
+  function computeReach() {
+    var out = new Uint8Array(units.length);
+    for (var i = 0; i < units.length; i++) {
+      if (state[i]) continue;
+      var nb = adj[i];
+      for (var k = 0; k < nb.length; k++) { if (state[nb[k]] > 0) { out[i] = 1; break; } }
+    }
+    return out;
   }
 
   function refreshCounters() {
@@ -309,19 +295,6 @@
       pc.el.classList.toggle('on', ui !== undefined && mainWorld.state[ui] > 0);
     }
     needsDraw = true;
-  }
-
-  // 與任一已配置節點相鄰（且本身未配置）＝可配置，用於光暈提示
-  function computeReach() {
-    var out = new Uint8Array(units.length);
-    for (var i = 0; i < units.length; i++) {
-      if (state[i]) continue;
-      var nb = adj[i];
-      for (var k = 0; k < nb.length; k++) {
-        if (state[nb[k]] > 0) { out[i] = 1; break; }
-      }
-    }
-    return out;
   }
 
   function setCounter(id, used, cap) {
@@ -345,10 +318,7 @@
       var cur = queue[head++];
       reached++;
       var nb = adj[cur];
-      for (var k = 0; k < nb.length; k++) {
-        var v = nb[k];
-        if (state[v] > 0 && !seen[v]) { seen[v] = 1; queue.push(v); }
-      }
+      for (var k = 0; k < nb.length; k++) { var v = nb[k]; if (state[v] > 0 && !seen[v]) { seen[v] = 1; queue.push(v); } }
     }
     return reached >= total;
   }
@@ -361,16 +331,8 @@
 
   function allocateUnit(ui) {
     if (startUnits.has(ui)) { toast('起點固定配置，無法取消'); return; }
-    if (!hasAllocatedNeighbour(ui)) {
-      toast('必須從已配置的天賦節點延伸（相鄰節點才能點）');
-      return;
-    }
-    if (viewName === 'asc') {
-      state[ui] = 1;
-      refreshCounters();
-      needsDraw = true;
-      return;
-    }
+    if (!hasAllocatedNeighbour(ui)) { toast('必須從已配置的天賦節點延伸（相鄰節點才能點）'); return; }
+    if (viewName === 'asc') { state[ui] = 1; refreshCounters(); needsDraw = true; return; }
     var c = counts();
     if (mode === 1) {
       if (c.main + 1 > caps.main) { toast('主要天賦點數已達上限（' + caps.main + '）'); return; }
@@ -383,27 +345,17 @@
       state[ui] = 3;
     }
     refreshCounters();
-    needsDraw = true;
   }
 
   function deallocateUnit(ui) {
     if (startUnits.has(ui)) { toast('起點固定配置，無法取消'); return; }
     var old = state[ui];
     state[ui] = 0;
-    if (!connectedAllocated()) {
-      state[ui] = old;
-      toast('這個節點是其他天賦的必經之路，請先取消更外圍的節點');
-      return;
-    }
+    if (!connectedAllocated()) { state[ui] = old; toast('這個節點是其他天賦的必經之路，請先取消更外圍的節點'); return; }
     refreshCounters();
-    needsDraw = true;
   }
 
-  function toggleUnit(ui) {
-    if (state[ui] > 0) deallocateUnit(ui); else allocateUnit(ui);
-  }
-
-  // ------------------------------------------------------- shared allocation
+  function toggleUnit(ui) { if (state[ui] > 0) deallocateUnit(ui); else allocateUnit(ui); }
 
   function clearAllStates() {
     if (mainWorld) mainWorld.state.fill(0);
@@ -421,7 +373,6 @@
     });
   }
 
-  // 清空成「只有決鬥者起點＋昇華起點」的自訂狀態（攻略開荒上限 88 主天賦 / 24 武器組）
   function clearToCustom() {
     clearAllStates();
     currentStage = -1;
@@ -434,10 +385,8 @@
     caps.main = 88; caps.ws = 24;
     if (viewName === 'asc') useWorld(ensureAscWorld(ascName));
     refreshCounters();
-    needsDraw = true;
   }
 
-  // 確保職業起點已配置（不計入點數，但連通性判斷需要它）
   function ensureStartAllocated(className) {
     var name = className || 'Duelist';
     var st = undefined;
@@ -449,9 +398,7 @@
   // ----------------------------------------------------------------- stages
 
   function stageCounts() {
-    // 累積節點數
-    var out = [];
-    var acc = [];
+    var out = [], acc = [];
     (stagesData.stages || []).forEach(function (s) {
       acc = acc.concat(s.nodes || []);
       out.push({ total: acc.length, nodes: acc.slice() });
@@ -464,7 +411,6 @@
     if (idx < 0 || idx >= sc.length) return;
     clearAllStates();
     currentStage = idx;
-    // 昇華起點保留
     var aw = ensureAscWorld(ascName);
     if (aw && aw.startUnits.size) aw.startUnits.forEach(function (u) { aw.state[u] = 1; });
     var list = sc[idx].nodes;
@@ -472,12 +418,11 @@
     list.forEach(function (id) {
       var u = mainWorld.unitsById.get(id);
       if (u !== undefined) { mainWorld.state[u] = 1; n++; }
-      else if (aw) { var au = aw.unitsById.get(id); if (au !== undefined) aw.state[au] = 1; }
     });
     ensureStartAllocated('Duelist');
     caps.main = Math.max(19, n);
     caps.ws = 24;
-    if (viewName !== 'main') setView('main'); else { refreshCounters(); needsDraw = true; }
+    if (viewName !== 'main') setView('main'); else refreshCounters();
     updateStageButtons();
     if (!silent) toast('已套用 ' + stagesData.stages[idx].label + ' 逐點配置：' + n + ' 點');
   }
@@ -485,9 +430,7 @@
   function updateStageButtons() {
     var box = $('stageButtons');
     if (!box) return;
-    Array.prototype.forEach.call(box.querySelectorAll('button'), function (b, i) {
-      b.classList.toggle('active', i === currentStage);
-    });
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function (b, i) { b.classList.toggle('active', i === currentStage); });
   }
 
   function buildStageBar() {
@@ -526,15 +469,11 @@
     code = (code || '').trim();
     if (!code) return Promise.reject(new Error('沒有輸入內容'));
     if (code.charAt(0) === '<') return Promise.resolve(code);
-    if (typeof DecompressionStream === 'undefined') {
-      return Promise.reject(new Error('此瀏覽器不支援解壓縮（請改用 XML 匯入）'));
-    }
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('此瀏覽器不支援解壓縮（請改用 XML 匯入）'));
     var bytes = b64ToBytes(code);
     return inflateBytes(bytes, 'deflate').catch(function () {
       return inflateBytes(bytes.slice(2), 'deflate-raw');
-    }).catch(function () {
-      throw new Error('無法解碼 PoB 代碼（格式不正確？）');
-    });
+    }).catch(function () { throw new Error('無法解碼 PoB 代碼（格式不正確？）'); });
   }
 
   function parsePobXml(xml) {
@@ -542,14 +481,12 @@
     if (doc.querySelector('parsererror')) throw new Error('XML 解析失敗');
     var build = doc.querySelector('Build');
     if (!build) throw new Error('找不到 <Build> 節點');
-    function ids(attrOwner) {
-      if (!attrOwner) return [];
-      var v = attrOwner.getAttribute('nodes') || '';
-      return v.split(',').map(function (x) { return parseInt(x, 10); }).filter(function (x) { return !isNaN(x); });
+    function ids(owner) {
+      if (!owner) return [];
+      return (owner.getAttribute('nodes') || '').split(',').map(function (x) { return parseInt(x, 10); }).filter(function (x) { return !isNaN(x); });
     }
     var spec = doc.querySelector('Tree > Spec') || doc.querySelector('Spec');
-    var ws1 = doc.querySelector('WeaponSet1');
-    var ws2 = doc.querySelector('WeaponSet2');
+    var ws1 = doc.querySelector('WeaponSet1'), ws2 = doc.querySelector('WeaponSet2');
     var main = ids(spec), s1 = ids(ws1), s2 = ids(ws2);
     var set1 = new Set(s1), set2 = new Set(s2);
     var mainOnly = main.filter(function (id) { return !set1.has(id) && !set2.has(id); });
@@ -580,7 +517,6 @@
     if (viewName === 'asc') useWorld(ensureAscWorld(ascName) || mainWorld);
     updateViewButtons();
     refreshCounters();
-    needsDraw = true;
     toast('已匯入 ' + (b.level ? 'Lv' + b.level + ' ' : '') + (b.className || '') + (b.ascendancy ? '／' + b.ascendancy : '') +
       '：主要 ' + c.main + '、武器組一 ' + c.ws1 + '、武器組二 ' + c.ws2);
   }
@@ -617,7 +553,7 @@
 
   function zoomAt(sx, sy, factor) {
     var before = screenToWorld(sx, sy);
-    var ns = clamp(view.scale * factor, 0.012, 1.2);
+    var ns = clamp(view.scale * factor, 0.012, 2.4);
     if (ns === view.scale) return;
     view.scale = ns;
     view.tx = sx - before.x * ns;
@@ -625,79 +561,19 @@
     needsDraw = true;
   }
 
-  function hexPath(c, x, y, r) {
-    c.beginPath();
-    for (var i = 0; i < 6; i++) {
-      var a = Math.PI / 6 + i * Math.PI / 3;
-      var px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
-      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
-    }
-    c.closePath();
-  }
-
-  // ------------------------------------------------------- sprite helpers
-
   function sprite(img, fx, fy, fw, fh, cx, cy, size) {
     if (!img || !img.naturalWidth) return;
     if (fx + fw > img.naturalWidth || fy + fh > img.naturalHeight) return;
     ctx.drawImage(img, fx, fy, fw, fh, cx - size / 2, cy - size / 2, size, size);
   }
 
-  // 依節點類型挑選原版外框（frame.webp 切圖）
-  function frameKeysFor(u, st) {
+  function frameKey(u) {
     var asc = (u.type === 'ascnormal' || u.type === 'ascnotable' || u.type === 'ascchoice' || u.type === 'ascstart');
-    if (u.type === 'socket') {
-      return st ? 'JewelFrameAllocated' : 'JewelFrameUnallocated';
-    }
-    if (asc) {
-      if (u.type === 'ascnotable' || u.type === 'ascchoice') {
-        return st ? 'AscendancyFrameNotableAllocated' : 'AscendancyFrameNotableUnallocated';
-      }
-      return st ? 'AscendancyFrameNormalAllocated' : 'AscendancyFrameNormalUnallocated';
-    }
-    if (u.type === 'keystone') return st ? 'KeystoneFrameAllocated' : 'KeystoneFrameUnallocated';
-    if (u.type === 'notable') return st ? 'NotableFrameAllocated' : 'NotableFrameUnallocated';
-    return st ? 'PSSkillFrameActive' : 'PSSkillFrame';
-  }
-
-  function getArt(path) {
-    if (!path) return null;
-    var img = artCache[path];
-    if (img) return (img.complete && img.naturalWidth) ? img : null;
-    img = new Image();
-    img.onload = function () { needsDraw = true; };
-    img.src = path;
-    artCache[path] = img;
-    return null;
-  }
-
-  function classArtFor(world, name) {
-    if (!assets || !assets.classes) return null;
-    var cls = assets.classes[world.className || 'Duelist'];
-    if (!cls) return null;
-    if (name && cls.asc && cls.asc[name]) return cls.asc[name];
-    return cls.img;
-  }
-
-  // 昇華樹的裝飾弧線：從根節點連往各分支（遊戲中的根系質感）
-  function drawAscenderNeedles() {
-    var rootUnit = -1;
-    startUnits.forEach(function (u) { if (rootUnit < 0) rootUnit = u; });
-    if (rootUnit < 0) return;
-    var ru = units[rootUnit];
-    for (var i = 0; i < units.length; i++) {
-      var u = units[i];
-      if (u.type !== 'ascnormal' && u.type !== 'ascnotable' && u.type !== 'ascchoice') continue;
-      var dy = u.y - ru.y;
-      if (Math.abs(dy) < 1) continue;
-      var midY = ru.y + dy * 0.35;
-      ctx.beginPath();
-      ctx.moveTo(ru.x, ru.y);
-      ctx.quadraticCurveTo(u.x, midY, u.x, u.y);
-      ctx.strokeStyle = 'rgba(150,138,112,0.16)';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-    }
+    if (u.type === 'socket') return 'JewelFrameUnallocated';
+    if (asc) return (u.type === 'ascnotable' || u.type === 'ascchoice') ? 'AscendancyFrameNotableUnallocated' : 'AscendancyFrameNormalUnallocated';
+    if (u.type === 'keystone') return 'KeystoneFrameUnallocated';
+    if (u.type === 'notable') return 'NotableFrameUnallocated';
+    return 'PSSkillFrame';
   }
 
   function draw(ts) {
@@ -706,44 +582,46 @@
     var s = view.scale, tx = view.tx, ty = view.ty;
     var isAsc = viewName === 'asc';
 
+    // 背景：深色漸層 + 暗角
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = '#030304';
+    var bg = ctx.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, Math.max(w, h) * 0.75);
+    if (isAsc) { bg.addColorStop(0, '#141018'); bg.addColorStop(1, '#08060a'); }
+    else { bg.addColorStop(0, '#101726'); bg.addColorStop(1, '#05070b'); }
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    var x0 = -tx / s - 400, x1 = (w - tx) / s + 400;
-    var y0 = -ty / s - 400, y1 = (h - ty) / s + 400;
-    var reach = canAllocCache || new Uint8Array(units.length);
+    var x0 = -tx / s - 500, x1 = (w - tx) / s + 500;
+    var y0 = -ty / s - 500, y1 = (h - ty) / s + 500;
 
     ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * tx, dpr * ty);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // ---------- 職業／昇華背景畫像（起點節點）
-    var startUnit = -1;
-    startUnits.forEach(function (u) { if (startUnit < 0) startUnit = u; });
-    if (startUnit >= 0) {
-      var su = units[startUnit];
-      if (su.x > x0 && su.x < x1 && su.y > y0 && su.y < y1) {
-        var artPath = classArtFor(activeWorld, isAsc ? ascName : null);
-        var art = getArt(artPath);
-        if (art) {
-          var ar = TYPE[su.type] ? TYPE[su.type].r * 2 : 520;
-          ctx.save();
+    // ---------- 裝備群光暈（主樹）
+    if (!isAsc && groupRings.length) {
+      for (var gi = 0; gi < groupRings.length; gi++) {
+        var g = groupRings[gi];
+        if (g.x < x0 || g.x > x1 || g.y < y0 || g.y > y1) continue;
+        var gr = ctx.createRadialGradient(g.x, g.y, g.r * 0.15, g.x, g.y, g.r);
+        gr.addColorStop(0, 'rgba(120,150,200,0.11)');
+        gr.addColorStop(0.65, 'rgba(90,120,170,0.05)');
+        gr.addColorStop(1, 'rgba(70,95,140,0)');
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+        ctx.fillStyle = gr;
+        ctx.fill();
+        if (s > 0.08) {
           ctx.beginPath();
-          ctx.arc(su.x, su.y, ar / 2 * 0.98, 0, Math.PI * 2);
-          ctx.clip();
-          ctx.globalAlpha = 0.95;
-          ctx.drawImage(art, su.x - ar / 2, su.y - ar / 2, ar, ar);
-          ctx.restore();
+          ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(150,175,210,0.10)';
+          ctx.lineWidth = 6;
+          ctx.stroke();
         }
       }
     }
 
     // ---------- 連線
-    var baseW = Math.max(1.1, 5.0 * Math.pow(s / 0.05, 0.30)) / s;
-    if (isAsc) {
-      drawAscenderNeedles();
-    }
+    var baseW = Math.max(0.55, 2.6 * Math.pow(s / 0.05, 0.42)) / s;
     ctx.beginPath();
     for (var e = 0; e < unitEdges.length; e++) {
       var a = unitEdges[e][0], b = unitEdges[e][1];
@@ -753,67 +631,83 @@
       ctx.moveTo(ua.x, ua.y);
       ctx.lineTo(ub.x, ub.y);
     }
-    ctx.lineWidth = baseW * 2.6;
-    ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    ctx.lineWidth = baseW * 2.1;
+    ctx.strokeStyle = 'rgba(4,6,10,0.85)';
     ctx.stroke();
     ctx.lineWidth = baseW;
-    ctx.strokeStyle = isAsc ? 'rgba(196,178,140,0.55)' : 'rgba(176,160,128,0.50)';
+    ctx.strokeStyle = isAsc ? 'rgba(206,190,158,0.30)' : 'rgba(214,222,236,0.34)';
     ctx.stroke();
 
-    // ---------- 已配置連線（主要金／武器組一藍／武器組二綠）
-    var colors = ['', '#f6d486', '#79bfff', '#8ee6a6'];
-    var glows = ['', 'rgba(246,212,134,0.35)', 'rgba(121,191,255,0.35)', 'rgba(142,230,166,0.35)'];
-    for (var g = 1; g <= 3; g++) {
+    // ---------- 已配置連線：金色發光
+    var colors = ['', '#ffd88a', '#79c3ff', '#8fe7a8'];
+    for (var cg = 1; cg <= 3; cg++) {
       var any = false;
+      ctx.beginPath();
       for (var e2 = 0; e2 < unitEdges.length; e2++) {
-        var u1 = unitEdges[e2][0], u2 = unitEdges[e2][1];
-        var s1 = state[u1], s2 = state[u2];
+        var v1 = unitEdges[e2][0], v2 = unitEdges[e2][1];
+        var s1 = state[v1], s2 = state[v2];
         if (!s1 || !s2) continue;
-        if (s1 !== g && s2 !== g) continue;
-        ctx.moveTo(units[u1].x, units[u1].y);
-        ctx.lineTo(units[u2].x, units[u2].y);
+        if (s1 !== cg && s2 !== cg) continue;
+        ctx.moveTo(units[v1].x, units[v1].y);
+        ctx.lineTo(units[v2].x, units[v2].y);
         any = true;
       }
       if (!any) continue;
-      ctx.lineWidth = baseW * 3.2;
-      ctx.strokeStyle = glows[g];
+      ctx.lineWidth = baseW * 4.2;
+      ctx.strokeStyle = cg === 1 ? 'rgba(255,206,110,0.16)' : (cg === 2 ? 'rgba(110,180,255,0.18)' : 'rgba(120,230,160,0.18)');
       ctx.stroke();
       ctx.beginPath();
       for (var e3 = 0; e3 < unitEdges.length; e3++) {
-        var v1 = unitEdges[e3][0], v2 = unitEdges[e3][1];
-        var t1 = state[v1], t2 = state[v2];
+        var p1 = unitEdges[e3][0], p2 = unitEdges[e3][1];
+        var t1 = state[p1], t2 = state[p2];
         if (!t1 || !t2) continue;
-        if (t1 !== g && t2 !== g) continue;
-        ctx.moveTo(units[v1].x, units[v1].y);
-        ctx.lineTo(units[v2].x, units[v2].y);
+        if (t1 !== cg && t2 !== cg) continue;
+        ctx.moveTo(units[p1].x, units[p1].y);
+        ctx.lineTo(units[p2].x, units[p2].y);
       }
-      ctx.lineWidth = baseW * 1.6;
-      ctx.strokeStyle = colors[g];
+      ctx.lineWidth = baseW * 1.8;
+      ctx.strokeStyle = colors[cg];
       ctx.stroke();
     }
 
     // ---------- 節點
-    // 已配置節點使用原版外框（frame.webp 切圖），未配置節點保持低調以免與圖示搶畫面
+    var reach = canAllocCache || new Uint8Array(units.length);
     var frameMap = (assets && assets.frames) || {};
+    var zero = 0;
     for (var i = 0; i < units.length; i++) {
       var u = units[i];
       if (u.x < x0 || u.x > x1 || u.y < y0 || u.y > y1) continue;
       var st = state[i];
       var def = TYPE[u.type] || TYPE.normal;
-      var r = def.r;
-      var minR = (MIN_PIX[u.type] || 1.6) / s;
-      var drawR = Math.max(r, minR);
+      var minR = (MIN_PIX[u.type] || 3) / s;
+      var r = Math.max(def.r, minR);
+      var isStart = (u.type === 'start' || u.type === 'ascstart');
 
-      // 起點：圓形畫像已在底層繪製，這裡只畫外框
-      if (u.type === 'start' || u.type === 'ascstart') continue;
-
-      // 可配置提示光環
-      if (!st && reach[i]) {
+      if (isStart) {
+        // 起點：以節點圓盤表示（不再畫立繪）
         ctx.beginPath();
-        ctx.arc(u.x, u.y, drawR * 0.62, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,226,150,0.16)';
+        ctx.arc(u.x, u.y, r * 0.78, 0, Math.PI * 2);
+        ctx.fillStyle = st ? (colors[st] || '#ffd88a') : '#2a3346';
+        ctx.globalAlpha = st ? 1 : 0.75;
         ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.lineWidth = Math.max(2, 7 / s);
+        ctx.strokeStyle = st ? '#fff3d4' : 'rgba(190,200,220,0.55)';
+        ctx.stroke();
+        continue;
       }
+
+      // 圓盤底
+      ctx.beginPath();
+      ctx.arc(u.x, u.y, r * 0.62, 0, Math.PI * 2);
+      if (st) {
+        ctx.fillStyle = st === 1 ? 'rgba(66,48,20,0.95)' : (st === 2 ? 'rgba(18,44,74,0.95)' : 'rgba(16,58,34,0.95)');
+      } else if (reach[i]) {
+        ctx.fillStyle = 'rgba(44,58,80,0.92)';
+      } else {
+        ctx.fillStyle = 'rgba(18,22,32,0.92)';
+      }
+      ctx.fill();
 
       // 圖示
       var iconId = null;
@@ -821,86 +715,80 @@
         for (var q = 0; q < u.ids.length; q++) { if (assets.icons[u.ids[q]]) { iconId = assets.icons[u.ids[q]]; break; } }
       }
       var ic = iconId ? assets.icons[iconId] : null;
-      var iconSize = drawR * 1.22;
       if (ic && imgIcons) {
+        sprite(imgIcons, ic.x, ic.y, ic.w, ic.h, u.x, u.y, r * 1.32);
         if (!st) {
-          // 未配置：先壓暗圖示
-          ctx.globalAlpha = 1;
-          sprite(imgIcons, ic.x, ic.y, ic.w, ic.h, u.x, u.y, iconSize);
-          ctx.save();
           ctx.beginPath();
-          ctx.arc(u.x, u.y, iconSize * 0.5, 0, Math.PI * 2);
-          ctx.fillStyle = reach[i] ? 'rgba(6,6,8,0.30)' : 'rgba(6,6,8,0.62)';
+          ctx.arc(u.x, u.y, r * 0.62, 0, Math.PI * 2);
+          ctx.fillStyle = reach[i] ? 'rgba(6,8,12,0.18)' : 'rgba(6,8,12,0.52)';
           ctx.fill();
-          ctx.restore();
-        } else {
-          sprite(imgIcons, ic.x, ic.y, ic.w, ic.h, u.x, u.y, iconSize);
         }
-        ctx.globalAlpha = 1;
-      } else if (!ic) {
-        // 屬性選擇點：菱形小圖示
+      } else if (u.type === 'attribute') {
         ctx.beginPath();
-        ctx.moveTo(u.x, u.y - drawR * 0.34); ctx.lineTo(u.x + drawR * 0.24, u.y);
-        ctx.lineTo(u.x, u.y + drawR * 0.34); ctx.lineTo(u.x - drawR * 0.24, u.y);
+        ctx.moveTo(u.x, u.y - r * 0.30); ctx.lineTo(u.x + r * 0.20, u.y);
+        ctx.lineTo(u.x, u.y + r * 0.30); ctx.lineTo(u.x - r * 0.20, u.y);
         ctx.closePath();
-        ctx.fillStyle = st ? '#f6d486' : (reach[i] ? '#cfd6e2' : '#6d7686');
-        ctx.globalAlpha = st ? 1 : 0.75;
+        ctx.fillStyle = st ? '#ffd88a' : (reach[i] ? '#dfe6f2' : '#7a8699');
         ctx.fill();
-        ctx.globalAlpha = 1;
+      } else if (u.type === 'mastery') {
+        ctx.beginPath();
+        ctx.arc(u.x, u.y, r * 0.20, 0, Math.PI * 2);
+        ctx.fillStyle = st ? '#ffd88a' : '#7f8a9c';
+        ctx.fill();
       }
 
-      // 已配置：原版外框
-      if (st) {
-        var fk = frameKeysFor(u, st);
-        var fr = frameMap[fk];
-        if (fr && imgFrames) {
-          var frameSize = drawR * (fr.w > 90 ? 1.55 : 1.38);
-          sprite(imgFrames, fr.x, fr.y, fr.w, fr.h, u.x, u.y, frameSize);
-        } else {
+      // 外框
+      var fr = frameMap[frameKey(u)];
+      if (fr && imgFrames) {
+        var coef = fr.w > 100 ? 1.30 : 1.13;
+        ctx.globalAlpha = st ? 1 : (reach[i] ? 0.9 : 0.55);
+        sprite(imgFrames, fr.x, fr.y, fr.w, fr.h, u.x, u.y, r * coef);
+        if (st) {
+          // 已配置：額外一圈金/藍/綠光
           ctx.beginPath();
-          ctx.arc(u.x, u.y, drawR * 0.78, 0, Math.PI * 2);
-          ctx.lineWidth = Math.max(2, drawR * 0.14);
-          ctx.strokeStyle = '#f6d486';
+          ctx.arc(u.x, u.y, r * 0.66, 0, Math.PI * 2);
+          ctx.lineWidth = Math.max(1.5, 5 / s);
+          ctx.strokeStyle = colors[st];
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        if (st) {
+          ctx.beginPath();
+          ctx.arc(u.x, u.y, r * 0.64, 0, Math.PI * 2);
+          ctx.lineWidth = Math.max(1.5, 5 / s);
+          ctx.strokeStyle = colors[st];
           ctx.stroke();
         }
       }
-
-      // 外框（原版 frame.webp 切圖）
-
-      // 珠寶插槽：已配置時中央顯示寶石色
-      if (u.type === 'socket' && st) {
-        ctx.beginPath();
-        ctx.arc(u.x, u.y, drawR * 0.30, 0, Math.PI * 2);
-        ctx.fillStyle = colors[st];
-        ctx.fill();
-      }
+      zero++;
     }
 
-    // ---------- hover 與 flash 光環
+    // ---------- hover / flash
     if (hoverUnit >= 0) {
       var hu = units[hoverUnit];
+      var hr = Math.max((TYPE[hu.type] || TYPE.normal).r, (MIN_PIX[hu.type] || 3) / s) * 0.72;
       ctx.beginPath();
-      ctx.arc(hu.x, hu.y, (TYPE[hu.type] || TYPE.normal).r * 0.92, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.arc(hu.x, hu.y, hr, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
       ctx.lineWidth = 3 / s;
       ctx.stroke();
     }
     if (flashUnit >= 0 && ts < flashUntil) {
       var fu = units[flashUnit];
       var k = (ts % 700) / 700;
-      var frr = (TYPE[fu.type] || TYPE.normal).r * (0.95 + k * 0.8);
       ctx.beginPath();
-      ctx.arc(fu.x, fu.y, frr, 0, Math.PI * 2);
+      ctx.arc(fu.x, fu.y, Math.max((TYPE[fu.type] || TYPE.normal).r, 3 / s) * (1.0 + k * 0.9), 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(255,215,120,' + (1 - k).toFixed(3) + ')';
       ctx.lineWidth = 4 / s;
       ctx.stroke();
     }
 
-    // ---------- 文字標籤
-    var labelThreshold = isAsc ? 0.045 : 0.065;
+    // ---------- 標籤
+    var labelThreshold = isAsc ? 0.05 : 0.085;
     if (s > labelThreshold) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var fs = clamp(s * 300, 11, 15);
+      var fs = clamp(s * 320, 11, 16);
       ctx.font = '600 ' + fs.toFixed(1) + 'px "Noto Sans TC","Microsoft JhengHei",sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
@@ -908,11 +796,11 @@
       for (var li = 0; li < units.length; li++) {
         var lu = units[li];
         var tdef = TYPE[lu.type] || TYPE.normal;
-        var important = tdef.lab || (lu.type === 'socket');
-        if (!important) continue;
+        if (!tdef.lab) continue;
         if (lu.x < x0 || lu.x > x1 || lu.y < y0 || lu.y > y1) continue;
         var sx = lu.x * s + tx, sy = lu.y * s + ty;
         var label = lu.zh || lu.names[0];
+        if (lu.type === 'ascstart' && ascName) label = ascName;
         if (lu.type === 'socket') label = '珠寶插槽';
         if (lu.type === 'start') {
           var cls = (tree.classes || []).filter(function (c) { return c.start && mainWorld.unitsById.get(c.start) === li; })[0];
@@ -920,7 +808,7 @@
         }
         if (lu.type === 'ascstart') label = ascName;
         if (!label) continue;
-        var rr = tdef.r * s * 0.55;
+        var rr = Math.max(tdef.r, (MIN_PIX[lu.type] || 3) / s) * 0.66 * s;
         var tw = ctx.measureText(label).width;
         var lx0 = sx - tw / 2 - 2, lx1 = sx + tw / 2 + 2, ly0 = sy + rr + 2, ly1 = ly0 + fs + 2;
         var hitBox = false;
@@ -931,9 +819,9 @@
         if (hitBox) continue;
         placed.push([lx0, ly0, lx1, ly1]);
         ctx.lineWidth = 3.5;
-        ctx.strokeStyle = 'rgba(0,0,0,0.9)';
+        ctx.strokeStyle = 'rgba(0,0,0,0.92)';
         ctx.strokeText(label, sx, sy + rr + 2);
-        ctx.fillStyle = state[li] ? '#ffe9bd' : '#b9b09a';
+        ctx.fillStyle = state[li] ? '#ffe9bd' : '#a9b3c4';
         ctx.fillText(label, sx, sy + rr + 2);
       }
       ctx.textAlign = 'left';
@@ -946,13 +834,13 @@
   // --------------------------------------------------------------- hit test
 
   function pickUnit(sx, sy) {
-    var w = screenToWorld(sx, sy);
+    var wpp = screenToWorld(sx, sy);
     var best = -1, bestD = Infinity;
     for (var i = 0; i < units.length; i++) {
       var u = units[i];
-      var r = (TYPE[u.type] || TYPE.normal).r;
-      var pad = Math.max(r * 0.62, 26 / view.scale);
-      var dx = u.x - w.x, dy = u.y - w.y;
+      var r = Math.max((TYPE[u.type] || TYPE.normal).r, (MIN_PIX[u.type] || 3) / view.scale);
+      var pad = Math.max(r * 0.72, 18 / view.scale);
+      var dx = u.x - wpp.x, dy = u.y - wpp.y;
       if (Math.abs(dx) > pad || Math.abs(dy) > pad) continue;
       var d = dx * dx + dy * dy;
       if (d <= pad * pad && d < bestD) { bestD = d; best = i; }
@@ -1018,28 +906,20 @@
       canvas.setPointerCapture(ev.pointerId);
       var p = pointerPos(ev);
       pointers.set(ev.pointerId, p);
-      if (pointers.size === 1) {
-        dragState = { x: p.x, y: p.y, tx: view.tx, ty: view.ty, moved: false, pointerId: ev.pointerId };
-      } else {
-        dragState = null;
-      }
+      if (pointers.size === 1) dragState = { x: p.x, y: p.y, tx: view.tx, ty: view.ty, moved: false, pointerId: ev.pointerId };
+      else dragState = null;
     });
 
     canvas.addEventListener('pointermove', function (ev) {
       var p = pointerPos(ev);
       if (pointers.has(ev.pointerId)) pointers.set(ev.pointerId, p);
-
       if (pointers.size === 2) {
         var pts = Array.from(pointers.values());
         var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        if (bucket.pinch) {
-          var mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
-          zoomAt(mid.x, mid.y, d / bucket.pinch);
-        }
+        if (bucket.pinch) zoomAt((pts[0].x + pts[1].x) / 2, (pts[0].y + pts[1].y) / 2, d / bucket.pinch);
         bucket.pinch = d;
         return;
       }
-
       if (dragState) {
         var dx = p.x - dragState.x, dy = p.y - dragState.y;
         if (!dragState.moved && Math.hypot(dx, dy) > 4) {
@@ -1048,18 +928,12 @@
           hideTooltip();
           hoverUnit = -1;
         }
-        if (dragState.moved) {
-          view.tx = dragState.tx + dx;
-          view.ty = dragState.ty + dy;
-          needsDraw = true;
-        }
+        if (dragState.moved) { view.tx = dragState.tx + dx; view.ty = dragState.ty + dy; needsDraw = true; }
         return;
       }
-
       var ui = pickUnit(p.x, p.y);
       if (ui !== hoverUnit) { hoverUnit = ui; needsDraw = true; }
-      if (ui >= 0) showTooltip(ui, ev.clientX, ev.clientY);
-      else hideTooltip();
+      if (ui >= 0) showTooltip(ui, ev.clientX, ev.clientY); else hideTooltip();
     });
 
     function endPointer(ev) {
@@ -1072,24 +946,18 @@
         if (!wasDrag) {
           var p = pointerPos(ev);
           var ui = pickUnit(p.x, p.y);
-          if (ui >= 0) {
-            toggleUnit(ui);
-            if (hoverUnit === ui) showTooltip(ui, ev.clientX, ev.clientY);
-          }
+          if (ui >= 0) { toggleUnit(ui); if (hoverUnit === ui) showTooltip(ui, ev.clientX, ev.clientY); }
         }
       }
     }
     canvas.addEventListener('pointerup', endPointer);
     canvas.addEventListener('pointercancel', endPointer);
     canvas.addEventListener('pointerleave', function () { hoverUnit = -1; hideTooltip(); needsDraw = true; });
-
     canvas.addEventListener('wheel', function (ev) {
       ev.preventDefault();
       var p = pointerPos(ev);
-      var factor = Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.0016));
-      zoomAt(p.x, p.y, factor);
+      zoomAt(p.x, p.y, Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.0016)));
     }, { passive: false });
-
     canvas.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
     window.addEventListener('resize', function () { resize(); });
     if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(stage);
@@ -1105,7 +973,7 @@
       var pick = -1;
       startUnits.forEach(function (u) { if (state[u] > 0 && pick < 0) pick = u; });
       if (pick < 0) startUnits.forEach(function (u) { if (pick < 0) pick = u; });
-      if (pick >= 0) centerOn(pick, Math.max(view.scale, 0.11));
+      if (pick >= 0) centerOn(pick, Math.max(view.scale, 0.12));
     });
     $('btnFull').addEventListener('click', function () {
       if (!document.fullscreenElement) {
@@ -1116,9 +984,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.mode-btn'), function (btn) {
       btn.addEventListener('click', function () {
         mode = parseInt(btn.getAttribute('data-mode'), 10);
-        Array.prototype.forEach.call(document.querySelectorAll('.mode-btn'), function (b) {
-          b.classList.toggle('active', b === btn);
-        });
+        Array.prototype.forEach.call(document.querySelectorAll('.mode-btn'), function (b) { b.classList.toggle('active', b === btn); });
         hideTooltip();
       });
     });
@@ -1126,18 +992,15 @@
     $('btnViewMain').addEventListener('click', function () { if (viewName !== 'main') setView('main'); });
     $('btnViewAsc').addEventListener('click', function () { if (viewName !== 'asc') setView('asc'); });
 
-    $('btnClear').addEventListener('click', function () {
-      clearToCustom();
-      toast('已清空配置（保留職業／昇華起點）');
-    });
+    $('btnClear').addEventListener('click', function () { clearToCustom(); toast('已清空配置（保留職業／昇華起點）'); });
 
     $('btnExport').addEventListener('click', function () {
       var out = { main: [], ws1: [], ws2: [], asc: [] };
       for (var i = 0; i < mainWorld.units.length; i++) {
-        var s = mainWorld.state[i];
-        if (!s) continue;
+        var st = mainWorld.state[i];
+        if (!st) continue;
         var u = mainWorld.units[i];
-        var key = s === 1 ? 'main' : (s === 2 ? 'ws1' : 'ws2');
+        var key = st === 1 ? 'main' : (st === 2 ? 'ws1' : 'ws2');
         for (var k = 0; k < u.ids.length; k++) out[key].push(u.ids[k]);
       }
       var aw = ascWorlds[ascName];
@@ -1148,8 +1011,7 @@
       }
       var text = JSON.stringify(out);
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { toast('已複製目前配置的節點 JSON 到剪貼簿'); },
-          function () { toast('複製失敗'); });
+        navigator.clipboard.writeText(text).then(function () { toast('已複製目前配置的節點 JSON 到剪貼簿'); }, function () { toast('複製失敗'); });
       } else toast('瀏覽器不支援剪貼簿');
     });
 
@@ -1165,7 +1027,7 @@
       chip.addEventListener('click', function () {
         if (viewName !== 'main') setView('main');
         var ui = mainWorld.unitsById.get(p.id);
-        centerOn(ui, Math.max(view.scale, 0.16));
+        centerOn(ui, Math.max(view.scale, 0.18));
         flashUnit = ui;
         flashUntil = performance.now() + 2400;
         needsDraw = true;
@@ -1207,11 +1069,7 @@
         return a.u.names[0].localeCompare(b.u.names[0]);
       });
       out = out.slice(0, 40);
-      if (!out.length) {
-        results.innerHTML = '<div class="empty">找不到符合的節點</div>';
-        results.classList.add('open');
-        return;
-      }
+      if (!out.length) { results.innerHTML = '<div class="empty">找不到符合的節點</div>'; results.classList.add('open'); return; }
       out.forEach(function (o, idx) {
         var row = document.createElement('div');
         row.className = 'row' + (idx === 0 ? ' sel' : '');
@@ -1227,7 +1085,7 @@
     function pickSearch(ui) {
       input.value = '';
       results.classList.remove('open');
-      centerOn(ui, Math.max(view.scale, 0.16));
+      centerOn(ui, Math.max(view.scale, 0.18));
       flashUnit = ui;
       flashUntil = performance.now() + 2400;
       needsDraw = true;
@@ -1240,7 +1098,6 @@
     document.addEventListener('click', function (ev) {
       if (!ev.target.closest || !ev.target.closest('.search-box')) results.classList.remove('open');
     });
-
     document.addEventListener('keydown', function (ev) {
       if (ev.target && /input|textarea|select/i.test(ev.target.tagName)) return;
       if (ev.key === '+' || ev.key === '=') zoomAt(stage.clientWidth / 2, stage.clientHeight / 2, 1.3);
@@ -1251,16 +1108,9 @@
     // ---- PoB import modal
     var modal = $('importModal');
     var ta = $('importText');
-    $('btnImport').addEventListener('click', function () {
-      modal.classList.add('open');
-      ta.focus();
-    });
-    $('importCancel').addEventListener('click', function () {
-      modal.classList.remove('open');
-    });
-    modal.addEventListener('click', function (ev) {
-      if (ev.target === modal) modal.classList.remove('open');
-    });
+    $('btnImport').addEventListener('click', function () { modal.classList.add('open'); ta.focus(); });
+    $('importCancel').addEventListener('click', function () { modal.classList.remove('open'); });
+    modal.addEventListener('click', function (ev) { if (ev.target === modal) modal.classList.remove('open'); });
     $('importApply').addEventListener('click', function () {
       var raw = ta.value;
       decodePobCode(raw).then(function (xml) {
@@ -1268,27 +1118,19 @@
         if (!b.main.length && !b.ws1.length && !b.ws2.length) throw new Error('沒有找到天賦節點');
         applyImported(b);
         modal.classList.remove('open');
-      }).catch(function (err) {
-        toast('匯入失敗：' + err.message);
-      });
+      }).catch(function (err) { toast('匯入失敗：' + err.message); });
     });
   }
 
   // ------------------------------------------------------------- main loop
 
   function loop(ts) {
-    if (needsDraw || (flashUnit >= 0 && ts < flashUntil)) {
-      needsDraw = false;
-      draw(ts);
-    }
+    if (needsDraw || (flashUnit >= 0 && ts < flashUntil)) { needsDraw = false; draw(ts); }
     requestAnimationFrame(loop);
   }
 
   function loadJson(url) {
-    return fetch(url).then(function (r) {
-      if (!r.ok) throw new Error(url + ' HTTP ' + r.status);
-      return r.json();
-    });
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ' HTTP ' + r.status); return r.json(); });
   }
 
   function loadImage(url) {
@@ -1320,13 +1162,11 @@
       resize();
       fitView();
 
-      // 預設載入攻略的完整開荒天賦樹（Act 6 = 88 點）；可用 ?stage=act1..act6 指定
       var stages = stagesData.stages || [];
       var stg = getParam('stage');
       var idx = stg ? stages.findIndex(function (s) { return s.id === stg; }) : -1;
       if (idx < 0) idx = stages.length - 1;
-      if (idx >= 0) applyStage(idx, true);
-      else clearToCustom();
+      if (idx >= 0) applyStage(idx, true); else clearToCustom();
       updateViewButtons();
 
       var mf = getParam('focus');
@@ -1340,7 +1180,6 @@
           needsDraw = true;
         }
       }
-
       if (getParam('view') === 'asc') setView('asc');
 
       refreshCounters();
@@ -1356,7 +1195,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  // 對外除錯／測試介面（不影響一般使用）
   window.PoETreeDebug = {
     ready: function () { return !!tree && !!state; },
     view: function () { return view; },
@@ -1379,15 +1217,8 @@
     startUnits: function () { return Array.from(startUnits); },
     applyStage: applyStage,
     decodeAndImport: function (raw) {
-      return decodePobCode(raw).then(function (xml) {
-        var b = parsePobXml(xml);
-        applyImported(b);
-        return b;
-      });
+      return decodePobCode(raw).then(function (xml) { var b = parsePobXml(xml); applyImported(b); return b; });
     },
-    world: function (which) {
-      if (which === 'main') return mainWorld;
-      return ascWorlds[which] || ensureAscWorld(which);
-    }
+    world: function (which) { if (which === 'main') return mainWorld; return ascWorlds[which] || ensureAscWorld(which); }
   };
 })();
