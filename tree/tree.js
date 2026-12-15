@@ -412,7 +412,7 @@
     return out;
   }
 
-  function applyStage(idx) {
+  function applyStage(idx, silent) {
     var sc = stageCounts();
     if (idx < 0 || idx >= sc.length) return;
     clearAllStates();
@@ -432,7 +432,7 @@
     caps.ws = 24;
     if (viewName !== 'main') setView('main'); else { refreshCounters(); needsDraw = true; }
     updateStageButtons();
-    toast('已套用 ' + stagesData.stages[idx].label + ' 逐點配置：' + n + ' 點');
+    if (!silent) toast('已套用 ' + stagesData.stages[idx].label + ' 逐點配置：' + n + ' 點');
   }
 
   function updateStageButtons() {
@@ -1141,7 +1141,7 @@
       var stg = getParam('stage');
       var idx = stg ? stages.findIndex(function (s) { return s.id === stg; }) : -1;
       if (idx < 0) idx = stages.length - 1;
-      if (idx >= 0) applyStage(idx);
+      if (idx >= 0) applyStage(idx, true);
       else clearToCustom();
       updateViewButtons();
 
