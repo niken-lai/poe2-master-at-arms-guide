@@ -12,22 +12,22 @@
   var ASSET_URL = 'tree/assets/ui-assets.json';
 
   var TYPE = {
-    start:      { r: 62,  label: '職業起點',   prio: 7, lab: true },
-    keystone:   { r: 58,  label: '關鍵天賦',   prio: 6, lab: true },
-    notable:    { r: 44,  label: '核心天賦',   prio: 5, lab: true },
-    socket:     { r: 38,  label: '珠寶插槽',   prio: 4, lab: true },
-    attribute:  { r: 26,  label: '屬性',       prio: 3 },
-    normal:     { r: 30,  label: '小天賦',     prio: 2 },
-    mastery:    { r: 30,  label: '精通',       prio: 4 },
-    ascstart:   { r: 52,  label: '昇華起點',   prio: 8, lab: true },
-    ascnotable: { r: 44,  label: '昇華核心',   prio: 7, lab: true },
-    ascchoice:  { r: 40,  label: '昇華選擇',   prio: 6, lab: true },
-    ascnormal:  { r: 30,  label: '昇華小天賦', prio: 4 }
+    start:      { r: 120, label: '職業起點',   prio: 7, lab: true },
+    keystone:   { r: 96,  label: '關鍵天賦',   prio: 6, lab: true },
+    notable:    { r: 74,  label: '核心天賦',   prio: 5, lab: true },
+    socket:     { r: 62,  label: '珠寶插槽',   prio: 4, lab: true },
+    attribute:  { r: 40,  label: '屬性',       prio: 3 },
+    normal:     { r: 50,  label: '小天賦',     prio: 2 },
+    mastery:    { r: 52,  label: '精通',       prio: 4 },
+    ascstart:   { r: 110, label: '昇華起點',   prio: 8, lab: true },
+    ascnotable: { r: 84,  label: '昇華核心',   prio: 7, lab: true },
+    ascchoice:  { r: 76,  label: '昇華選擇',   prio: 6, lab: true },
+    ascnormal:  { r: 56,  label: '昇華小天賦', prio: 4 }
   };
 
   var MIN_PIX = {
-    normal: 3.2, attribute: 2.6, socket: 3.6, notable: 4.4, keystone: 5.0, start: 6.0, mastery: 3.4,
-    ascnormal: 3.4, ascchoice: 4.2, ascnotable: 4.6, ascstart: 6.0
+    normal: 4.4, attribute: 3.4, socket: 5.2, notable: 6.4, keystone: 7.5, start: 9.0, mastery: 5.0,
+    ascnormal: 5.2, ascchoice: 6.4, ascnotable: 7.0, ascstart: 9.0
   };
 
   var PRIORITY = [
@@ -603,8 +603,8 @@
         var g = groupRings[gi];
         if (g.x < x0 || g.x > x1 || g.y < y0 || g.y > y1) continue;
         var gr = ctx.createRadialGradient(g.x, g.y, g.r * 0.15, g.x, g.y, g.r);
-        gr.addColorStop(0, 'rgba(120,150,200,0.11)');
-        gr.addColorStop(0.65, 'rgba(90,120,170,0.05)');
+        gr.addColorStop(0, 'rgba(130,170,235,0.20)');
+        gr.addColorStop(0.55, 'rgba(100,140,205,0.11)');
         gr.addColorStop(1, 'rgba(70,95,140,0)');
         ctx.beginPath();
         ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
@@ -613,7 +613,7 @@
         if (s > 0.08) {
           ctx.beginPath();
           ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(150,175,210,0.10)';
+          ctx.strokeStyle = 'rgba(160,190,230,0.16)';
           ctx.lineWidth = 6;
           ctx.stroke();
         }
@@ -635,7 +635,7 @@
     ctx.strokeStyle = 'rgba(4,6,10,0.85)';
     ctx.stroke();
     ctx.lineWidth = baseW;
-    ctx.strokeStyle = isAsc ? 'rgba(206,190,158,0.30)' : 'rgba(214,222,236,0.34)';
+    ctx.strokeStyle = isAsc ? 'rgba(206,190,158,0.42)' : 'rgba(214,222,236,0.46)';
     ctx.stroke();
 
     // ---------- 已配置連線：金色發光
@@ -716,13 +716,9 @@
       }
       var ic = iconId ? assets.icons[iconId] : null;
       if (ic && imgIcons) {
-        sprite(imgIcons, ic.x, ic.y, ic.w, ic.h, u.x, u.y, r * 1.32);
-        if (!st) {
-          ctx.beginPath();
-          ctx.arc(u.x, u.y, r * 0.62, 0, Math.PI * 2);
-          ctx.fillStyle = reach[i] ? 'rgba(6,8,12,0.18)' : 'rgba(6,8,12,0.52)';
-          ctx.fill();
-        }
+        ctx.globalAlpha = st ? 1 : (reach[i] ? 0.92 : 0.62);
+        sprite(imgIcons, ic.x, ic.y, ic.w, ic.h, u.x, u.y, r * 1.42);
+        ctx.globalAlpha = 1;
       } else if (u.type === 'attribute') {
         ctx.beginPath();
         ctx.moveTo(u.x, u.y - r * 0.30); ctx.lineTo(u.x + r * 0.20, u.y);
@@ -744,10 +740,17 @@
         ctx.globalAlpha = st ? 1 : (reach[i] ? 0.9 : 0.55);
         sprite(imgFrames, fr.x, fr.y, fr.w, fr.h, u.x, u.y, r * coef);
         if (st) {
-          // 已配置：額外一圈金/藍/綠光
+          // 已配置：額外一圈金/藍/綠光 + 中心柔光
+          var glow = ctx.createRadialGradient(u.x, u.y, r * 0.2, u.x, u.y, r * 1.15);
+          glow.addColorStop(0, st === 1 ? 'rgba(255,214,120,0.35)' : (st === 2 ? 'rgba(120,190,255,0.35)' : 'rgba(130,235,170,0.35)'));
+          glow.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.beginPath();
-          ctx.arc(u.x, u.y, r * 0.66, 0, Math.PI * 2);
-          ctx.lineWidth = Math.max(1.5, 5 / s);
+          ctx.arc(u.x, u.y, r * 1.15, 0, Math.PI * 2);
+          ctx.fillStyle = glow;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(u.x, u.y, r * 0.70, 0, Math.PI * 2);
+          ctx.lineWidth = Math.max(2, 7 / s);
           ctx.strokeStyle = colors[st];
           ctx.stroke();
         }
@@ -785,10 +788,10 @@
     }
 
     // ---------- 標籤
-    var labelThreshold = isAsc ? 0.05 : 0.085;
+    var labelThreshold = isAsc ? 0.035 : 0.06;
     if (s > labelThreshold) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var fs = clamp(s * 320, 11, 16);
+      var fs = clamp(s * 360, 11, 17);
       ctx.font = '600 ' + fs.toFixed(1) + 'px "Noto Sans TC","Microsoft JhengHei",sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
