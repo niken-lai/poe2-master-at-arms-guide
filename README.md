@@ -191,6 +191,9 @@ flowchart LR
 ## 六、分階段被動天賦樹配置圖（對標 Mobalytics 第 6 節）
 
 > 下方天賦節點名稱與 `#NodeID` 皆由 `pob2 tree inspect` 與 `pob2 data tree` 實測核對自 [Labor_MAA](pob/Labor_MAA.txt) 與 [wednesdany](pob/wednesdany.txt)。
+>
+> 🧭 **互動天賦樹模擬器**（本站自製，功能對齊 Mobalytics 天賦樹模組）：[tree.html](tree.html) ｜ [直接用 Labor_MAA 配置開啟](tree.html?preset=Labor_MAA) ｜ [用 wednesdany 配置開啟](tree.html?preset=wednesdany)
+> 以 `pob2` 內建 PoE2 1.0 天賦樹資料轉出（4,916 節點／5,920 連線，含節點座標、名稱與詞綴），支援縮放、拖曳、hover 節點提示、點擊配置／取消（自動檢查連通性）、**主要／武器組一／武器組二** 三色分配與點數上限計數、6 份 PoB 配置切換、節點搜尋與「重要優先權」快速跳轉。深層連結參數：`?preset=<角色名>`、`?focus=<節點ID>&zoom=<縮放>`。
 
 ### 6.1 被動天賦樹路徑演進（Act 1–6 清圖向）
 

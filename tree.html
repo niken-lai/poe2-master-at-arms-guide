@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE2 1.0 被動天賦樹模擬器 · 武器大師 Master at Arms</title>
+  <link rel="stylesheet" href="tree/tree.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./">← 回攻略首頁</a>
+    <div class="doc-title">PoE2 1.0 被動天賦樹 <small>· 決鬥者／武器大師 Master at Arms · 可縮放、可點擊配置</small></div>
+    <div class="spacer"></div>
+    <div class="preset-wrap">
+      <label for="presetSelect">天賦配置</label>
+      <select id="presetSelect"></select>
+      <a id="presetLink" class="preset-link" target="_blank" rel="noopener" hidden></a>
+    </div>
+    <button id="btnClear" title="清空目前配置">清空</button>
+    <button id="btnExport" title="複製目前配置的節點 JSON">匯出</button>
+    <button id="btnFull" title="全螢幕">全螢幕</button>
+  </header>
+
+  <div class="statbar">
+    <div class="counter main" id="cMain">
+      <span class="dot"></span><span class="name">主要</span><span class="val">0 / 0</span>
+    </div>
+    <div class="modes" id="modeGroup" title="點擊節點時要配置到哪一組">
+      <button class="mode-btn active" data-mode="1">主要</button>
+      <button class="mode-btn" data-mode="2">武器組一</button>
+      <button class="mode-btn" data-mode="3">武器組二</button>
+    </div>
+    <div class="counter ws1" id="cWs1">
+      <span class="dot"></span><span class="name">第一組</span><span class="val">0 / 0</span>
+    </div>
+    <div class="counter ws2" id="cWs2">
+      <span class="dot"></span><span class="name">第二組</span><span class="val">0 / 0</span>
+    </div>
+    <span class="hint">滾輪縮放 · 拖曳平移 · 點節點配置／取消 · 右側搜尋節點</span>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="tree-canvas"></canvas>
+
+    <div class="zoom-controls">
+      <button id="btnZoomIn" title="放大 (+)">＋</button>
+      <button id="btnZoomOut" title="縮小 (−)">－</button>
+      <button id="btnFit" title="全樹檢視 (0)">⛶</button>
+      <button id="btnCenter" title="回到職業起點">◎</button>
+    </div>
+
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="搜尋節點（中文或英文）" autocomplete="off" />
+      <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <div class="tooltip" id="tooltip"></div>
+    <div class="toast" id="toast"></div>
+    <div class="loading" id="loading">載入天賦樹資料中…</div>
+  </div>
+
+  <div class="priority" id="priorityBox">
+    <div class="priority-head">
+      <span>重要優先權（攻略第 6 節重點節點，點擊可跳轉）</span>
+      <button id="priorityToggle">折疊優先權 ▴</button>
+    </div>
+    <div class="priority-list" id="priorityList"></div>
+  </div>
+
+  <script src="tree/tree.js"></script>
+</body>
+</html>
