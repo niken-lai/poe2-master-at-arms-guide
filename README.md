@@ -406,12 +406,12 @@ Movement Speed bonus from Sprinting is halved |
 
 | 檔案 | 等級 | 主天賦點 | 內容 |
 | :--- | :---: | ---: | :--- |
-| [Act 1 (19 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2016%20-%20Act%201%20(19%20pts)%20-%20Guide.build) | Lv16 | 19 | 6.3 第 1–19 點 |
-| [Act 2 (35 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2028%20-%20Act%202%20(35%20pts)%20-%20Guide.build) | Lv28 | 35 | 6.3 第 1–35 點（累積） |
-| [Act 3 (51 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2040%20-%20Act%203%20(51%20pts)%20-%20Guide.build) | Lv40 | 51 | 6.3 第 1–51 點（累積） |
-| [Act 4 (65 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2050%20-%20Act%204%20(65%20pts)%20-%20Guide.build) | Lv50 | 65 | 6.3 第 1–65 點（累積） |
-| [Act 5 (77 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2058%20-%20Act%205%20(77%20pts)%20-%20Guide.build) | Lv58 | 77 | 6.3 第 1–77 點（累積） |
-| [Act 6 (88 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2065%20-%20Act%206%20(88%20pts)%20-%20Guide.build) | Lv65 | 88 | 6.3 第 1–88 點（累積，進異界前） |
+| [Act 1 (19 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2016%20-%20Act%201%20%2819%20pts%29%20-%20Guide.build) | Lv16 | 19 | 6.3 第 1–19 點 |
+| [Act 2 (35 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2028%20-%20Act%202%20%2835%20pts%29%20-%20Guide.build) | Lv28 | 35 | 6.3 第 1–35 點（累積） |
+| [Act 3 (51 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2040%20-%20Act%203%20%2851%20pts%29%20-%20Guide.build) | Lv40 | 51 | 6.3 第 1–51 點（累積） |
+| [Act 4 (65 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2050%20-%20Act%204%20%2865%20pts%29%20-%20Guide.build) | Lv50 | 65 | 6.3 第 1–65 點（累積） |
+| [Act 5 (77 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2058%20-%20Act%205%20%2877%20pts%29%20-%20Guide.build) | Lv58 | 77 | 6.3 第 1–77 點（累積） |
+| [Act 6 (88 pts)](buildplanner/Master%20at%20Arms%20-%20Level%2065%20-%20Act%206%20%2888%20pts%29%20-%20Guide.build) | Lv65 | 88 | 6.3 第 1–88 點（累積，進異界前） |
 | [Endgame ClearSpeed](buildplanner/Master%20at%20Arms%20-%20Level%2094%20-%20Endgame%20ClearSpeed%20-%20Guide.build) | Lv94 | 136 節點 | 6.4.1 清圖向優化樹（`pob/optimized-endgame.txt`，含昇華與武器組節點） |
 
 **使用方式**：把 `.build` 檔複製到
