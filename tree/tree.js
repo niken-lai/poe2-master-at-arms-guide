@@ -222,6 +222,7 @@
   }
 
   function setView(name) {
+    var _ad = document.getElementById('ascDetail'); if (_ad) _ad.classList.remove('show');
     if (name === 'asc') {
       var w = ensureAscWorld(ascName);
       if (!w) { toast('找不到「' + ascName + '」的昇華天賦資料'); return; }
@@ -536,10 +537,14 @@
   function fitView() {
     var w = stage.clientWidth, h = stage.clientHeight;
     var bw = bounds.x1 - bounds.x0, bh = bounds.y1 - bounds.y0;
-    var s = Math.min(w / bw, h / bh) * 0.94;
+    var isAsc = viewName === 'asc';
+    // 昇華頁：上方 62% 放樹、下方留面板位置；主樹：滿版
+    var availH = isAsc ? h * 0.60 : h;
+    // 昇華樹：放大到填滿可用區域（避免過度縮小）
+    var s = isAsc ? Math.min(w / bw, availH / bh) * 1.05 : Math.min(w / bw, h / bh) * 0.94;
     view.scale = s;
     view.tx = w / 2 - ((bounds.x0 + bounds.x1) / 2) * s;
-    view.ty = h / 2 - ((bounds.y0 + bounds.y1) / 2) * s;
+    view.ty = (isAsc ? h * 0.03 : 0) + availH / 2 - ((bounds.y0 + bounds.y1) / 2) * s;
     needsDraw = true;
   }
 
@@ -684,15 +689,29 @@
       var isStart = (u.type === 'start' || u.type === 'ascstart');
 
       if (isStart) {
-        // 起點：以節點圓盤表示（不再畫立繪）
+        // 起點：圓盤 + 圖示 + 雙環（不畫職業立繪）
+        var sglow = ctx.createRadialGradient(u.x, u.y, r * 0.2, u.x, u.y, r * 1.25);
+        sglow.addColorStop(0, 'rgba(210,190,140,0.30)');
+        sglow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.beginPath();
+        ctx.arc(u.x, u.y, r * 1.25, 0, Math.PI * 2);
+        ctx.fillStyle = sglow;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(u.x, u.y, r * 0.72, 0, Math.PI * 2);
+        ctx.fillStyle = '#141a26';
+        ctx.fill();
+        var sic = (assets && assets.icons) ? assets.icons[u.ids[0]] : null;
+        if (sic && imgIcons) sprite(imgIcons, sic.x, sic.y, sic.w, sic.h, u.x, u.y, r * 1.10);
         ctx.beginPath();
         ctx.arc(u.x, u.y, r * 0.78, 0, Math.PI * 2);
-        ctx.fillStyle = st ? (colors[st] || '#ffd88a') : '#2a3346';
-        ctx.globalAlpha = st ? 1 : 0.75;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.lineWidth = Math.max(2, 7 / s);
-        ctx.strokeStyle = st ? '#fff3d4' : 'rgba(190,200,220,0.55)';
+        ctx.lineWidth = Math.max(2, 6 / s);
+        ctx.strokeStyle = st ? '#ffe9bd' : 'rgba(200,190,150,0.75)';
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(u.x, u.y, r * 0.92, 0, Math.PI * 2);
+        ctx.lineWidth = Math.max(1, 2.5 / s);
+        ctx.strokeStyle = 'rgba(200,190,150,0.30)';
         ctx.stroke();
         continue;
       }
@@ -897,6 +916,26 @@
 
   function hideTooltip() { tooltip.classList.remove('show'); }
 
+  // 昇華頁的節點詳情面板（固定在畫面下方，像遊戲的節點說明）
+  function showAscDetail(ui) {
+    var panel = document.getElementById('ascDetail');
+    if (!panel) return;
+    var u = units[ui];
+    if (ui < 0 || !u) { panel.classList.remove('show'); return; }
+    var def = TYPE[u.type] || TYPE.normal;
+    var html = '<div class="ad-head"><span class="ad-name">' + escapeHtml(u.names[0] || '') + '</span>' +
+      '<span class="ad-type">' + def.label + '</span>' +
+      '<span class="ad-state ' + (state[ui] > 0 ? 'on' : '') + '">' + (state[ui] > 0 ? '已配置' : '未配置') + '</span></div>';
+    if (u.stats.length) {
+      html += '<ul>';
+      for (var i = 0; i < u.stats.length; i++) html += '<li>' + escapeHtml(u.stats[i]).replace(/\n/g, '<br>') + '</li>';
+      html += '</ul>';
+    }
+    html += '<div class="ad-id">#' + u.ids.join(' / #') + '</div>';
+    panel.innerHTML = html;
+    panel.classList.add('show');
+    needsDraw = true;
+  }
   // ------------------------------------------------------------- interaction
 
   function pointerPos(ev) {
@@ -935,7 +974,11 @@
         return;
       }
       var ui = pickUnit(p.x, p.y);
-      if (ui !== hoverUnit) { hoverUnit = ui; needsDraw = true; }
+      if (ui !== hoverUnit) {
+        hoverUnit = ui;
+        needsDraw = true;
+        if (viewName === 'asc') showAscDetail(ui);
+      }
       if (ui >= 0) showTooltip(ui, ev.clientX, ev.clientY); else hideTooltip();
     });
 
@@ -949,7 +992,11 @@
         if (!wasDrag) {
           var p = pointerPos(ev);
           var ui = pickUnit(p.x, p.y);
-          if (ui >= 0) { toggleUnit(ui); if (hoverUnit === ui) showTooltip(ui, ev.clientX, ev.clientY); }
+          if (ui >= 0) {
+            toggleUnit(ui);
+            if (hoverUnit === ui) showTooltip(ui, ev.clientX, ev.clientY);
+            if (viewName === 'asc') showAscDetail(ui);
+          }
         }
       }
     }
@@ -1183,7 +1230,11 @@
           needsDraw = true;
         }
       }
-      if (getParam('view') === 'asc') setView('asc');
+      if (getParam('view') === 'asc') {
+        setView('asc');
+        var _st = -1; startUnits.forEach(function (uu) { if (_st < 0) _st = uu; });
+        if (_st >= 0) showAscDetail(_st);
+      }
 
       refreshCounters();
       loadingEl.classList.add('hide');
