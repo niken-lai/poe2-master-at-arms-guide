@@ -118,6 +118,10 @@ const displayName = (n) => {
 const zhClassOf = (id) => (ZH && ZH.classes && ZH.classes[id]) || '';
 const zhAscOf = (id) => (ZH && ZH.ascendancies && ZH.ascendancies[id]) || '';
 const biLabel = (zh, en) => (zh && en && zh !== en ? `${zh}（${en}）` : (zh || en || ''));
+/* PoB2 1.0 樹資料中 Abyssal Lich 與 Lich 共用骨架（切換式選項另存於 options），
+ * 以樹上的 ascendancyName 對應；避免選了 Abyssal Lich 時找不到節點而退回武器大師起點。 */
+const ASC_TREE_ALIAS = { 'Abyssal Lich': 'Lich' };
+function ascTreeOwner(name) { return ASC_TREE_ALIAS[name] || name; }
 const ATTR_ZH = { Strength: '力量', Dexterity: '敏捷', Intelligence: '智慧' };
 const isWeaponMastery = (n) => !!(n && n.fl && n.fl.notable && /^Weapon Mastery:/i.test(nameOf(n) || ''));
 const isAttrNode = (n) => !!(n.op && n.op.length && n.op.every((o) => /^(Strength|Dexterity|Intelligence)$/i.test(o.n || '')));
@@ -192,8 +196,9 @@ function whichSets(id) {
 /* 節點是否在目前檢視中可見（主天賦樹／昇華樹／只顯示本昇華） */
 function nodeVisible(n) {
   if (!n || n.dead) return false;
-  if (state.ascView) return n.a === state.ascendancy;
-  if (state.hideOtherAsc && n.a && n.a !== state.ascendancy) return false;
+  const owner = ascTreeOwner(state.ascendancy);
+  if (state.ascView) return n.a === owner;
+  if (state.hideOtherAsc && n.a && n.a !== owner) return false;
   return true;
 }
 /* 觸控／觸控筆裝置（iPad）→ 點節點先顯示資訊面板，再由按鈕配置 */
@@ -238,7 +243,7 @@ function requestDraw() {
 /* 4. 連通性 / 收集                                                    */
 /* ================================================================== */
 function classStartId() { return T._classStart[state.className] || T._classStart['Duelist'] || null; }
-function ascStartId() { return T._ascStart[state.ascendancy] || T._ascStart['Master at Arms'] || null; }
+function ascStartId() { return T._ascStart[ascTreeOwner(state.ascendancy)] || null; }
 
 /* 目標 = 主天賦集 ∪ 武器組集 */
 function allTargets() {
@@ -562,6 +567,8 @@ function applyStage(stageId, { silent = false, keepRelative = false } = {}) {
   // 職業固定 Duelist（攻略為決鬥者開荒）
   state.className = 'Duelist';
   const sel = $('#sel-class'); if (sel) sel.value = 'Duelist';
+  state.ascendancy = 'Master at Arms';
+  fillAscSelect();
   const prev = new Set(state.alloc);
   // 主天賦（README 6.3）＋ 攻略 §三 昇華配點（Master at Arms）
   const ascNodes = ascGuideFor(stageId);
@@ -625,7 +632,7 @@ function fitCamera() {
   cam.x = 0; cam.y = 0; cam.scale = 0.09; setZoom(); requestDraw();
 }
 function fitToAsc() {
-  const ids = (T._ascNodes && T._ascNodes[state.ascendancy]) || [];
+  const ids = (T._ascNodes && T._ascNodes[ascTreeOwner(state.ascendancy)]) || [];
   if (!ids.length) { fitCamera(); return; }
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const id of ids) { const n = N[id]; if (!n) continue; x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); }
@@ -665,7 +672,7 @@ function zoomAt(sx, sy, f) {
 /* ================================================================== */
 let frontierCache = null, frontierKey = '';
 function getFrontier() {
-  const key = [...state.alloc].length + '|' + state.alloc.size + '|' + state.className + '|' + state.ascendancy;
+  const key = [...state.alloc].length + '|' + state.alloc.size + '|' + state.className + '|' + ascTreeOwner(state.ascendancy);
   if (frontierKey !== key) { frontierCache = frontier(); frontierKey = key; }
   return frontierCache;
 }
@@ -958,7 +965,10 @@ function renderTip(id, opts) {
   const enName = nameOf(n) || ('（未命名）#' + id);
   const zhName = zhNameOf(n);
   const tags = [`<span class="tt-tag ${TYPE_TAGCLS[type]}">${TYPE_LABEL[type]}</span>`];
-  if (n.a) tags.push(`<span class="tt-tag asc">${esc(biLabel(zhAscOf(n.a), n.a))}</span>`);
+  if (n.a) {
+    const aName = (n.a === ascTreeOwner(state.ascendancy) && state.ascendancy !== n.a) ? state.ascendancy : n.a;
+    tags.push(`<span class="tt-tag asc">${esc(biLabel(zhAscOf(aName), aName))}</span>`);
+  }
   if (allocated) {
     if (w1) tags.push('<span class="tt-tag" style="color:#e8a06a;border-color:#6e4630">武器組 I</span>');
     if (w2) tags.push('<span class="tt-tag" style="color:#6fd3d3;border-color:#2c5a5a">武器組 II</span>');
@@ -1142,6 +1152,33 @@ function clearAsc({ silent = false } = {}) {
   return changed;
 }
 
+/* 移除「不屬於目前昇華」的昇華節點（切換職業／昇華時呼叫；主天賦節點保留） */
+function pruneOtherAsc() {
+  const owner = ascTreeOwner(state.ascendancy);
+  let changed = false;
+  for (const set of [state.alloc, state.ws1, state.ws2, state.ws3]) {
+    for (const id of [...set]) {
+      const n = N[id];
+      if (n && n.a && n.a !== owner) { delFrom(set, id); changed = true; }
+    }
+  }
+  if (state.sel) { const sn = N[state.sel]; if (sn && sn.a && sn.a !== owner) setSheet(null); }
+  return changed;
+}
+
+/* 切換職業或昇華後：清掉舊昇華配點；若回到武器大師且在 Act 階段，重新套用攻略 §三 配點 */
+function syncAscAfterSwitch() {
+  const owner = ascTreeOwner(state.ascendancy);
+  const changed = pruneOtherAsc();
+  if (state.mode === 'stage' && state.stage && owner === 'Master at Arms' && state.ascendancy === 'Master at Arms') {
+    applyAscGuide(state.stage);
+    return;
+  }
+  sync();
+  if (state.ascView) fitToAsc();
+  if (changed) toast(`已切換昇華：${biLabel(zhAscOf(state.ascendancy), state.ascendancy)}（舊昇華配點已清除，主天賦保留）`);
+}
+
 /* 套用攻略 §三 的昇華配點（預設依目前 Act；只動昇華，不動主天賦） */
 function applyAscGuide(targetAct) {
   if (state.ascendancy !== 'Master at Arms') {
@@ -1180,7 +1217,7 @@ function runSearch(q, showDropdown = true) {
   const hits = [];
   for (const id of T._alive) {
     const n = N[id];
-    if (state.hideOtherAsc && n.a && n.a !== state.ascendancy && !state.ascView) continue;
+    if (state.hideOtherAsc && n.a && n.a !== ascTreeOwner(state.ascendancy) && !state.ascView) continue;
     const nm = nameOf(n);
     if (!nm) continue;
     const zn = zhNameOf(n);
@@ -1219,7 +1256,8 @@ function exportAlloc() {
 function importAlloc(obj, { silent = false } = {}) {
   if (!obj || !Array.isArray(obj.alloc || obj.allocated)) { if (!silent) toast('格式錯誤：缺少 alloc（或 allocated）陣列', true); return false; }
   const listAlloc = obj.alloc || obj.allocated;
-  if (obj.class && CLASS_BASE[obj.class]) { state.className = obj.class; const sel = $('#sel-class'); if (sel) sel.value = obj.class; }
+  const clsObj = obj.class ? T.classes.find((c) => c.name === obj.class) : null;
+  if (obj.class && CLASS_BASE[obj.class] && clsObj && clsObj.asc && clsObj.asc.length) { state.className = obj.class; const sel = $('#sel-class'); if (sel) sel.value = obj.class; }
   if (obj.ascendancy) { state.ascendancy = obj.ascendancy; }
   const set = new Set(); let miss = 0;
   for (const id of listAlloc) { const s = String(Number(id)); if (N[s] && !N[s].dead) set.add(s); else miss++; }
@@ -1553,10 +1591,17 @@ function tick() {
 function fillClassSelect() {
   const sel = $('#sel-class'); if (!sel) return;
   sel.innerHTML = '';
+  // PoB2 的 1.0 樹資料仍保留 0.5.5 之前的 Marauder／Templar 佔位職業（沒有昇華），
+  // 遊戲 1.0 沒有這兩個可選職業；只列出有昇華的 10 個職業。
   for (const c of T.classes) {
+    if (!c.asc || !c.asc.length) continue;
     if (!T._classStart[c.name]) continue;
     const o = document.createElement('option'); o.value = c.name; o.textContent = biLabel(zhClassOf(c.name), c.name);
     sel.appendChild(o);
+  }
+  if (![...sel.options].some((o) => o.value === state.className)) {
+    const hasDuelist = [...sel.options].some((o) => o.value === 'Duelist');
+    state.className = hasDuelist ? 'Duelist' : (sel.options.length ? sel.options[0].value : 'Duelist');
   }
   sel.value = state.className;
 }
@@ -1616,8 +1661,8 @@ async function boot() {
 
   // 控制項
   const on = (id, ev, fn) => { const el = $$(id); if (el) el.addEventListener(ev, fn); };
-  on('sel-class', 'change', (e) => { state.className = e.target.value; ensureAnchor(); fillAscSelect(); sync(); });
-  on('sel-asc', 'change', (e) => { state.ascendancy = e.target.value; if (!state.ascView) { /* 保持主樹檢視，僅切換目前昇華 */ } updateViewButtons(); sync(); });
+  on('sel-class', 'change', (e) => { state.className = e.target.value; ensureAnchor(); fillAscSelect(); syncAscAfterSwitch(); });
+  on('sel-asc', 'change', (e) => { state.ascendancy = e.target.value; syncAscAfterSwitch(); });
   on('sel-build', 'change', (e) => { if (e.target.value) applyBuild(e.target.value); });
   on('chk-hide', 'change', (e) => { state.hideOtherAsc = e.target.checked; sync(); });
   on('btn-view-main', 'click', () => { state.ascView = false; updateViewButtons(); sync(); fitToAlloc(); });
@@ -1676,6 +1721,7 @@ async function boot() {
   if (hp.view === 'asc') { state.ascView = true; setTimeout(fitToAsc, 20); }
   if (hp.view === 'main') { state.ascView = false; }
   state.saved = null; // 初次載入不顯示「相對」差異（之後切換階段／構築才啟用）
+  fillClassSelect(); fillAscSelect();
   updateViewButtons();
   if (hp.focus) { const id = String(hp.focus); if (N[id]) { const z = hp.zoom ? Math.max(0.05, Math.min(2.5, +hp.zoom)) : 0.55; setTimeout(() => focusNode(id, z), 30); } }
   if (hp.ws) { state.wsPick = Math.max(0, Math.min(3, +hp.ws || 0)); }
