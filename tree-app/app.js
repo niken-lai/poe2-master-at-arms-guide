@@ -106,6 +106,19 @@ function enrich(tree) {
 
 const nameOf = (n) => (n.N !== undefined && T.names ? T.names[n.N] : '');
 const statsOf = (n) => (n.s || []).map((i) => T.stats[i]).filter((x) => x != null);
+/* 官方繁體中文（GGG zh-TW overlay，見 tree-app/zh-tw-data.js）；缺譯名時退回英文 */
+const ZH = (typeof window !== 'undefined' && window.POE2_ZH_TW) || null;
+const zhNameOf = (n) => (n && ZH && ZH.names && ZH.names[String(n.id)] != null ? String(ZH.names[String(n.id)]) : '');
+const zhStatsOf = (n) => (n && ZH && ZH.stats && Array.isArray(ZH.stats[String(n.id)]) ? ZH.stats[String(n.id)] : null);
+const displayName = (n) => {
+  const en = nameOf(n) || '', zh = zhNameOf(n);
+  if (zh && en && zh !== en) return `${zh}（${en}）`;
+  return zh || en;
+};
+const zhClassOf = (id) => (ZH && ZH.classes && ZH.classes[id]) || '';
+const zhAscOf = (id) => (ZH && ZH.ascendancies && ZH.ascendancies[id]) || '';
+const biLabel = (zh, en) => (zh && en && zh !== en ? `${zh}（${en}）` : (zh || en || ''));
+const ATTR_ZH = { Strength: '力量', Dexterity: '敏捷', Intelligence: '智慧' };
 const isWeaponMastery = (n) => !!(n && n.fl && n.fl.notable && /^Weapon Mastery:/i.test(nameOf(n) || ''));
 const isAttrNode = (n) => !!(n.op && n.op.length && n.op.every((o) => /^(Strength|Dexterity|Intelligence)$/i.test(o.n || '')));
 const nodeType = (n) => (n.cs ? 'classstart' : n.fl.ascstart ? 'ascstart' : n.fl.keystone ? 'keystone' : n.fl.notable ? 'notable' : n.fl.jewel ? 'jewel' : isAttrNode(n) ? 'attr' : 'small');
@@ -123,11 +136,11 @@ const isAsc = (n) => !!n.a;
  * 備註：攻略 §三 全程標註 [PoB2未模拟]，此處是「攻略建議配點」，非 pob2 量測值。 */
 const ASC_GUIDE = [
   { act: 'act1', points: 0, title: '尚未取得昇華點', note: '第 1 次昇華在 Act 2 絲克瑪試煉', nodes: [] },
-  { act: 'act2', points: 2, title: '多重大師', note: '天賦點 → 多重大師；免費專精：毀滅（Ruin）', nodes: ['34463', '50042', '32805'] },
-  { act: 'act3', points: 4, title: '成長歲月', note: '+ 護甲與閃避、成長歲月；免費專精：深思（Consideration）', nodes: ['34463', '50042', '32805', '18262', '45394', '30726'] },
-  { act: 'act4', points: 6, title: '戰鬥傳統 → 卡魯神器', note: '+ 攻擊傷害、戰鬥傳統（卡魯神器為免費選項）', nodes: ['34463', '50042', '32805', '18262', '45394', '30726', '27144', '34566', '49874'] },
-  { act: 'act5', points: 8, title: '防禦架勢', note: '+ 護甲與閃避、防禦架勢；免費專精：精確（Pinpoint）', nodes: ['34463', '50042', '32805', '18262', '45394', '30726', '27144', '34566', '49874', '1276', '57008', '49122'] },
-  { act: 'act6', points: 8, title: '專精補齊', note: '維持 8 點（極限輸出可把免費專精換成信念 Conviction）', nodes: ['34463', '50042', '32805', '18262', '45394', '30726', '27144', '34566', '49874', '1276', '57008', '49122'] },
+  { act: 'act2', points: 2, title: '百藝大師（Manifold Master）', note: '天賦點 → 百藝大師；免費專精：武器精通：毀滅（Ruin）', nodes: ['34463', '50042', '32805'] },
+  { act: 'act3', points: 4, title: '年少歷練（Formative Years）', note: '＋護甲和閃避、年少歷練；免費專精：武器精通：斟酌（Consideration）', nodes: ['34463', '50042', '32805', '18262', '45394', '30726'] },
+  { act: 'act4', points: 6, title: '戰鬥傳統 → 卡魯遺物', note: '＋攻擊傷害、戰鬥傳統（Traditions of Combat）→ 卡魯遺物（Karui Artefacts，免費選項）', nodes: ['34463', '50042', '32805', '18262', '45394', '30726', '27144', '34566', '49874'] },
+  { act: 'act5', points: 8, title: '防禦招式（Defensive Styles）', note: '＋護甲和閃避、防禦招式；免費專精：武器精通：精準（Pinpoint）', nodes: ['34463', '50042', '32805', '18262', '45394', '30726', '27144', '34566', '49874', '1276', '57008', '49122'] },
+  { act: 'act6', points: 8, title: '專精補齊', note: '維持 8 點（極限輸出可把免費專精換成武器精通：信念 Conviction）', nodes: ['34463', '50042', '32805', '18262', '45394', '30726', '27144', '34566', '49874', '1276', '57008', '49122'] },
 ];
 function ascGuideFor(stageId) {
   const s = ASC_GUIDE.find((x) => x.act === stageId);
@@ -637,7 +650,7 @@ function focusNode(id, zoom = 0.45) {
   cam.x = n.x; cam.y = n.y; cam.scale = Math.max(cam.scale, zoom);
   setZoom(); requestDraw();
   const fb = $('#focus-banner');
-  if (fb) { fb.innerHTML = `聚焦：<b>${esc(nameOf(n))}</b> <span style="color:var(--muted)">#${id}</span><button onclick="this.parentElement.style.display='none'">×</button>`; fb.style.display = 'block'; }
+  if (fb) { fb.innerHTML = `聚焦：<b>${esc(displayName(n) || nameOf(n))}</b> <span style="color:var(--muted)">#${id}</span><button onclick="this.parentElement.style.display='none'">×</button>`; fb.style.display = 'block'; }
 }
 function zoomAt(sx, sy, f) {
   const [wx, wy] = s2w(sx, sy);
@@ -840,14 +853,24 @@ function draw() {
 
     // 標籤：核心、基石、昇華起點、職業起點
     if ((detail && (!ascMode || sc > 0.55 || hov)) && (type === 'notable' || type === 'keystone' || type === 'classstart' || type === 'ascstart')) {
-      const nm = nameOf(n);
+      const en = nameOf(n), zh = zhNameOf(n);
+      const nm = zh || en;
       if (nm) {
         const fz = type === 'keystone' ? 12 : 11;
+        const ty = p[1] + r * 1.5 + fz + 1;
         c.font = `${type === 'keystone' ? 700 : 600} ${fz}px "Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif`;
         c.lineWidth = 3.2; c.strokeStyle = 'rgba(7,9,13,0.92)';
-        c.strokeText(nm, p[0], p[1] + r * 1.5 + fz + 1);
+        c.strokeText(nm, p[0], ty);
         c.fillStyle = allocated ? '#ffe9a8' : (available ? '#c6d6ff' : '#8b96ad');
-        c.fillText(nm, p[0], p[1] + r * 1.5 + fz + 1);
+        c.fillText(nm, p[0], ty);
+        if (zh && en && zh !== en) {
+          const efz = Math.max(9, fz - 2);
+          c.font = `500 ${efz}px "Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif`;
+          c.lineWidth = 2.6; c.strokeStyle = 'rgba(7,9,13,0.85)';
+          c.strokeText(en, p[0], ty + fz + 2);
+          c.fillStyle = allocated ? 'rgba(255,233,168,0.8)' : (available ? 'rgba(198,214,255,0.8)' : 'rgba(139,150,173,0.8)');
+          c.fillText(en, p[0], ty + fz + 2);
+        }
       }
     }
   }
@@ -916,6 +939,15 @@ let tipEl;
 const TYPE_LABEL = { small: '小型天賦', notable: '核心天賦（Notable）', keystone: '基石天賦（Keystone）', jewel: '珠寶插槽', attr: '屬性點', classstart: '職業起點', ascstart: '昇華起點' };
 const TYPE_TAGCLS = { small: '', notable: 'notable', keystone: 'keystone', jewel: 'jewel', attr: '', classstart: 'asc', ascstart: 'asc' };
 
+function renderStatLines(n) {
+  const en = statsOf(n); if (!en.length) return '';
+  const zh = zhStatsOf(n);
+  if (!Array.isArray(zh) || zh.length !== en.length) {
+    return en.map((s) => `<div class="tt-stat"><div class="en only">${esc(s).replace(/\n/g, '<br>')}</div></div>`).join('');
+  }
+  return en.map((s, i) => `<div class="tt-stat"><div class="zh">${esc(zh[i]).replace(/\n/g, '<br>')}</div><div class="en">${esc(s).replace(/\n/g, '<br>')}</div></div>`).join('');
+}
+
 function renderTip(id, opts) {
   const touch = !!(opts && opts.touch);
   const n = N[id]; if (!n) return '';
@@ -923,9 +955,10 @@ function renderTip(id, opts) {
   const al = has(state.alloc, id), w1 = has(state.ws1, id), w2 = has(state.ws2, id), w3 = has(state.ws3, id);
   const allocated = al || w1 || w2 || w3;
   const available = !allocated && getFrontier().has(String(id));
-  const nm = nameOf(n) || ('（未命名）#' + id);
+  const enName = nameOf(n) || ('（未命名）#' + id);
+  const zhName = zhNameOf(n);
   const tags = [`<span class="tt-tag ${TYPE_TAGCLS[type]}">${TYPE_LABEL[type]}</span>`];
-  if (n.a) tags.push(`<span class="tt-tag asc">${esc(n.a)}</span>`);
+  if (n.a) tags.push(`<span class="tt-tag asc">${esc(biLabel(zhAscOf(n.a), n.a))}</span>`);
   if (allocated) {
     if (w1) tags.push('<span class="tt-tag" style="color:#e8a06a;border-color:#6e4630">武器組 I</span>');
     if (w2) tags.push('<span class="tt-tag" style="color:#6fd3d3;border-color:#2c5a5a">武器組 II</span>');
@@ -936,11 +969,10 @@ function renderTip(id, opts) {
     if (n.fl.mco) tags.push('<span class="tt-tag asc">免費選項</span>');
     else if (isWeaponMastery(n) && has(state.alloc, '50042')) tags.push('<span class="tt-tag asc">免費武器專精</span>');
   }
-  let h = `<div class="tt-head"><span class="tt-name">${esc(nm)}</span><span class="tt-id">#${id}</span></div>`;
+  let h = `<div class="tt-head"><span class="tt-name">${esc(zhName || enName)}</span>${zhName && enName && zhName !== enName ? `<span class="tt-en">${esc(enName)}</span>` : ''}<span class="tt-id">#${id}</span></div>`;
   h += `<div class="tt-type">${tags.join('')}</div>`;
   if (n.cs) h += `<div class="tt-type">職業起點：${n.cs.map(esc).join(' / ')}</div>`;
-  const st = statsOf(n);
-  if (st.length) h += st.map((s) => `<div class="tt-stat">${esc(s)}</div>`).join('');
+  h += renderStatLines(n);
   if (n.ga) {
     const parts = [];
     if (n.ga[0]) parts.push(`+${n.ga[0]} 力量`); if (n.ga[1]) parts.push(`+${n.ga[1]} 敏捷`); if (n.ga[2]) parts.push(`+${n.ga[2]} 智慧`);
@@ -949,10 +981,11 @@ function renderTip(id, opts) {
   if (n.gpp) h += `<div class="tt-stat good">+${n.gpp} 天賦點</div>`;
   if (n.op && n.op.length) {
     const cur = state.attr.get(id) ?? 0;
-    h += `<div class="tt-opts">可選：<div>${n.op.map((o, i) => `${i === cur ? '●' : '○'} ${esc(o.n || '')}${o.s ? ' — ' + o.s.map((k) => esc(T.stats[k])).join('，') : ''}`).join('</div><div>')}</div></div>`;
+    const optLabel = (o) => { const en = o.n || ''; return ATTR_ZH[en] ? `${ATTR_ZH[en]}（${en}）` : en; };
+    h += `<div class="tt-opts">可選：<div>${n.op.map((o, i) => `${i === cur ? '●' : '○'} ${esc(optLabel(o))}${o.s ? ' — ' + o.s.map((k) => esc(T.stats[k])).join('，') : ''}`).join('</div><div>')}</div></div>`;
   }
   if (n.ve) h += `<div class="tt-opts">多選：<div>${n.ve.map((v) => '· ' + esc(v.map((k) => T.stats[k]).join('，'))).join('</div><div>')}</div></div>`;
-  if (n.uc) h += `<div class="tt-opts">解鎖條件：${n.uc.map((x) => esc(nameOf(N[x]) || ('#' + x))).join('、')}</div>`;
+  if (n.uc) h += `<div class="tt-opts">解鎖條件：${n.uc.map((x) => esc((N[x] && displayName(N[x])) || ('#' + x))).join('、')}</div>`;
   let stateTxt;
   if (allocated) stateTxt = `<div class="tt-state alloc">✓ 已配置${allocated ? esc([al && (isAsc(n) ? '昇華' : '主天賦'), w1 && '武器組 I', w2 && '武器組 II', w3 && '武器組 III'].filter(Boolean).join('、')) : ''}</div>`;
   else if (available) stateTxt = `<div class="tt-state can">○ 可配置（${touch ? '點下方按鈕' : '左鍵點擊'}）</div>`;
@@ -983,10 +1016,10 @@ function sheetButtons(id) {
   let h = '';
   if (isAttrNode(n) && allocated) {
     const cur = state.attr.get(id) ?? 0;
-    h += n.op.map((o, i) => `<button class="act ${i === cur ? 'on' : ''}" data-action="attr" data-k="${i}" data-id="${id}">${esc(o.n || '')}</button>`).join('');
+    h += n.op.map((o, i) => `<button class="act ${i === cur ? 'on' : ''}" data-action="attr" data-k="${i}" data-id="${id}">${esc(ATTR_ZH[o.n] ? `${ATTR_ZH[o.n]}（${o.n}）` : (o.n || ''))}</button>`).join('');
   }
   if (isAsc(n) && !isStart && !has(state.alloc, ascStartId())) {
-    h += `<button class="act primary" data-action="allocStart" data-id="${id}">先配置昇華起點「${esc(state.ascendancy)}」</button>`;
+    h += `<button class="act primary" data-action="allocStart" data-id="${id}">先配置昇華起點「${esc(biLabel(zhAscOf(state.ascendancy), state.ascendancy))}」</button>`;
   } else if (!allocated) {
     const label = isStart ? '配置起點' : (available ? '配置' : '配置（自動補路徑）');
     h += `<button class="act primary" data-action="alloc" data-id="${id}">${label}</button>`;
@@ -1078,7 +1111,7 @@ function updateWSPanel(c, mainLimit, wsLimit, ascLimit) {
 function updateAscGuide(c) {
   const el = $$('asc-guide'); if (!el) return;
   if (state.ascendancy !== 'Master at Arms') {
-    el.innerHTML = `<div class="asc-stat">目前昇華：<b>${esc(state.ascendancy)}</b></div><div class="asc-note">攻略 §三 的昇華配點對應 <b>Master at Arms</b>（決鬥者・武器大師）；切回該昇華即顯示 Act 2→6 建議配點。</div>`;
+    el.innerHTML = `<div class="asc-stat">目前昇華：<b>${esc(biLabel(zhAscOf(state.ascendancy), state.ascendancy))}</b></div><div class="asc-note">攻略 §三 的昇華配點對應 <b>武器大師（Master at Arms）</b>（決鬥者・武器大師）；切回該昇華即顯示 Act 2→6 建議配點。</div>`;
     return;
   }
   const curAct = state.mode === 'stage' && state.stage ? state.stage : '';
@@ -1092,6 +1125,7 @@ function updateAscGuide(c) {
     h += `<div class="asc-step ${done ? 'done' : ''} ${cur ? 'cur' : ''}"><span class="num">${n}</span><span class="txt"><b>Act ${st.act.slice(3)}・${st.points} 點</b>　${esc(st.title)}<br><span class="dim">${esc(st.note)}</span></span></div>`;
   }
   if (curAct === 'act1') h += `<div class="asc-note">Act 1 尚未取得昇華點；第 1 次昇華在 Act 2 絲克瑪試煉（2 點）。</div>`;
+  h += `<div class="asc-note">官方繁中譯名：百藝大師・年少歷練・卡魯遺物・防禦招式・武器精通（攻略舊譯：多重大師／成長歲月／卡魯神器／防禦架勢／專精）。</div>`;
   h += `<div class="asc-note">攻略 §三 標註 <code>[PoB2未模拟]</code>：昇華紅字未納入 pob2 靜態面板。</div>`;
   el.innerHTML = h;
 }
@@ -1111,7 +1145,7 @@ function clearAsc({ silent = false } = {}) {
 /* 套用攻略 §三 的昇華配點（預設依目前 Act；只動昇華，不動主天賦） */
 function applyAscGuide(targetAct) {
   if (state.ascendancy !== 'Master at Arms') {
-    toast(`攻略 §三 的昇華配點對應 Master at Arms（目前：${state.ascendancy}）`, true);
+    toast(`攻略 §三 的昇華配點對應 武器大師（Master at Arms）；目前：${biLabel(zhAscOf(state.ascendancy), state.ascendancy)}`, true);
     return false;
   }
   const act = (targetAct || (state.mode === 'stage' && state.stage ? state.stage : (state.stage || 'act6')));
@@ -1149,16 +1183,22 @@ function runSearch(q, showDropdown = true) {
     if (state.hideOtherAsc && n.a && n.a !== state.ascendancy && !state.ascView) continue;
     const nm = nameOf(n);
     if (!nm) continue;
+    const zn = zhNameOf(n);
     let score = -1;
-    const nmL = nm.toLowerCase();
+    const nmL = nm.toLowerCase(), znL = zn.toLowerCase();
     if (nmL === q) score = 0; else if (nmL.startsWith(q)) score = 1; else if (nmL.includes(q)) score = 2;
-    if (score < 0) { const st = statsOf(n).join(' ').toLowerCase(); if (st.includes(q)) score = 3; }
+    if (score > 0 && znL) { if (znL === q) score = 0; else if (znL.startsWith(q)) score = Math.min(score, 1); else if (znL.includes(q)) score = Math.min(score, 2); }
+    if (score < 0 && znL) { if (znL === q) score = 0; else if (znL.startsWith(q)) score = 1; else if (znL.includes(q)) score = 2; }
+    if (score < 0) { const st = (statsOf(n).join(' ') + ' ' + (zhStatsOf(n) || []).join(' ')).toLowerCase(); if (st.includes(q)) score = 3; }
     if (score >= 0) hits.push({ id, n, score, kind: score === 3 ? 'stat' : 'name' });
   }
-  hits.sort((a, b) => a.score - b.score || (nodeType(a.n) === 'small' ? 1 : 0) - (nodeType(b.n) === 'small' ? 1 : 0) || nameOf(a.n).localeCompare(nameOf(b.n)));
+  hits.sort((a, b) => a.score - b.score || (nodeType(a.n) === 'small' ? 1 : 0) - (nodeType(b.n) === 'small' ? 1 : 0) || (zhNameOf(a.n) || nameOf(a.n)).localeCompare(zhNameOf(b.n) || nameOf(b.n)));
   state.searchHits = hits.map((h) => h.id);
   if (res && showDropdown) {
-    res.innerHTML = hits.slice(0, 60).map((h) => `<div class="sr" data-id="${h.id}"><span class="id">#${h.id}</span><span class="nm">${esc(nameOf(h.n))}</span><span class="ty">${{ notable: '核心', keystone: '基石', jewel: '珠寶孔', attr: '屬性', classstart: '起點', ascstart: '昇華起點', small: '天賦' }[nodeType(h.n)] || ''}${h.kind === 'stat' ? '（詞綴）' : ''}${h.n.a ? '・' + esc(h.n.a) : ''}</span></div>`).join('') || '<div class="sr" style="color:var(--muted)">找不到符合的節點</div>';
+    res.innerHTML = hits.slice(0, 60).map((h) => {
+      const en = nameOf(h.n), zh = zhNameOf(h.n);
+      return `<div class="sr" data-id="${h.id}"><span class="id">#${h.id}</span><span class="nm">${esc(zh || en)}${zh && en && zh !== en ? ` <small>${esc(en)}</small>` : ''}</span><span class="ty">${{ notable: '核心', keystone: '基石', jewel: '珠寶孔', attr: '屬性', classstart: '起點', ascstart: '昇華起點', small: '天賦' }[nodeType(h.n)] || ''}${h.kind === 'stat' ? '（詞綴）' : ''}${h.n.a ? '・' + esc(h.n.a) : ''}</span></div>`;
+    }).join('') || '<div class="sr" style="color:var(--muted)">找不到符合的節點</div>';
     res.style.display = 'block';
     res.querySelectorAll('.sr[data-id]').forEach((d) => { d.onclick = () => { focusNode(d.dataset.id, 0.5); showTip(d.dataset.id, window.innerWidth / 2, window.innerHeight / 2 - 120); res.style.display = 'none'; }; });
   }
@@ -1286,6 +1326,7 @@ function showHelp() {
 <li><b>平移／縮放</b>：拖曳畫布或方向鍵；滾輪、雙擊、右上 +/− 或 <kbd>+</kbd> <kbd>−</kbd>；左下迷你地圖可點。</li>
 <li><b>配置節點</b>：左鍵點擊可配置（藍色）直接點上；點遠處節點會自動沿最短路徑補點。屬性點已配置後再點會循環切換 力量／敏捷／智慧。</li>
 <li><b>取消節點</b>：右鍵＝取消該節點與所有被切斷的子樹；<kbd>Shift</kbd>＋右鍵＝只取消該節點。</li>
+<li><b>中英對照</b>：節點名稱與詞綴採「官方繁中＋英文原文」雙行顯示（hover 提示、iPad 底部面板、樹上標籤、搜尋結果）；搜尋可用中文、英文或中文詞綴關鍵字。</li>
 <li><b>階段</b>：上方 <b>Act 1–6</b> 依 README 第 6.3 節的 88 點逐點路線切換（19／35／51／65／77／88 點）。</li>
 <li><b>武器組</b>：右側「武器組」切換到 I／II／III 後點節點即分配武器組點數；點數上限依階段預設（Act 5 起 24 點）。</li>
 <li><b>昇華</b>：每個 Act 已自動帶入攻略 §三 的昇華配點（Act 2 多重大師 → Act 3 成長歲月 → Act 4 戰鬥傳統／卡魯神器 → Act 5 防禦架勢＋專精）；點上方 <b>建議昇華配點</b> 或右側（平板為 ☰ 面板）的「套用建議昇華」可一鍵重設；上限 8 點。多重大師的免費武器專精與戰鬥傳統的免費選項不另計點。</li>
@@ -1293,7 +1334,7 @@ function showHelp() {
 <li><b>深層連結</b>：<code>?stage=act1…act6</code>、<code>?build=b5</code>、<code>?view=asc</code>、<code>?focus=&lt;id&gt;&amp;zoom=0.5</code>、<code>#c=&lt;base64 json&gt;</code>（分享目前配置）。</li>
 </ul>
 <p><b>點數計算</b>：本頁為規劃用估算。昇華點數已扣「多重大師免費武器專精（3）」與「戰鬥傳統免費選項」；力量／敏捷／智慧＝職業基礎＋節點選項 ＋ 昇華屬性點。</p>
-<p><b>資料</b>：PoE2 1.0 天賦樹（來自 PoB2 的 <code>tree_1_0.lua</code>：5,425 節點、2,015 群組、6,436 連線）＋ 6 份 PoB 構築 ＋ README 6.3 路線（88 點）。節點名稱與詞綴為官方英文原文。</p>
+<p><b>資料</b>：PoE2 1.0 天賦樹（來自 PoB2 的 <code>tree_1_0.lua</code>：5,425 節點、2,015 群組、6,436 連線）＋ 6 份 PoB 構築 ＋ README 6.3 路線（88 點）。<b>中英對照</b>：英文為 PoB2 原文；繁中為 GGG 官方 zh-TW overlay（<code>ggg-cdn-0.5.5.10</code>＋ <code>treeOverlays 1_0</code>，取自 WebPoB 資料）。少數無官方譯名的節點（1.0 新增的 3 個戰幫選項與 Sinister Jewel Socket）保留英文。</p>
 <div class="mbtns"><button class="primary" onclick="$$('modal').classList.remove('show')">關閉</button></div>`);
 }
 
@@ -1514,7 +1555,7 @@ function fillClassSelect() {
   sel.innerHTML = '';
   for (const c of T.classes) {
     if (!T._classStart[c.name]) continue;
-    const o = document.createElement('option'); o.value = c.name; o.textContent = c.name;
+    const o = document.createElement('option'); o.value = c.name; o.textContent = biLabel(zhClassOf(c.name), c.name);
     sel.appendChild(o);
   }
   sel.value = state.className;
@@ -1523,7 +1564,7 @@ function fillAscSelect() {
   const sel = $('#sel-asc'); if (!sel) return;
   const c = T.classes.find((x) => x.name === state.className);
   sel.innerHTML = '';
-  for (const a of (c && c.asc) || []) { const o = document.createElement('option'); o.value = a.id; o.textContent = a.id; sel.appendChild(o); }
+  for (const a of (c && c.asc) || []) { const o = document.createElement('option'); o.value = a.id; o.textContent = biLabel(zhAscOf(a.id), a.id); sel.appendChild(o); }
   if (![...sel.options].some((o) => o.value === state.ascendancy)) {
     const a = (c && c.asc && c.asc[0]) || null;
     if (a) { state.ascendancy = a.id; }

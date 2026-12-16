@@ -14,6 +14,7 @@
 | `prune-groups.mjs` / `slim2.mjs` / `slim-tree.mjs` / `export-tree.mjs` / `validate-edges*.cjs` / `check-pob-pos.cjs` / `pob-note.cjs` | 開發過程中用到的中間實驗腳本（保留備查，可刪） |
 | `_builds/` | 6 份 PoB 經 `pob2 import --format xml` 匯出的 XML 與 `builds-meta.json` |
 | `build-tree-data.ps1` | 重建流程的 PowerShell 入口（依序呼叫上述 `.mjs`，需 Node 22） |
+| `build-zh-tw-data.cjs` | 由官方 zh-TW overlay（`poe2-i18n-zh-TW.json`，WebPoB／GGG CDN 0.5.5.10，含 `treeOverlays["1_0"]`）抽出 1.0 天賦樹節點的中文名稱與詞綴，產生 `../tree-app/zh-tw-data.js`（中英對照用）|
 
 **資料集摘要**：`tree_1_0.lua`（263,634 B gz）→ 5,425 節點（4,916 主樹 ＋ 509 昇華）、2,015 群組、6,436 條連線、68 個珠寶插槽、2,182 個名稱、2,887 條詞綴；
 座標公式沿用 PoB2：`x = group.x + R[orbit]·sin(2π·orbitIndex / skillsPerOrbit[orbit])`，`y = group.y − R[orbit]·cos(...)`。
@@ -21,6 +22,7 @@
 ## 注意事項（已知限制）
 
 - 節點名稱與詞綴是 **PoE2 1.0 英文原文**（PoB2 內嵌的 `tree_1_0.lua` 不含繁中譯名）。
+- 中英對照所需繁中譯名取自 `tree-app/zh-tw-data.js`（`window.POE2_ZH_TW`，來源為 GGG 官方 zh-TW overlay＋1.0 treeOverlays，透過 WebPoB 的 `poe2-i18n-zh-TW.json`）；少數無官方譯名節點（3 個 1.0 戰幫選項與 Sinister Jewel Socket）退回英文。
 - 昇華天賦（Ascendancy）的平面座標在本資料中與主樹重疊（源自上游資料）；`tree.html` 目前以「只顯示本昇華」選項與昇華角色預設（Master at Arms）呈現。
 - 6 份預設構築取自攻略裡的 `1.xml`～`6.txt`（經 `pob2 import --format xml`），其中部分為 Warrior（Titan／Warbringer）角色，切換職業下拉即可對應。
 - 天賦點計數為單純計數（不模擬「多重大師」+6 武器組點數之換算）；屬性為職業基礎 ＋ 節點選項（力量／敏捷／智慧 +5）與昇華屬性節點累計的估算。
