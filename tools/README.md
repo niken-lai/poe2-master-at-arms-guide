@@ -15,6 +15,7 @@
 | `_builds/` | 6 份 PoB 經 `pob2 import --format xml` 匯出的 XML 與 `builds-meta.json` |
 | `build-tree-data.ps1` | 重建流程的 PowerShell 入口（依序呼叫上述 `.mjs`，需 Node 22） |
 | `build-zh-tw-data.cjs` | 由官方 zh-TW overlay（`poe2-i18n-zh-TW.json`，WebPoB／GGG CDN 0.5.5.10，含 `treeOverlays["1_0"]`）抽出 1.0 天賦樹節點的中文名稱與詞綴，產生 `../tree-app/zh-tw-data.js`（中英對照用）|
+| `build-guide-data.cjs` | 由 WebPoB `poe2-gems.json`／`poe2-classes.json`＋`../tree.html` 天賦樹＋`../tree-app/zh-tw-data.js` 產生 `../guide-data.js`：攻略頁名詞點擊彈窗（技能、輔助寶石、天賦、職業昇華）的中英名稱、等級、消耗、需求、詞綴、傷害範圍與說明 |
 
 **資料集摘要**：`tree_1_0.lua`（263,634 B gz）→ 5,425 節點（4,916 主樹 ＋ 509 昇華）、2,015 群組、6,436 條連線、68 個珠寶插槽、2,182 個名稱、2,887 條詞綴；
 座標公式沿用 PoB2：`x = group.x + R[orbit]·sin(2π·orbitIndex / skillsPerOrbit[orbit])`，`y = group.y − R[orbit]·cos(...)`。
