@@ -6,6 +6,7 @@
 > **互動天賦樹規劃器（重做版 v2，移植 PoB2 天賦樹系統）**：開啟 [tree.html](tree.html) 可載入 1.0 天賦樹（5,425 節點 / 2,015 群組 / 6,436 連線、26 個昇華起點）與 6 份 PoB 預設構築，支援 Act 1→6 階段切換（19／35／51／65／77／88 點）、**攻略 §三 昇華配點（Act 2 多重大師 → Act 3 成長歲月 → Act 4 戰鬥傳統／卡魯神器 → Act 5 防禦架勢＋免費專精；8 點制，免費專精與多選選項不計點）**、武器組 I／II（／III）分配、左鍵配置／自動連通最短路徑、右鍵取消子樹（Shift＝只退自己）、搜尋、迷你地圖、匯出 JSON／匯入 PoB 分享碼或 PoB2 XML；**iPad／觸控：單指拖曳、雙指縮放、空白雙擊放大、點節點彈出底部詳情面板（配置／取消按鈕）與 ☰ 操作面板**。直達連結：[Act 1](tree.html?stage=act1) ｜ [Act 2](tree.html?stage=act2) ｜ [Act 3](tree.html?stage=act3) ｜ [Act 4](tree.html?stage=act4) ｜ [Act 5](tree.html?stage=act5) ｜ [Act 6](tree.html?stage=act6) ｜ [昇華樹](tree.html?view=asc) ｜ [6 份 PoB 預設](tree.html?build=b5) ｜ [自由配置](tree.html?stage=free)。
 >
 > **最後復檢**：2026-12-15，`pob2 0.2.9`（engine pin `3d6df1a66009`）。終局對照表以直接載入 `pob/` 內 POB 的 `pob2 diagnose`／`pob2 compare` 為準；分級模擬曲線仍為 `what-if` 模擬，詳見第 2 節註解；清圖向天賦優化與逐點段樹見 6.3–6.4。
+> **2026-12-16 追加**：以本機 `pob2 0.2.6`（同一 engine pin `3d6df1a66009`）對 PDF《決鬥者超爽鎚形態開荒！亂殺劇情秒殺》做交叉分析，實測並新增終局優化檔 `pob/optimized-endgame-ws2*.txt`（武器組 2 免費 10 點、有利形勢格擋叢集、Consideration 專精）；詳見第 7 節。
 >
 > **資料真源（本案唯一仲裁）**：所有數值、機制與開荒路線以 **pob4agents 的 `pob2`（PoE2 1.0）** 及官方匯出資料為準；攻略書寫、玩家 PoB、外部網站僅作候選輸入。若兩者衝突，**以 `pob2` 為準，並在文中列出差異**。
 > 依 `pob2` 的通報規則：`pob2` 未模擬的機制標 `[PoB2未模拟]`；1.0 尚未解包的項目（如 Act 5–6 的任務永久獎勵）標 `[待1.0解包]`／`[PENDING-UNPACK]`；未在客戶端實際載入的產出（如 `.build`）標「未驗證」。
@@ -39,6 +40,8 @@
 > 檔名已由原本的 `1.txt`～`6.txt` 改為對應的 poe.ninja 角色名（括號內為原始編號，1→6 依序對應上表）。TheWizardxSeadubs／워리어쪼아요 是戰士（Warrior）昇華，不是武器大師；本攻略以 sotsunakuCoW／wednesdany／Labor_MAA／Prozuuuuu 四份武器大師構築為主，只有階段 C 的 Set 3 連線取自 워리어쪼아요（泰坦）。
 >
 > 本次清圖向優化終局設定：[optimized-endgame.txt](pob/optimized-endgame.txt)（以 Labor_MAA 為基準，改動見 6.4）。
+>
+> **2026-12-16 終局優化（PDF 交叉分析，見第 7 節）**：推薦 [optimized-endgame-ws2-block.txt](pob/optimized-endgame-ws2-block.txt)（389,316.9 DPS／11,920.6 EHP）；攻擊向 [optimized-endgame-ws2.txt](pob/optimized-endgame-ws2.txt)（395,953.2／9,799.5）；生存向 [optimized-endgame-ws2-block-consideration.txt](pob/optimized-endgame-ws2-block-consideration.txt)（350,056.5／14,304.7）。
 >
 > **以 `pob2` 為準的界線**：上表 6 份都是「候選輸入」。每個節點 ID 已由 `pob2 tree inspect` 驗證（見 [tree/VERIFY.md](tree/VERIFY.md)）；但**它們的 DPS／EHP 只在該角色等級與裝備下有效**，不能直接當成開荒各階段數值，也不能拿來覆蓋 Act 1–6 的實測。任何與 `pob2` 衝突之處，以 `pob2` 輸出為準並在此列出差異。
 
@@ -200,6 +203,9 @@
 | **Set 2（戰吼快照，Labor_MAA）** | **煉獄戰吼** (L18/Q20) | `憤怒戰吼` + `迴響戰吼` + `火焰專精` + `增幅光環 II` + (`冷卻恢復 II`) | 吃 Set 2 戰吼強化與餘震快照 |
 | **Set 3（破甲工具，워리어쪼아요）** | **兇猛怒吼** (L9/Q20) | `暴露戰吼` + `孜孜不倦` + `憤怒戰吼` + `效率 II` | 切 Set 3 破甲與吼出怒氣 |
 | **全局 / 增傷精魂** | **灰燼之捷** / **戰爭之旗** | 灰燼：`元素武裝 II` + `增幅光環 II`；戰旗：`增幅光環 I` + `延長持續時間 II` | 連同 `壓倒性的存在+清晰I` + `緊急時刻` 總計 **127 精魂**（胸甲/項鍊須補精魂） |
+| **Set 1（PDF 尖刺戰吼，選配）** | **碎地重擊** (L20/Q20) | `疾速攻擊 II` + `餘震 II` + `分量` + `拳霸 II` + `沉重揮擊`（血脈版可換 `梅德偉的殞落` + `沃拉娜的圍攻`） | PDF 2026-12-16 推薦的單體技能；**需天賦餘震機率 80–90%**；`[PoB2未模拟]` 猛擊餘震（見 7.3–7.4） |
+
+> **PDF 交叉分析（2026-12-16）**：PDF 指 1.0.0b 後 `鍛造之錘` 削弱，改用 `碎地重擊（Earthshatter，簡中「尖刺戰吼」）` 打單體、`大地震擊` 清圖；但 `pob2` 未模擬猛擊餘震／裂縫額外機率，因此本攻略**預設仍保留** `大地震擊（阿特路伊的出血）` 與 `鍛造之錘`，另列 7.4 的轉型條件與路徑成本。詳見第七節。
 
 ---
 
@@ -209,3 +215,90 @@
 >
 > 🧭 **互動開荒天賦樹（重做版 v2）**：[tree.html](tree.html) ｜ [Act 1](tree.html?stage=act1) ｜ [Act 2](tree.html?stage=act2) ｜ [Act 3](tree.html?stage=act3) ｜ [Act 4](tree.html?stage=act4) ｜ [Act 5](tree.html?stage=act5) ｜ [Act 6（88 點）](tree.html?stage=act6) ｜ [昇華樹](tree.html?view=asc)
 > 只放**本攻略第 6.3 節這一套開荒主天賦（88 點）＋ 第三節的昇華配點**：預設載入 Act 6 完整點法（主天賦 88／88、昇華 8／8），上方階段列可切換 Act 1→6 累積進度（主天賦 19／35／51／65／77／88 點；昇華 0／2／4／6／8／8 點）。資料：PoB2 `tree_1_0.lua`（5,425 節點／2,015 群組／6,436 連線、26 個昇華起點）＋ 6 份 PoB 構築 ＋ README 6.3／§三。功能：縮放拖曳／hover 提示／點擊配置與自動補路徑／右鍵取消子樹／主天賦與武器組 I・II（III）分配與點數上限計數／昇華配點與建議步驟／搜尋／迷你地圖／相對基準；並支援 PoB 分享碼與 PoB2 XML 匯入。**觸控（iPad）**：單指平移、雙指 pinch、空白雙擊放大、點節點顯示底部詳情面板與配置按鈕、☰ 面板。深層連結：`?stage=act1..act6`、`?build=b1..b6`、`?view=asc|main`、`?focus=<id>&zoom=0.5`、`?ws=1..3`、`#c=<share>`。
+
+---
+
+## 七、PDF《決鬥者超爽鎚形態開荒！亂殺劇情秒殺》交叉分析與終局優化（2026-12-16）
+
+> **資料來源**：使用者提供的 PDF（56 頁，內容為騰訊文檔《決鬥者超爽鎚形態開荒！亂殺劇情秒殺》完整匯出）＋本機 `pob2 0.2.6`（engine pin `3d6df1a66009`）實測。PDF 的天賦截圖沒有節點 ID，本節所有節點名稱／數值都以 PoB2 1.0 樹資料回查，不從截圖猜測。
+>
+> **簡中 → PoB2 繁中對照**：`尖刺战吼＝碎地重擊（Earthshatter）`、`势大力沉＝分量（Heft）`、`沉重挥舞＝沉重揮擊（Heavy Swing）`、`快速攻击 II＝疾速攻擊 II（Rapid Attacks II）`、`余震 II＝餘震 II（Aftershock II）`、`战争铁拳 II＝拳霸 II（Fist of War II）`、`狂怒 III／盛怒 III＝Rage III`、`冈姆的疯狂＝岡姆的癲狂（Kaom's Madness）`、`冷酷＝孜孜不倦（Tireless）`、`包围头＝限制之令（Constricting Command）`。
+
+### 7.1 PDF 的重點與本攻略差異
+
+| 面向 | PDF（2026-12-16 版） | 本攻略現行 | 判斷 |
+| :--- | :--- | :--- | :--- |
+| 開荒 1–30 級 | 「老孤獨」左右鍵（浸血之刃＋充能揮砍）；**31 級拿到 9 級技能石才轉錘** | Act 1–2 轟動猛擊＋七傷破，Act 3 轉大地震擊＋鍛造之錘 | 兩邊都是 **Lv31 轉錘**；本攻略不強制先玩左右鍵 |
+| 主技能 | 大地震擊清圖；鍛造之錘打王；**1.0.0b 削弱鍛造之錘後，70–80 級轉「尖刺戰吼」打單體、大地震擊保留清圖** | 終局大地震擊（阿特路伊的出血）＋鍛造之錘 | PDF 未提阿特路伊；本攻略的 +22.9% 已實測保留。尖刺戰吼的傷害核心是猛擊餘震，`[PoB2未模拟]` |
+| 餘震／裂縫 | **左側拿餘震機率到 80–90% 才轉尖刺戰吼**；加裂縫讓大地震擊範圍變大 | 目前 4 個餘震機率節點合計 **41%**（#13937 8%、#13980 20%、#14693 8%、#52829 5%），沒有裂縫分支節點 | 要追 PDF 路線需重配 12–19 點（7.4） |
+| 武器組雙天賦 | 紅（雙手錘／攻擊）＋綠（戰吼）兩組分開點，對應技能也要設武器組 | WS1 11/30、WS2 1/30 | **本次補到 WS1 11/30、WS2 11/30**（見 7.2，免費 10 點） |
+| 昇華 | 前期 `烏旗守衛之刃`／`競技場之血` 吸血；`多重大師`＋**武器專精：審慎（Consideration）給錘組**、`毀滅（Ruin）` 給戰吼組 | 多重大師、卡魯神器、成長歲月、防禦架勢、武器專精：信念＋毀滅 | 可選把「信念」換「審慎」（7.2 ③），生存大幅提升但面板 DPS 下降 |
+| 包圍頭（限制之令） | **「-4」最好**（少 4 個敵人即視為被包圍） | 已有 `限制之令`，詞條正是 **Require 4 fewer enemies to be Surrounded** | 符合，免換 |
+| 神龕錘（信仰之錘） | 2–5D 高性價比；**帶神龕錘後不要切換武器組**（切換會清掉神龕效果） | 已有 `信仰之錘（The Hammer of Faith）` ＋ `五芒屏障（Chernobog's Pillar）` | 本次 WS2 配點在目前生效組內，**不需要切換武器組** |
+| 抗性 | 三抗 50%+ 夠打劇情，之後補 75% | 火 75% ✓、混沌 75% ✓、**冰 62%／電 64% 未滿** | 進圖前仍需用戒指／護符補滿（既有待辦） |
+
+### 7.2 本次已套用的終局優化（PoB2 實測）
+
+基準為 [pob/optimized-endgame-atului.txt](pob/optimized-endgame-atului.txt)（Lv94 決鬥者／武器大師）。下表全部直接載入 PoB2 以 `pob2 summary` 重算：
+
+| 版本（新檔） | 改動 | CombinedDPS | TotalEHP | 生命 | 護甲／格擋 | 主天賦 | WS1／WS2 |
+| :--- | :--- | ---: | ---: | ---: | :---: | :---: | :---: |
+| 原版 `optimized-endgame-atului.txt` | — | 344,895.4 | 9,619.4 | 2,060 | 6,794 / 30% | 123/124 | 11／1 |
+| **① WS2 免費點** `optimized-endgame-ws2.txt` | 只加 10 點 WS2（不花主天賦點） | **395,953.2（+14.8%）** | 9,799.5（+1.9%） | 2,070 | 6,794 / 31% | 123/124 | 11／11 |
+| **② 平衡版（推薦）** `optimized-endgame-ws2-block.txt` | ①＋拔 3 點火穿換「有利形勢」3 點 | **389,316.9（+12.9%）** | **11,920.6（+23.9%）** | 2,070 | **8,225 / 40%** | 123/124 | 11／11 |
+| **③ 生存版** `optimized-endgame-ws2-block-consideration.txt` | ②＋「武器專精：信念」→「武器專精：審慎」 | 350,056.5（+1.5%） | **14,304.7（+48.7%）** | 2,070 | 8,225 / **50%** | 123/124 | 11／11（精魂 51） |
+
+**① WS2 免費 10 點（零主天賦成本）**
+- `pob2` 計點規則：`weaponSetPointsShared = Σused − max(used)`；目前 WS1 已用 11/30，因此 **WS2 從 1 點補到 11 點不需要付出主天賦點**（summary 警告也寫「You have 10 Weapon set 2 passives available」）。
+- 以 `pob2 tree weapon-set` 的候選池逐點實測（每次 `what-if tree --tree-node <id> --alloc-mode 2` 看 DPS），選出 10 點路徑：`#7668 Crushing Fear`（4 點，Empowered Attacks +35%）、`#40292 Nimble Strength`（4 點，+10% 攻擊傷害、命中＝力量）、`#11037 Combatant`（決鬥者選項，2 點，持盾攻擊 +20% 傷害）。
+- 路徑上自動一併點到的 `#5800/#43149 Attack Damage and Accuracy`、`#21982/#47371 Empowered Attack Damage`、`#14572 Block and Parry Debuff Magnitude`（3% 格擋率）、`#22975/#37612 +5 力量` 也都是有效詞條（所以總計 11 個 WS2 節點）。
+
+**② 平衡版：3 點火穿 → 3 點「有利形勢」格擋叢集**
+- 移除 3 個純傷害節點：`#11275 Fire Penetration`（6% 火穿）、`#13893 Fire Penetration and Stun Buildup`（5% 火穿）、`#42390 Overheating Blow`（對重暈敵人 +25% 物理轉火）→ 換 `#45585`、`#55617 Armour and Evasion while Surrounded` ＋ `#19546 Favourable Odds`（被包圍時 +30% 格擋率、+40% 異常/暈眩門檻、+10% 偏斜）。
+- 我們的盾 `Chernobog's Pillar` 有「每 1% 格擋率 → 1% 傷害轉火」，因此 +30% 格擋率同時補回傷害；實測 **DPS 只 −1.7%（395,953→389,317），EHP +21.6%、護甲 6,794→8,225、格擋 31%→40%**。沒有犧牲 PDF 重視的「Boosted Skill Area／裂縫範圍」節點。
+
+**③ 生存版：把「信念」換成 PDF 推薦的「審慎（Consideration）」**
+- `#13437 Weapon Mastery: Conviction` → `#18262 Weapon Mastery: Consideration`（`+15% 格擋率、+10% 精魂、裂縫分支 +1`；最後一項 `[PoB2未模拟]`）。
+- 實測（在 ② 的基礎上）：**DPS −10.1%（389,317→350,057），EHP +20.0%（11,921→14,305），格擋 40%→50%，精魂 46→51**。代價是少了「物理擊中幸運」與失血吸血，換來 PDF 所說的「審慎給錘組、毀滅給戰吼組」與更高承傷上限。
+
+### 7.3 PDF 技能配置在 PoB2 的實測（含未模擬限制）
+
+以下全部在 `optimized-endgame-ws2-block.txt`（②）的樹與裝備上量測：
+
+| 主技能配置 | PoB2 面板 | 相對現行 | 說明 |
+| :--- | ---: | ---: | :--- |
+| 現行：`大地震擊`＋`阿特路伊的出血`＋疾速 II＋拳霸 II＋沉重揮擊＋分量 | 389,316.9 | — | 主技能命中；阿特路伊貢獻 +22.9%（見 §5.2 階段 C） |
+| 同上，`沉重揮擊`→`餘震 II` | 305,509.2 | −21.5% | 面板只算命中；餘震本身 `[PoB2未模拟]` |
+| PDF 舊版 6L：`大地震擊`＋疾速 II＋拳霸 II＋沉重揮擊＋分量＋餘震 II | 315,834.2 | −18.9% | 同上 |
+| PDF 最新 6L：`大地震擊`＋拳霸 II＋盛怒 III＋**岡姆的癲狂**＋分量＋餘震 II | 209,745.9 | −46.1% | 岡姆的癲狂「額外裂縫」／餘震 `[PoB2未模拟]`；PDF 這是**清圖向**（5–6 條裂縫全屏） |
+| PDF 推薦單體：`碎地重擊`＋疾速 II＋餘震 II＋分量＋拳霸 II＋沉重揮擊 | Slam 63,968.7 ／ Explosion 248,189.6 | — | 用 6L 血脈版（梅德偉的殞落＋沃拉娜的圍攻）＝ Slam 53,151.7 ／ Explosion 206,927.3；**兩者都未含餘震／裂縫分支**（`[PoB2未模拟]`） |
+
+> **重要**：`pob2 0.2.6` 引擎原始碼中沒有 `aftershock` 的計算路徑（grep `Modules`／`Classes` 無結果），所以上表**不能用來判斷尖刺戰吼流派強弱**。PDF 的實戰主張（1.0.0b 後鍛造之錘削弱、餘震 80–90% 時尖刺戰吼單體更強）必須以遊戲內實測驗證；本攻略預設不把未經 PoB2 量化的技能組設為主技能。
+
+### 7.4 若要走 PDF 的「尖刺戰吼」路線（可選）
+
+- 目前主樹的猛擊餘震機率合計 **41%**：`#13937 Mace Aftershock Chance 8%`、`#14693 同 8%`、`#13980 Split the Earth 20%`、`#52829 Mace Aftershock Chance 5%`。
+- PDF 要求 **80–90%**。用 `pob2 tree steiner` 從目前樹量到的路徑成本（含路徑節點）：
+
+| 節點 | 效果 | 花費 | 加上後餘震機率 |
+| :--- | :--- | ---: | ---: |
+| `#42275 Earthbreaker` | +35% 猛擊餘震 chance | 12 點 | 76% |
+| `#56959 Groundbreaking` | +15% 猛擊餘震 chance、+25% 鋸齒地面 | 7 點 | 56% |
+| `#1466 Clawed Hammer` | +10% 餘震 chance、+15% 額外裂縫 | 7 點 | 51% |
+| `#5642 Behemoth` | +10% 餘震 chance、+3% 生命、+8% 攻擊範圍 | 6 點 | 51% |
+| `#20251 Splitting Ground` | +20% 額外裂縫 chance、+10 力量 | 6 點 | 41%（只加裂縫） |
+| `#1155 Devastation` | +30% 額外裂縫 chance | 5 點 | 41%（只加裂縫） |
+
+- 例：`#42275`（12 點）→ 76%；`#56959＋#1466＋#5642` 合計 18 點 → 76%；`#42275＋#56959` 合計 19 點 → 91%。目前主天賦 123/124，要裝這些必須先退款；`pob2 tree plan` 可考慮的零面板損失節點有 `為了戰鬥` 4 點、`工匠之焰` 3 點等，但這些在遊戲內是 Boosted 範圍／點燃範圍，**不是真的沒用**（只是 PoB2 面板不計），請自行取捨。
+- PDF 的武器組設定：攻擊類技能設武器組 1、戰吼類設武器組 2；若使用神龕錘（信仰之錘）則**不要切換武器組**。本攻略的 WS2 配點不需要切組即可生效。
+
+### 7.5 新增檔案與對照
+
+| 檔案 | 用途 | 實測（PoB2） |
+| :--- | :--- | :--- |
+| [pob/optimized-endgame-ws2.txt](pob/optimized-endgame-ws2.txt) | 只補 WS2 免費 10 點（攻擊向） | 395,953.2 DPS／9,799.5 EHP |
+| [pob/optimized-endgame-ws2-block.txt](pob/optimized-endgame-ws2-block.txt) | **推薦**：WS2 免費點＋有利形勢格擋叢集 | 389,316.9 DPS／11,920.6 EHP／40% 格擋 |
+| [pob/optimized-endgame-ws2-block-consideration.txt](pob/optimized-endgame-ws2-block-consideration.txt) | 生存向：再加 Consideration 專精 | 350,056.5 DPS／14,304.7 EHP／50% 格擋／51 精魂 |
+| [pob/optimized-endgame-atului.txt](pob/optimized-endgame-atului.txt) | 原版保留（基準與對照） | 344,895.4 DPS／9,619.4 EHP |
+
+> 驗證方式：三個新檔都是 `pob2 export --format code` 匯出的分享碼，再以 `pob2 load <檔> --quiet` ＋ `pob2 summary` 重新載入核對，數字與上表一致。`pob2` 無法單獨驗證 `.build`（BuildPlanner）格式，因此這次只新增／更新 `pob/` 分享碼與本 README，未改動既有 `.build` 七檔。
