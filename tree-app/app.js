@@ -1,0 +1,1372 @@
+/* PoE2 1.0 被動天賦樹規劃器（重做版 v2）— 移植自 PoB2 的天賦樹系統。
+ * 資料：PoB2 1.0 tree_1_0.lua（5,425 節點）＋ 本攻略 6 份 PoB 構築 ＋ README 6.3 逐點開荒路線（88 點）。
+ * 功能：階段切換（Act 1–6）、主天賦／武器組 I／武器組 II（+ III）分配、連通性自動檢查、
+ *       路徑自動補點、搜尋、tooltip（PoB 風格）、匯入 PoB XML / 分享代碼、匯出、迷你地圖、鍵盤操作。
+ */
+(function () {
+'use strict';
+
+/* ================================================================== */
+/* 0. 小工具                                                           */
+/* ================================================================== */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const STORE = 'poe2-master-at-arms-tree-v2';
+
+
+/* 容錯：以 document.getElementById 存取時永遠有節點（harness/罕見瀏覽器缺元素時不炸） */
+let _dummyEl = null;
+function $$(id) { const e = document.getElementById(id); if (e) return e; if (!_dummyEl) _dummyEl = { textContent: '', innerHTML: '', style: {}, className: '', classList: { add() {}, remove() {}, toggle() {} }, addEventListener() {}, querySelectorAll() { return []; }, querySelector() { return null; }, appendChild() {}, children: [], options: [], value: '', dataset: {}, set onclick(v) {}, parentElement: { className: '', textContent: '' } }; return _dummyEl; }
+function toast(msg, isErr) {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = msg; t.className = 'show' + (isErr ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, 2600);
+}
+
+/* ================================================================== */
+/* 1. 資料層                                                           */
+/* ================================================================== */
+let DB = null;            // {v, tree, stages, builds}
+let T = null;             // tree
+let N = null;             // node id(string) -> enriched node
+let BYFLAG = null;        // {classstart, ascstart, notable, keystone, jewel, attr, small}
+let STATS_TOTAL = 0;
+
+async function decompress(b64) {
+  const bin = atob(b64.trim());
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  if (typeof DecompressionStream === 'undefined') throw new Error('此瀏覽器不支援 DecompressionStream（請使用新版 Chrome/Edge/Firefox/Safari）');
+  const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const text = await new Response(stream).text();
+  return JSON.parse(text);
+}
+
+function enrich(tree) {
+  T = tree;
+  N = tree.nodes;
+  const C = tree.constants;
+  const R = {}, PER = {};
+  for (const k of Object.keys(C.orbitRadii)) R[+k - 1] = C.orbitRadii[k];
+  for (const k of Object.keys(C.skillsPerOrbit)) PER[+k - 1] = C.skillsPerOrbit[k];
+  tree._R = R; tree._PER = PER;
+  BYFLAG = { classstart: [], ascstart: [], notable: [], keystone: [], jewel: [], attr: [], small: [] };
+  for (const id of Object.keys(N)) {
+    const n = N[id];
+    n.id = id;
+    const g = tree.groups[n.g] || { x: 0, y: 0 };
+    const o = n.o | 0, idx = n.i | 0;
+    const rad = R[o] || 0, cnt = Math.max(1, PER[o] || 1);
+    const ang = (2 * Math.PI * (idx % cnt)) / cnt;
+    n.x = g.x + rad * Math.sin(ang);
+    n.y = g.y - rad * Math.cos(ang);
+    const fl = {};
+    for (const f of n.f || []) fl[f] = true;
+    n.fl = fl;
+    n.dead = !!(fl.mastery || fl.onlyimg);
+    // 昇華區域是否與主樹座標重疊 → 由上半徑/旗標即可，不另算
+  }
+  // 分類（dead 的不列入）
+  for (const id of BYFLAG.attr.length ? [] : Object.keys(N)) {
+    const n = N[id];
+    if (n.dead) continue;
+    if (n.cs) BYFLAG.classstart.push(id);
+    else if (n.fl.ascstart) BYFLAG.ascstart.push(id);
+    else if (n.fl.keystone) BYFLAG.keystone.push(id);
+    else if (n.fl.notable) BYFLAG.notable.push(id);
+    else if (n.fl.jewel) BYFLAG.jewel.push(id);
+    else if (n.op && n.op.length) BYFLAG.attr.push(id);
+    else BYFLAG.small.push(id);
+  }
+  STATS_TOTAL = (tree.stats || []).length;
+  // 相鄰表（字串 key）
+  const adj = new Map();
+  for (const e of tree.edges) {
+    const a = String(e[0]), b = String(e[1]);
+    if (!N[a] || !N[b] || N[a].dead || N[b].dead) continue;
+    if (!adj.has(a)) adj.set(a, []);
+    if (!adj.has(b)) adj.set(b, []);
+    adj.get(a).push(b); adj.get(b).push(a);
+  }
+  tree._adj = adj;
+  // 起點
+  tree._classStart = {};
+  for (const id of BYFLAG.classstart) for (const c of N[id].cs || []) tree._classStart[c] = id;
+  tree._ascStart = {};
+  for (const id of BYFLAG.ascstart) tree._ascStart[N[id].a] = id;
+  // 最佳化：預先展開 (x,y,flags,type) 陣列（依 id 索引，減少 Object.keys 迴圈成本）
+  tree._ids = Object.keys(N);
+  tree._alive = tree._ids.filter((id) => !N[id].dead);
+  tree._aliveMain = tree._alive.filter((id) => !N[id].a);
+  tree._aliveAsc = tree._alive.filter((id) => N[id].a);
+  // 依昇華分群
+  tree._ascNodes = {};
+  for (const id of tree._aliveAsc) { const a = N[id].a; (tree._ascNodes[a] = tree._ascNodes[a] || []).push(id); }
+}
+
+const nameOf = (n) => (n.N !== undefined && T.names ? T.names[n.N] : '');
+const statsOf = (n) => (n.s || []).map((i) => T.stats[i]).filter((x) => x != null);
+const isAttrNode = (n) => !!(n.op && n.op.length && n.op.every((o) => /^(Strength|Dexterity|Intelligence)$/i.test(o.n || '')));
+const nodeType = (n) => (n.cs ? 'classstart' : n.fl.ascstart ? 'ascstart' : n.fl.keystone ? 'keystone' : n.fl.notable ? 'notable' : n.fl.jewel ? 'jewel' : isAttrNode(n) ? 'attr' : 'small');
+const isAsc = (n) => !!n.a;
+
+/* ================================================================== */
+/* 2. 狀態                                                             */
+/* ================================================================== */
+const state = {
+  mode: 'stage',            // 'stage' | 'build' | 'free'
+  stage: 'act1',            // act1..act6
+  build: null,              // build id
+  className: 'Duelist',
+  ascendancy: 'Master at Arms',
+  ascView: false,           // 是否顯示昇華樹（覆蓋主樹畫面）
+  hideOtherAsc: true,
+  // 配置
+  alloc: new Set(),         // 主要（主天賦 + 昇華）
+  ws1: new Set(), ws2: new Set(), ws3: new Set(),  // 武器組點數（只算主天賦）
+  attr: new Map(),          // id -> 屬性選項 index 0=力 1=敏 2=智
+  attrCycle: new Map(),     // id -> 下一次循環的 index
+  // 檢視
+  hover: null, search: '', searchHits: [],
+  showCase: true,
+  saved: null,              // {alloc,ws1,ws2,ws3} 相對基準
+  lastStageBase: null,      // 前一階段配置（用於 mini animation 高亮）
+  animate: null,            // {ids:Set, t:number}
+  // 點數預算
+  budget: { main: 88, ws: 24, asc: 8, mode: 'auto' },
+  // 血量旗標（與 PoB 對齊）
+};
+const cam = { x: 0, y: 0, scale: 0.09 };
+const DEFAULT_CAM = { x: 0, y: 0, scale: 0.09 };
+
+const W = { w: 0, h: 0, dpr: 1 };
+let canvas, ctx, mini, mctx;
+let needDraw = false, rafId = 0;
+
+/* 配置集合是否包含（number/string 容錯） */
+function has(set, id) { return !!set && (set.has(id) || set.has(String(id))); }
+function isAlloc(id) { return has(state.alloc, id) || has(state.ws1, id) || has(state.ws2, id) || has(state.ws3, id); }
+function whichSets(id) {
+  return { main: has(state.alloc, id), ws1: has(state.ws1, id), ws2: has(state.ws2, id), ws3: has(state.ws3, id) };
+}
+
+/* ================================================================== */
+/* 3. 幾何 / 相機                                                      */
+/* ================================================================== */
+function resize() {
+  const wrap = $('#canvaswrap'); if (!wrap) return;
+  W.w = wrap.clientWidth; W.h = wrap.clientHeight;
+  W.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W.w * W.dpr); canvas.height = Math.round(W.h * W.dpr);
+  canvas.style.width = W.w + 'px'; canvas.style.height = W.h + 'px';
+  requestDraw();
+}
+function w2s(x, y) { return [(x - cam.x) * cam.scale + W.w / 2, (y - cam.y) * cam.scale + W.h / 2]; }
+function s2w(sx, sy) { return [(sx - W.w / 2) / cam.scale + cam.x, (sy - W.h / 2) / cam.scale + cam.y]; }
+function setZoom(label) { const z = $('#zoom-label'); if (z) z.textContent = Math.round(cam.scale * 1000) + '%'; }
+
+function requestDraw() {
+  if (needDraw) return; needDraw = true;
+  rafId = requestAnimationFrame(function frame() { needDraw = false; draw(); drawMini(); });
+}
+
+/* ================================================================== */
+/* 4. 連通性 / 收集                                                    */
+/* ================================================================== */
+function classStartId() { return T._classStart[state.className] || T._classStart['Duelist'] || null; }
+function ascStartId() { return T._ascStart[state.ascendancy] || T._ascStart['Master at Arms'] || null; }
+
+/* 目標 = 主天賦集 ∪ 武器組集 */
+function allTargets() {
+  const s = new Set();
+  for (const id of state.alloc) s.add(String(id));
+  for (const set of [state.ws1, state.ws2, state.ws3]) for (const id of set) s.add(String(id));
+  return s;
+}
+/* 節點 id 是否可配置（與已配置節點相鄰，且不在另一 namespace） */
+function isAvailable(id) {
+  id = String(id);
+  if (isAlloc(id)) return true;
+  const n = N[id]; if (!n || n.dead) return false;
+  for (const b of T._adj.get(id) || []) {
+    const nb = N[b]; if (!nb || nb.dead) continue;
+    if (isAsc(n) !== isAsc(nb)) continue;
+    if (n.a && nb.a !== n.a) continue;
+    if (isAlloc(b)) return true;
+  }
+  return false;
+}
+
+/* frontier: 與「已配置節點」相鄰、可被配置的節點（BFS 從已配置節點出發；
+   若沒有任何配置，則職業起點與昇華起點本身可點） */
+function frontier() {
+  const adj = T._adj;
+  const seen = new Set();
+  const q = [];
+  // 主樹起點 + 已配置節點
+  for (const id of allTargets()) { const s = String(id); if (N[s] && !N[s].dead) { seen.add(s); q.push(s); } }
+  const out = new Set();
+  for (let i = 0; i < q.length; i++) {
+    const a = q[i]; const na = N[a];
+    for (const b of adj.get(a) || []) {
+      const nb = N[b]; if (!nb || nb.dead) continue;
+      if (seen.has(b)) continue;
+      if (isAsc(na) !== isAsc(nb)) continue;
+      if (na.a && nb.a !== na.a) continue;
+      seen.add(b); q.push(b);
+    }
+  }
+  for (const id of q) if (!isAlloc(id)) out.add(id);
+  // 空樹：只讓起點可點（先點起點才能開始）
+  if (!seen.size) {
+    const cs = classStartId(); if (cs && N[cs] && !N[cs].dead) out.add(cs);
+    const as = ascStartId(); if (as && N[as] && !N[as].dead) out.add(as);
+  }
+  return out;
+}
+
+/* 昇華系統: 每個昇華起點的連通群 */
+function ascComponent(startId) {
+  const seen = new Set([startId]); const q = [startId];
+  while (q.length) {
+    const a = q.pop();
+    for (const b of T._adj.get(a) || []) {
+      if (seen.has(b)) continue;
+      const nb = N[b]; if (!nb || nb.dead || !nb.a || nb.a !== N[startId].a) continue;
+      seen.add(b); q.push(b);
+    }
+  }
+  return seen;
+}
+
+/* ================================================================== */
+/* 5. 配置操作                                                         */
+/* ================================================================== */
+function addTo(set, id) { if (!set.has(id) && !set.has(String(id))) set.add(String(id)); }
+function delFrom(set, id) { set.delete(id); set.delete(String(id)); }
+
+/* 確保職業起點（或昇華起點）已在配置中；空白樹第一次點擊時自動補上 */
+function ensureStart(n) {
+  if (n.a) {
+    const as = ascStartId();
+    if (as && !isAlloc(as)) addTo(state.alloc, as);
+    return true;
+  }
+  const cs = classStartId();
+  if (cs && !isAlloc(cs)) addTo(state.alloc, cs);
+  return true;
+}
+
+/* 配置節點到「主天賦集合」；若不可達，先 BFS 補一整條最短路徑（只補 main 節點） */
+function allocPath(id) {
+  id = String(id);
+  const n = N[id]; if (!n || n.dead) return false;
+  const targetSet = state.alloc;
+  if (isAlloc(id)) return false;
+  ensureStart(n);
+  // 1) 已有配置但未達標 → BFS 補路徑
+  if (!isAvailable(id)) {
+    const adj = T._adj;
+    const prev = new Map([[id, null]]);
+    const q = [id];
+    let end = null;
+    const touches = (x) => {
+      const nx = N[x];
+      for (const b of adj.get(x) || []) {
+        if (!isAlloc(b)) continue;
+        const nb = N[b]; if (!nb || nb.dead) continue;
+        if (isAsc(nx) !== isAsc(nb)) continue;
+        if (nx.a && nb.a !== nx.a) continue;
+        return true;
+      }
+      return false;
+    };
+    for (let i = 0; i < q.length && end === null; i++) {
+      const a = q[i], na = N[a];
+      for (const b of adj.get(a) || []) {
+        const nb = N[b]; if (!nb || nb.dead) continue;
+        if (isAsc(na) !== isAsc(nb)) continue;
+        if (na.a && nb.a !== na.a) continue;
+        if (prev.has(b)) continue;
+        if (touches(b)) { prev.set(b, a); end = b; break; }
+        prev.set(b, a); q.push(b);
+      }
+    }
+    if (end === null) { toast('此節點無法連通至已配置區域（不在同一區域）', true); return false; }
+    const path = []; let cur = end;
+    while (cur !== null && cur !== undefined) { path.push(cur); cur = prev.get(cur); }
+    for (const x of path) {
+      if (isAlloc(x)) continue;
+      if (!isAvailable(x)) break;
+      addTo(targetSet, x);
+      if (N[x].op && N[x].op.length && !state.attr.has(x)) { state.attr.set(x, 0); state.attrCycle.set(x, 1); }
+    }
+    if (!isAlloc(id)) return false;
+    sync(); return true;
+  }
+  addTo(targetSet, id);
+  if (isAttrNode(n) && !state.attr.has(id)) { state.attr.set(id, 0); state.attrCycle.set(id, 1); }
+  sync(); return true;
+}
+
+/* 移除節點及其斷開的子樹（主 + 武器組都檢查） */
+function deallocSubtree(id) {
+  id = String(id);
+  const n = N[id]; if (!n) return false;
+  if (n.cs || n.fl.ascstart) { toast('起點不可取消'); return false; }
+  let changed = false;
+  for (const set of [state.alloc, state.ws1, state.ws2, state.ws3]) if (has(set, id)) { delFrom(set, id); changed = true; }
+  if (!changed) return false;
+  finishDealloc();
+  return true;
+}
+function deallocNode(id) {
+  id = String(id);
+  const n = N[id]; if (!n) return false;
+  if (n.cs || n.fl.ascstart) return false;
+  let changed = false;
+  for (const set of [state.alloc, state.ws1, state.ws2, state.ws3]) if (has(set, id)) { delFrom(set, id); changed = true; }
+  if (!changed) return false;
+  finishDealloc();
+  return true;
+}
+
+/* 清理：所有集合只保留與起點連通的節點；武器組只允許主天賦節點 */
+function finishAlloc() { sync(); }
+function finishDealloc() {
+  const adj = T._adj;
+  for (const set of [state.ws1, state.ws2, state.ws3]) {
+    for (const id of [...set]) if (isAsc(N[id])) delFrom(set, id);
+  }
+  // 連通性：從（主起點或任一所選職業起點 + 已配置的昇華起點）出發，經由「主+武器組」所有已配置節點
+  const anchored = new Set();
+  const q = [];
+  const cs = classStartId();
+  if (cs && !N[cs].dead && isAlloc(cs)) { anchored.add(cs); q.push(cs); }
+  else { for (const id of state.alloc) { const n = N[id]; if (n.cs) { anchored.add(String(id)); q.push(String(id)); break; } } }
+  for (const id of state.alloc) { const s = String(id); const n = N[s]; if (n.fl.ascstart && !anchored.has(s)) { anchored.add(s); q.push(s); } }
+  while (q.length) {
+    const a = q.pop(); const na = N[a];
+    for (const b of adj.get(a) || []) {
+      if (anchored.has(b)) continue;
+      if (!isAlloc(b)) continue;
+      const nb = N[b]; if (!nb || nb.dead) continue;
+      if (isAsc(na) !== isAsc(nb)) continue;
+      if (na.a && nb.a !== na.a) continue;
+      anchored.add(b); q.push(b);
+    }
+  }
+  for (const set of [state.alloc, state.ws1, state.ws2, state.ws3]) {
+    for (const id of [...set]) if (!anchored.has(String(id))) { delFrom(set, id); state.attr.delete(String(id)); }
+  }
+  sync();
+}
+
+function finishAlloc2() { sync(); }
+
+/* 武器組：把節點加進指定 ws 集合；不可達時沿路徑把節點全部加入同一集合 */
+function allocPathTo(set, id) {
+  id = String(id);
+  const n = N[id]; if (!n || n.dead || isAsc(n)) return false;
+  if (has(set, id) || isAlloc(id)) return false;
+  ensureStart(n);
+  // 可用 → 直接加
+  if (isAvailable(id)) { addTo(set, id); if (isAttrNode(n) && !state.attr.has(id)) { state.attr.set(id, 0); state.attrCycle.set(id, 1); } sync(); return true; }
+  // 否則 BFS 補路徑（全部歸武器組 set，不能穿過昇華）
+  const adj = T._adj;
+  const prev = new Map([[id, null]]); const q = [id]; let end = null;
+  const touches = (x) => { for (const b of adj.get(x) || []) if (isAlloc(b) && N[b] && !N[b].dead && !N[b].a) return true; return false; };
+  for (let i = 0; i < q.length && end === null; i++) {
+    const a = q[i], na = N[a];
+    for (const b of adj.get(a) || []) {
+      const nb = N[b]; if (!nb || nb.dead || nb.a) continue;
+      if (prev.has(b)) continue;
+      if (touches(b)) { prev.set(b, a); end = b; break; }
+      prev.set(b, a); q.push(b);
+    }
+  }
+  if (end === null) { toast('此節點無法連通至已配置區域', true); return false; }
+  const path = []; let cur = end;
+  while (cur !== null && cur !== undefined) { path.push(cur); cur = prev.get(cur); }
+  for (const x of path) { if (isAlloc(x)) continue; if (!isAvailable(x)) break; addTo(set, x); if (N[x].op && N[x].op.length && !state.attr.has(x)) { state.attr.set(x, 0); state.attrCycle.set(x, 1); } }
+  sync(); return has(set, id);
+}
+
+/* ================================================================== */
+/* 6. 統計 / 預算                                                      */
+/* ================================================================== */
+const CLASS_BASE = { Marauder: [15, 7, 7], Witch: [7, 7, 15], Ranger: [7, 15, 7], Duelist: [11, 11, 7], Shadow: [7, 11, 11], Templar: [11, 7, 11], Warrior: [15, 7, 7], Sorceress: [7, 7, 15], Huntress: [7, 15, 7], Mercenary: [11, 11, 7], Monk: [7, 11, 11], Druid: [7, 11, 11] };
+function baseAttrs() { return CLASS_BASE[state.className] || [10, 10, 10]; }
+
+function computeStats() {
+  const b = baseAttrs();
+  let main = 0, asc = 0, ws1 = 0, ws2 = 0, ws3 = 0, notable = 0, keystone = 0, jewel = 0, attrNodes = 0;
+  let str = b[0], dex = b[1], int = b[2], gpp = 0;
+  const attrChoice = { str: 0, dex: 0, int: 0 };
+  const seenAsc = new Set();
+  for (const id of state.alloc) {
+    const n = N[id]; if (!n) continue;
+    const isStart = !!(n.cs || n.fl.ascstart);
+    // 起點節點不計入使用者點數（PoB 介面「已用點數」亦不含職業起點）
+    if (!isStart) { if (isAsc(n)) asc++; else main++; }
+    if (n.gpp) gpp += n.gpp;
+    if (n.fl.notable) notable++;
+    if (n.fl.keystone) keystone++;
+    if (n.fl.jewel) jewel++;
+    if (isAttrNode(n)) {
+      attrNodes++;
+      const oi = state.attr.get(id) ?? 0;
+      const nm = (n.op[oi] && n.op[oi].n) || '';
+      if (/Strength/i.test(nm)) { str += 5; attrChoice.str++; }
+      else if (/Dexterity/i.test(nm)) { dex += 5; attrChoice.dex++; }
+      else if (/Intelligence/i.test(nm)) { int += 5; attrChoice.int++; }
+    }
+    if (n.ga) { str += n.ga[0] || 0; dex += n.ga[1] || 0; int += n.ga[2] || 0; }
+  }
+  ws1 = state.ws1.size; ws2 = state.ws2.size; ws3 = state.ws3.size;
+  return { main, asc, ws1, ws2, ws3, wsTotal: ws1 + ws2 + ws3, notable, keystone, jewel, attrNodes, str, dex, int, gpp, attrChoice };
+}
+
+/* 1.0 規則摘要（PoB2 / 官方）：普通天賦點數 = 角色等級 - 1（無任務普通點）；任務獎勵只給武器組點數（全六章合計 24 點）；昇華上限 8 點。 */
+function levelOfStage(stageId) {
+  const m = { act1: 16, act2: 28, act3: 40, act4: 50, act5: 58, act6: 65 };
+  return m[stageId] || 65;
+}
+function stageLevels(stageId) {
+  /* 攻略的階段切點以「開荒主天賦點」為準（19/35/51/65/77/88），與遊戲內公式（等級-1）不同；本頁沿用攻略切點並說明差異。 */
+  return stageBudget(stageId);
+}
+/* 每階段預設預算：主天賦點（依 6.2 切點）、武器組保留點（18/24 前放寬） */
+function stageBudget(stageId) {
+  const map = {
+    act1: { main: 19, ws: 4, asc: 2 },
+    act2: { main: 35, ws: 8, asc: 4 },
+    act3: { main: 51, ws: 12, asc: 4 },
+    act4: { main: 65, ws: 16, asc: 6 },
+    act5: { main: 77, ws: 24, asc: 8 },
+    act6: { main: 88, ws: 24, asc: 8 },
+  };
+  return map[stageId] || { main: 88, ws: 24, asc: 8 };
+}
+
+/* ================================================================== */
+/* 7. 集合套用：階段 / 建構 / 自由                                     */
+/* ================================================================== */
+function sanitizeSet(rawIds, { withAsc = true, classFallback = state.className } = {}) {
+  const raw = new Set();
+  for (const id of rawIds || []) { const s = String(id); if (N[s] && !N[s].dead) raw.add(s); }
+  const adj = T._adj;
+  const keep = new Set(); const q = [];
+  const cs = T._classStart[classFallback] || T._classStart['Duelist'];
+  if (cs && !N[cs].dead) { keep.add(cs); q.push(cs); }
+  for (const id of raw) if (N[id].cs || N[id].fl.ascstart) { if (!keep.has(id)) { keep.add(id); q.push(id); } }
+  while (q.length) {
+    const a = q.pop(); const na = N[a];
+    for (const b of adj.get(a) || []) {
+      if (!raw.has(b) || keep.has(b)) continue;
+      const nb = N[b]; if (!nb || nb.dead) continue;
+      if (withAsc === false && nb.a) continue;
+      if (isAsc(na) !== isAsc(nb)) continue;
+      if (na.a && nb.a !== na.a) continue;
+      keep.add(b); q.push(b);
+    }
+  }
+  return keep;
+}
+
+function saveRelative() {
+  state.saved = { alloc: [...state.alloc], ws1: [...state.ws1], ws2: [...state.ws2], ws3: [...state.ws3] };
+}
+
+function applyStage(stageId, { silent = false, keepRelative = false } = {}) {
+  const st = (DB.stages || []).find((s) => s.id === stageId);
+  if (!st) return;
+  if (!keepRelative) saveRelative();
+  state.mode = 'stage'; state.stage = stageId;
+  // 職業固定 Duelist（攻略為決鬥者開荒）
+  state.className = 'Duelist';
+  const sel = $('#sel-class'); if (sel) sel.value = 'Duelist';
+  const prev = new Set(state.alloc);
+  const keep = sanitizeSet(st.nodes, { withAsc: false });
+  state.alloc = keep; state.ws1 = new Set(); state.ws2 = new Set(); state.ws3 = new Set();
+  state.attr = new Map(); state.attrCycle = new Map();
+  for (const id of state.alloc) { const n = N[id]; if (isAttrNode(n)) { state.attr.set(id, 0); state.attrCycle.set(id, 1); } }
+  // 動畫：新增節點
+  const added = new Set([...state.alloc].filter((x) => !prev.has(x)));
+  state.animate = added.size ? { ids: added, t: performance.now() } : null;
+  state.lastStageBase = prev;
+  state._part = [];
+  sync(); fitToAlloc();
+  if (!silent) toast(`${st.label}：主天賦 ${st.pointEnd} 點（載入 ${[...state.alloc].filter((id) => !N[id].cs).length} 個節點）`);
+}
+
+function applyBuild(buildId, { silent = false } = {}) {
+  const b = (DB.builds || []).find((x) => x.id === buildId);
+  if (!b) return;
+  saveRelative();
+  state.mode = 'build'; state.build = buildId;
+  // 職業
+  const cls = T.classes.find((c) => c.id === +b.classId);
+  if (cls) { state.className = cls.name; const sel = $('#sel-class'); if (sel) sel.value = cls.name; }
+  // 昇華
+  const ascName = (T.classes.find((c) => c.id === +b.classId)?.asc || []).find((a) => a.internalId === b.ascInternal || a.id === b.asc)?.id || b.asc || state.ascendancy;
+  state.ascendancy = ascName;
+  fillAscSelect();
+  const prev = new Set(state.alloc);
+  const keep = sanitizeSet(b.nodes, { withAsc: true });
+  state.alloc = keep; state.ws1 = new Set(); state.ws2 = new Set(); state.ws3 = new Set();
+  state.attr = new Map(); state.attrCycle = new Map();
+  for (const id of state.alloc) { const n = N[id]; if (isAttrNode(n)) { state.attr.set(id, 0); state.attrCycle.set(id, 1); } }
+  const added = new Set([...state.alloc].filter((x) => !prev.has(x)));
+  state.animate = added.size ? { ids: added, t: performance.now() } : null;
+  state._part = [];
+  sync(); fitToAlloc();
+  if (!silent) toast(`已載入 ${b.label}（${b.nodes.length} 個節點）`);
+}
+
+/* 全部清空（自由模式） */
+function clearAll() {
+  saveRelative();
+  state.mode = 'free'; state.stage = ''; state.build = null;
+  state.alloc = new Set(); state.ws1 = new Set(); state.ws2 = new Set(); state.ws3 = new Set();
+  state.attr = new Map(); state.attrCycle = new Map(); state._part = [];
+  state.animate = null;
+  sync(); fitCamera();
+}
+
+/* ================================================================== */
+/* 8. 相機：fit                                                    */
+/* ================================================================== */
+function fitCamera() {
+  cam.x = 0; cam.y = 0; cam.scale = 0.09; setZoom(); requestDraw();
+}
+function fitToAsc() {
+  const ids = (T._ascNodes && T._ascNodes[state.ascendancy]) || [];
+  if (!ids.length) { fitCamera(); return; }
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const id of ids) { const n = N[id]; if (!n) continue; x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); }
+  const pad = 500;
+  cam.x = (x0 + x1) / 2; cam.y = (y0 + y1) / 2;
+  cam.scale = Math.min(0.7, Math.max(0.06, Math.min(W.w / (x1 - x0 + pad * 2), W.h / (y1 - y0 + pad * 2))));
+  setZoom(); requestDraw();
+}
+function fitToAlloc() {
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const all = allTargets();
+  for (const id of all) { const n = N[id]; if (!n || n.a) continue; x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); }
+  if (x0 > x1) { fitCamera(); return; }
+  const pad = 420;
+  const dx = x1 - x0 + pad * 2, dy = y1 - y0 + pad * 2;
+  cam.x = (x0 + x1) / 2; cam.y = (y0 + y1) / 2;
+  cam.scale = Math.min(0.55, Math.max(0.055, Math.min(W.w / dx, W.h / dy)));
+  setZoom(); requestDraw();
+}
+function focusNode(id, zoom = 0.45) {
+  const n = N[id]; if (!n) return;
+  cam.x = n.x; cam.y = n.y; cam.scale = Math.max(cam.scale, zoom);
+  setZoom(); requestDraw();
+  const fb = $('#focus-banner');
+  if (fb) { fb.innerHTML = `聚焦：<b>${esc(nameOf(n))}</b> <span style="color:var(--muted)">#${id}</span><button onclick="$$('focus-banner').style.display='none'">×</button>`; fb.style.display = 'block'; }
+}
+function zoomAt(sx, sy, f) {
+  const [wx, wy] = s2w(sx, sy);
+  cam.scale = Math.min(3.2, Math.max(0.03, cam.scale * f));
+  cam.x = wx - (sx - W.w / 2) / cam.scale;
+  cam.y = wy - (sy - W.h / 2) / cam.scale;
+  setZoom(); requestDraw();
+}
+
+/* ================================================================== */
+/* 9. 繪圖                                                             */
+/* ================================================================== */
+let frontierCache = null, frontierKey = '';
+function getFrontier() {
+  const key = [...state.alloc].length + '|' + state.alloc.size + '|' + state.className + '|' + state.ascendancy;
+  if (frontierKey !== key) { frontierCache = frontier(); frontierKey = key; }
+  return frontierCache;
+}
+function invalidateFrontier() { frontierKey = ''; }
+
+function draw() {
+  if (!ctx || !T) return;
+  const c = ctx;
+  c.setTransform(W.dpr, 0, 0, W.dpr, 0, 0);
+  c.fillStyle = '#0c0e14'; c.fillRect(0, 0, W.w, W.h);
+  // 背景徑向 (主樹中心)
+  const [cx, cy] = w2s(0, 0);
+  const bg = c.createRadialGradient ? c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W.w, W.h) * 0.75) : null;
+  if (bg) { bg.addColorStop(0, '#131722'); bg.addColorStop(1, '#0a0c11'); c.fillStyle = bg; c.fillRect(0, 0, W.w, W.h); }
+  const sc = cam.scale;
+  const pad = 120;
+  const wx0 = -W.w / 2 / sc + cam.x - pad, wx1 = W.w / 2 / sc + cam.x + pad;
+  const wy0 = -W.h / 2 / sc + cam.y - pad, wy1 = W.h / 2 / sc + cam.y + pad;
+  const inView = (n) => n.x > wx0 && n.x < wx1 && n.y > wy0 && n.y < wy1;
+
+  const ascMode = state.ascView;
+  const vis = (n) => {
+    if (n.dead) return false;
+    if (ascMode) return n.a === state.ascendancy;
+    if (state.hideOtherAsc && n.a && n.a !== state.ascendancy) return false;
+    return true;
+  };
+
+  const alloc = state.alloc, ws1 = state.ws1, ws2 = state.ws2, ws3 = state.ws3;
+  const av = getFrontier();
+  const detail = sc > 0.14;
+  const rS = Math.max(2.6, 8.5 * sc * 10), rN = Math.max(4.2, 13 * sc * 10), rK = Math.max(5.4, 18 * sc * 10);
+  c.lineCap = 'round';
+  const prim = (id) => has(alloc, id) || has(ws1, id) || has(ws2, id) || has(ws3, id);
+
+  /* ---------- 邊 ---------- */
+  const edges = T.edges;
+  // pass 1: dim
+  c.beginPath();
+  for (const e of edges) {
+    const a = N[e[0]], b = N[e[1]];
+    if (!a || !b || !vis(a) || !vis(b)) continue;
+    if (isAsc(a) !== isAsc(b)) continue;
+    const pa = w2s(a.x, a.y), pb = w2s(b.x, b.y);
+    if ((pa[0] < -60 && pb[0] < -60) || (pa[0] > W.w + 60 && pb[0] > W.w + 60)) continue;
+    if ((pa[1] < -60 && pb[1] < -60) || (pa[1] > W.h + 60 && pb[1] > W.h + 60)) continue;
+    if (prim(e[0]) && prim(e[1])) continue;
+    if ((prim(e[0]) && av.has(String(e[1]))) || (prim(e[1]) && av.has(String(e[0])))) continue;
+    c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]);
+  }
+  c.strokeStyle = '#1b2030'; c.lineWidth = Math.max(1, 1.5 * sc * 10); c.stroke();
+
+  // pass 2: available (available↔available 淡, available↔allocated 亮)
+  c.beginPath();
+  for (const e of edges) {
+    const a = N[e[0]], b = N[e[1]];
+    if (!a || !b || !vis(a) || !vis(b)) continue;
+    if (isAsc(a) !== isAsc(b)) continue;
+    const a1 = prim(e[0]), b1 = prim(e[1]);
+    const aa = av.has(String(e[0])), ab = av.has(String(e[1]));
+    if (!((a1 && ab && !b1) || (b1 && aa && !a1))) continue;
+    const pa = w2s(a.x, a.y), pb = w2s(b.x, b.y);
+    c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]);
+  }
+  c.strokeStyle = 'rgba(108,143,216,0.42)'; c.lineWidth = Math.max(1.2, 2.0 * sc * 10); c.stroke();
+
+  // pass 3: allocated edges (per category colors)
+  const drawEdgesFor = (set, color, wMul) => {
+    c.beginPath(); let any = false;
+    for (const e of edges) {
+      const a = N[e[0]], b = N[e[1]];
+      if (!a || !b || !vis(a) || !vis(b)) continue;
+      if (isAsc(a) !== isAsc(b)) continue;
+      if (!(has(set, e[0]) && has(set, e[1]))) continue;
+      const pa = w2s(a.x, a.y), pb = w2s(b.x, b.y);
+      c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]); any = true;
+    }
+    if (any) { c.strokeStyle = color; c.lineWidth = Math.max(1.6, 2.6 * wMul * sc * 10); c.stroke(); }
+  };
+  drawEdgesFor(ws3, '#7a5cc4', 0.9);
+  drawEdgesFor(ws2, '#3aa0a0', 0.9);
+  drawEdgesFor(ws1, '#c06a4a', 0.9);
+  drawEdgesFor(alloc, '#b8862e', 1);
+
+  /* ---------- 節點 ---------- */
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  const hitSet = state.searchHits.length ? new Set(state.searchHits) : null;
+
+  for (const id of T._alive) {
+    const n = N[id];
+    if (!vis(n)) continue;
+    if (!inView(n)) continue;
+    const p = w2s(n.x, n.y);
+    const type = nodeType(n);
+    const al = has(alloc, id), w1 = has(ws1, id), w2 = has(ws2, id), w3 = has(ws3, id);
+    const allocated = al || w1 || w2 || w3;
+    const available = !allocated && av.has(id);
+    const hov = state.hover === id;
+    const hit = hitSet && hitSet.has(id);
+    const anim = state.animate && state.animate.ids.has(id) ? Math.max(0, 1 - (performance.now() - state.animate.t) / 900) : 0;
+
+    let r = type === 'small' ? rS : (type === 'notable' || type === 'attr') ? rN : rK;
+    if (type === 'attr') r = rS * 2.0;
+    if (type === 'classstart') r = rK * 1.5;
+    if (type === 'ascstart') r = rK * 1.35;
+    if (type === 'jewel') r = rK * 0.95;
+
+    // ---- 形狀路徑（先建 path，fill+stroke） ----
+    const shapePath = () => {
+      c.beginPath();
+      if (type === 'notable') {
+        const w = r * 1.5, h = r * 1.5;
+        if (c.roundRect) c.roundRect(p[0] - w, p[1] - h, w * 2, h * 2, r * 0.34);
+        else c.rect(p[0] - w, p[1] - h, w * 2, h * 2);
+      } else if (type === 'keystone') {
+        const s = r * 1.02;
+        c.moveTo(p[0], p[1] - s * 1.35); c.lineTo(p[0] + s * 1.35, p[1]); c.lineTo(p[0], p[1] + s * 1.35); c.lineTo(p[0] - s * 1.35, p[1]); c.closePath();
+      } else if (type === 'classstart' || type === 'ascstart') {
+        const s = r * 1.1;
+        if (c.roundRect) c.roundRect(p[0] - s, p[1] - s, s * 2, s * 2, s * 0.3); else c.rect(p[0] - s, p[1] - s, s * 2, s * 2);
+      } else if (type === 'jewel') {
+        c.arc(p[0], p[1], r * 1.15, 0, 7);
+      } else {
+        c.arc(p[0], p[1], r, 0, 7);
+      }
+    };
+
+    // 顏色：已配置 → 金（各組顏色）；可配置 → 藍；其餘 → 暗
+    let fill, stroke, lwMul = 1;
+    if (allocated) {
+      fill = '#ffcf5c'; stroke = '#fff3c4';
+      if (w1) { fill = '#e8a06a'; stroke = '#ffe2c8'; }
+      else if (w2) { fill = '#6fd3d3'; stroke = '#d4ffff'; }
+      else if (w3) { fill = '#b18ae8'; stroke = '#eadcff'; }
+    } else if (available) {
+      fill = type === 'jewel' ? '#3b3050' : '#25324b';
+      stroke = type === 'jewel' ? '#c084fc' : '#6c8fd8';
+    } else {
+      fill = '#131722'; stroke = '#252c3c';
+      if (type === 'notable' && !ascMode) stroke = '#3a3222';
+      if (type === 'keystone') stroke = '#43331f';
+      if (type === 'jewel') stroke = '#3a2b4f';
+      lwMul = 0.85;
+    }
+
+    // 昇華區域背後柔光
+    if (n.a && detail) {
+      // 小光暈（節點密集時略過）
+    }
+
+    shapePath();
+    c.fillStyle = fill; c.fill();
+    if (type === 'attr' && allocated) {
+      const oi = state.attr.get(id) ?? 0;
+      c.fillStyle = ['#d9534f', '#3fb950', '#4c8ff5'][oi % 3]; c.fill();
+    }
+    c.lineWidth = Math.max(1, r * 0.3) * (hov ? 2.1 : lwMul);
+    c.strokeStyle = hov ? '#ffffff' : stroke; c.stroke();
+
+    if (type === 'jewel' && allocated) {
+      c.beginPath(); c.arc(p[0], p[1], Math.max(1.5, r * 0.36), 0, 7); c.fillStyle = '#3a2a08'; c.fill();
+    }
+    if (type === 'jewel' && !allocated && available) {
+      c.beginPath(); c.arc(p[0], p[1], Math.max(1.3, r * 0.3), 0, 7); c.fillStyle = '#c084fc'; c.fill();
+    }
+    if (type === 'classstart' || type === 'ascstart') {
+      c.beginPath(); c.arc(p[0], p[1], Math.max(1.8, r * 0.34), 0, 7);
+      c.fillStyle = allocated ? '#3a2a08' : (available ? '#0c0e14' : '#2a3142'); c.fill();
+    }
+    if (allocated) {
+      // 內圈：主攻（alloc）為深色點
+      if (type !== 'attr' && type !== 'classstart' && type !== 'ascstart' && type !== 'jewel') {
+        c.beginPath(); c.arc(p[0], p[1], Math.max(1.4, r * 0.3), 0, 7);
+        c.fillStyle = w1 || w2 || w3 ? '#2a1908' : '#3a2a08'; c.fill();
+      }
+    }
+    if (hit) {
+      c.beginPath(); c.arc(p[0], p[1], r * 1.7 + 5, 0, 7); c.strokeStyle = '#7db4ff'; c.lineWidth = 2; c.stroke();
+    }
+    if (anim > 0) {
+      c.beginPath(); c.arc(p[0], p[1], r * (1.8 + 1.6 * anim), 0, 7);
+      c.strokeStyle = `rgba(255,225,150,${(0.85 * anim).toFixed(3)})`; c.lineWidth = 2.5; c.stroke();
+    }
+    if (hov) {
+      c.beginPath(); c.arc(p[0], p[1], r * 1.55 + 4, 0, 7); c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.5; c.stroke();
+      // ring 提示：可配置節點 hover 顯示「點擊」cursor 由 CSS
+    }
+
+    // 標籤：核心、基石、昇華起點、職業起點
+    if (detail && (type === 'notable' || type === 'keystone' || type === 'classstart' || type === 'ascstart')) {
+      const nm = nameOf(n);
+      if (nm) {
+        const fz = type === 'keystone' ? 12 : 11;
+        c.font = `${type === 'keystone' ? 700 : 600} ${fz}px "Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif`;
+        c.lineWidth = 3.2; c.strokeStyle = 'rgba(7,9,13,0.92)';
+        c.strokeText(nm, p[0], p[1] + r * 1.5 + fz + 1);
+        c.fillStyle = allocated ? '#ffe9a8' : (available ? '#c6d6ff' : '#8b96ad');
+        c.fillText(nm, p[0], p[1] + r * 1.5 + fz + 1);
+      }
+    }
+  }
+
+  // 沒有配置時的提示
+  if (!state.alloc.size && !state.ws1.size && !state.ws2.size) {
+    c.font = '600 14px "Segoe UI","Noto Sans TC",sans-serif';
+    c.fillStyle = 'rgba(230,233,240,0.75)';
+    c.fillText('點擊你的職業起點開始配置，或在上方選擇 Act 1–6／預設構築／匯入 PoB', W.w / 2, 30);
+  }
+}
+
+function drawMini() {
+  if (!mctx || !T) return;
+  const mw = mini.width, mh = mini.height;
+  mctx.clearRect(0, 0, mw, mh);
+  // 縮小全圖：x∈[-23000,23000], y∈[-21000,21000]
+  const wx0 = -23000, wx1 = 23000, wy0 = -21000, wy1 = 21000;
+  const pad = 6;
+  const scale = Math.min((mw - pad * 2) / (wx1 - wx0), (mh - pad * 2) / (wy1 - wy0));
+  const ox = (mw - (wx1 - wx0) * scale) / 2 - wx0 * scale;
+  const oy = (mh - (wy1 - wy0) * scale) / 2 - wy0 * scale;
+  const mp = (x, y) => [x * scale + ox, y * scale + oy];
+  // 配置節點
+  mctx.fillStyle = '#ffcf5c';
+  for (const id of state.alloc) { const n = N[id]; if (!n || n.a) continue; const [px, py] = mp(n.x, n.y); mctx.fillRect(px - 1, py - 1, 2, 2); }
+  // 視窗框
+  const [ax, ay] = s2w(0, 0), [bx, by] = s2w(W.w, W.h);
+  const [mx0, my0] = mp(ax, ay), [mx1, my1] = mp(bx, by);
+  mctx.strokeStyle = 'rgba(212,163,89,0.9)'; mctx.lineWidth = 1.2;
+  mctx.strokeRect(Math.max(2, mx0), Math.max(2, my0), Math.min(mw - 4, mx1) - Math.max(2, mx0), Math.min(mh - 4, my1) - Math.max(2, my0));
+  mini._map = { scale, ox, oy };
+}
+
+/* ================================================================== */
+/* 10. 選取 / 事件                                                     */
+/* ================================================================== */
+function pickScreen(sx, sy) {
+  let best = null, bd = 24;
+  for (const id of T._alive) {
+    const n = N[id];
+    if (state.ascView && !n.a && n.a !== state.ascendancy) continue;
+    if (!state.ascView && state.hideOtherAsc && n.a && n.a !== state.ascendancy) continue;
+    const p = w2s(n.x, n.y);
+    const d = Math.hypot(p[0] - sx, p[1] - sy);
+    if (d < bd) { bd = d; best = id; }
+  }
+  return best;
+}
+
+/* 依模式決定「主鍵點擊」要配置到哪個集合 */
+function currentTargetSet() {
+  // 武器組模式：點擊分配到 ws1/ws2（先選武器組）
+  if (state.wsPick) {
+    if (state.wsPick === 1) return state.ws1;
+    if (state.wsPick === 2) return state.ws2;
+    if (state.wsPick === 3) return state.ws3;
+  }
+  return state.alloc;
+}
+
+/* ================================================================== */
+/* 11. tooltip                                                         */
+/* ================================================================== */
+let tipEl;
+const TYPE_LABEL = { small: '小型天賦', notable: '核心天賦（Notable）', keystone: '基石天賦（Keystone）', jewel: '珠寶插槽', attr: '屬性點', classstart: '職業起點', ascstart: '昇華起點' };
+const TYPE_TAGCLS = { small: '', notable: 'notable', keystone: 'keystone', jewel: 'jewel', attr: '', classstart: 'asc', ascstart: 'asc' };
+
+function renderTip(id) {
+  const n = N[id]; if (!n) return '';
+  const type = nodeType(n);
+  const al = has(state.alloc, id), w1 = has(state.ws1, id), w2 = has(state.ws2, id), w3 = has(state.ws3, id);
+  const allocated = al || w1 || w2 || w3;
+  const available = !allocated && getFrontier().has(String(id));
+  const nm = nameOf(n) || ('（未命名）#' + id);
+  const tags = [`<span class="tt-tag ${TYPE_TAGCLS[type]}">${TYPE_LABEL[type]}</span>`];
+  if (n.a) tags.push(`<span class="tt-tag asc">${esc(n.a)}</span>`);
+  if (allocated) {
+    if (w1) tags.push('<span class="tt-tag" style="color:#e8a06a;border-color:#6e4630">武器組 I</span>');
+    if (w2) tags.push('<span class="tt-tag" style="color:#6fd3d3;border-color:#2c5a5a">武器組 II</span>');
+    if (w3) tags.push('<span class="tt-tag" style="color:#b18ae8;border-color:#4b3a6a">武器組 III</span>');
+    if (al) tags.push('<span class="tt-tag" style="color:#ffcf5c;border-color:#6a5a2c">主天賦</span>');
+  }
+  let h = `<div class="tt-head"><span class="tt-name">${esc(nm)}</span><span class="tt-id">#${id}</span></div>`;
+  h += `<div class="tt-type">${tags.join('')}</div>`;
+  if (n.cs) h += `<div class="tt-type">職業起點：${n.cs.map(esc).join(' / ')}</div>`;
+  const st = statsOf(n);
+  if (st.length) h += st.map((s) => `<div class="tt-stat">${esc(s)}</div>`).join('');
+  if (n.ga) {
+    const parts = [];
+    if (n.ga[0]) parts.push(`+${n.ga[0]} 力量`); if (n.ga[1]) parts.push(`+${n.ga[1]} 敏捷`); if (n.ga[2]) parts.push(`+${n.ga[2]} 智慧`);
+    if (parts.length) h += `<div class="tt-stat good">${parts.join('　')}</div>`;
+  }
+  if (n.gpp) h += `<div class="tt-stat good">+${n.gpp} 天賦點</div>`;
+  if (n.op && n.op.length) {
+    const cur = state.attr.get(id) ?? 0;
+    h += `<div class="tt-opts">可選：<div>${n.op.map((o, i) => `${i === cur ? '●' : '○'} ${esc(o.n || '')}${o.s ? ' — ' + o.s.map((k) => esc(T.stats[k])).join('，') : ''}`).join('</div><div>')}</div></div>`;
+  }
+  if (n.ve) h += `<div class="tt-opts">多選：<div>${n.ve.map((v) => '· ' + esc(v.map((k) => T.stats[k]).join('，'))).join('</div><div>')}</div></div>`;
+  if (n.uc) h += `<div class="tt-opts">解鎖條件：${n.uc.map((x) => esc(nameOf(N[x]) || ('#' + x))).join('、')}</div>`;
+  let stateTxt;
+  if (allocated) stateTxt = `<div class="tt-state alloc">✓ 已配置${allocated ? esc([al && '主天賦', w1 && '武器組 I', w2 && '武器組 II', w3 && '武器組 III'].filter(Boolean).join('、')) : ''}</div>`;
+  else if (available) stateTxt = `<div class="tt-state can">○ 可配置（左鍵點擊）</div>`;
+  else if (type === 'ascstart' || n.a) stateTxt = `<div class="tt-state no">• 昇華區域（需先配置此昇華起點）</div>`;
+  else stateTxt = `<div class="tt-state no">• 未連通（左鍵會自動補最短路徑）</div>`;
+  h += stateTxt;
+  h += `<div class="tt-foot">左鍵：配置／自動補路徑　右鍵：取消〔含子樹〕　Shift＋右鍵：只取消自己${type === 'attr' ? '<br>已配置的屬性點：左鍵循環切換 力量／敏捷／智慧' : ''}</div>`;
+  return h;
+}
+function showTip(id, x, y) {
+  tipEl.innerHTML = renderTip(id); tipEl.style.display = 'block';
+  const r = tipEl.getBoundingClientRect();
+  let px = x + 16, py = y + 14;
+  if (px + r.width > window.innerWidth - 8) px = x - r.width - 14;
+  if (py + r.height > window.innerHeight - 8) py = window.innerHeight - r.height - 8;
+  tipEl.style.left = Math.max(6, px) + 'px'; tipEl.style.top = Math.max(6, py) + 'px';
+}
+function hideTip() { if (tipEl) tipEl.style.display = 'none'; }
+
+/* ================================================================== */
+/* 12. UI 同步                                                         */
+/* ================================================================== */
+function sync() {
+  invalidateFrontier();
+  const c = computeStats();
+  const set = (id, v) => { const el = $$(id); if (el) el.textContent = v; };
+  set('s-str', c.str); set('s-dex', c.dex); set('s-int', c.int);
+  set('s-main', c.main); set('s-asc', c.asc); set('s-jewel', c.jewel); set('s-notable', c.notable); set('s-keystone', c.keystone);
+  // 相對基準
+  const base = state.saved;
+  const dt = $$('s-saved'); const dtWrap = dt ? dt.parentElement : null;
+  if (base && dt) {
+    const prev = new Set([...(base.alloc || []), ...(base.ws1 || []), ...(base.ws2 || []), ...(base.ws3 || [])]);
+    const cur = allTargets();
+    const lost = [...prev].filter((id) => !cur.has(String(id)));
+    const gain = [...cur].filter((id) => !prev.has(String(id)));
+    if (!lost.length && !gain.length) { dt.textContent = '相同'; if (dtWrap) dtWrap.className = 'scell'; }
+    else { const parts = []; if (gain.length) parts.push('+' + gain.length); if (lost.length) parts.push('−' + lost.length); dt.textContent = parts.join(' '); if (dtWrap) dtWrap.className = 'scell ' + (lost.length ? 'sminus' : 'splus'); }
+  }
+  // 預算
+  const b = stageBudget(state.stage || 'act6');
+  const mainLimit = state.budget.main || b.main;
+  const wsLimit = state.budget.ws || b.ws;
+  const ascLimit = state.budget.asc || b.asc;
+  updateWSPanel(c, mainLimit, wsLimit, ascLimit);
+  // 階段按鈕
+  document.querySelectorAll('#stagebar .sbtn[data-stage]').forEach((el) => el.classList.toggle('on', state.mode === 'stage' && el.dataset.stage === state.stage));
+  // 標題列當前模式
+  const note = $$('stage-note');
+  if (note) {
+    if (state.mode === 'stage') {
+      const st = DB.stages.find((s) => s.id === state.stage);
+      note.innerHTML = st ? `${esc(st.label)}：主天賦 <b>${st.pointEnd}</b> / 88 點（第 ${st.pointStart}–${st.pointEnd} 點）` : '';
+    } else if (state.mode === 'build') {
+      const bd = DB.builds.find((x) => x.id === state.build);
+      note.innerHTML = bd ? `預設構築：<b>${esc(bd.label)}</b>（${bd.nodes.length} 節點）` : '';
+    } else if (state.mode === 'free') note.innerHTML = '自由配置模式';
+  }
+  requestDraw();
+}
+
+function updateWSPanel(c, mainLimit, wsLimit, ascLimit) {
+  const el = $$('budget-box'); if (!el) return;
+  const mainOver = c.main > mainLimit, wsOver = c.wsTotal > wsLimit, ascOver = c.asc > ascLimit;
+  const badge = (ok, label) => `<span class="${ok ? 'ok' : ''}" style="${ok ? '' : 'color:var(--bad)'}">${label}${ok ? ' ✓' : ' ✗'}</span>`;
+  el.innerHTML = `<div>主天賦 <b>${c.main}</b> / ${mainLimit} ${badge(!mainOver, mainOver ? '超額' : '')}<span style="color:var(--muted)">　（1.0 公式：等級−1；攻略切點）</span></div>
+    <div>武器組 <b>${c.wsTotal}</b> / ${wsLimit}（I ${c.ws1}・II ${c.ws2}${c.ws3 ? '・III ' + c.ws3 : ''}）${badge(!wsOver, wsOver ? '超額' : '')}<span style="color:var(--muted)">　（任務獎勵共 24 點）</span></div>
+    <div>昇華 <b>${c.asc}</b> / ${ascLimit} ${badge(!ascOver, ascOver ? '超額' : '')}<span style="color:var(--muted)">　（4 次試煉各 2 點）</span></div>`;
+  const ws = $$('ws-grid'); if (ws) {
+    ws.querySelectorAll('.w').forEach((w) => w.classList.toggle('on', String(state.wsPick || 0) === w.dataset.ws));
+  }
+}
+
+/* ================================================================== */
+/* 13. 搜尋                                                            */
+/* ================================================================== */
+function runSearch(q, showDropdown = true) {
+  q = String(q || '').trim().toLowerCase();
+  const res = $('#search-results');
+  state.searchHits = [];
+  if (!q) { if (res) res.style.display = 'none'; return; }
+  const hits = [];
+  for (const id of T._alive) {
+    const n = N[id];
+    if (state.hideOtherAsc && n.a && n.a !== state.ascendancy && !state.ascView) continue;
+    const nm = nameOf(n);
+    if (!nm) continue;
+    let score = -1;
+    const nmL = nm.toLowerCase();
+    if (nmL === q) score = 0; else if (nmL.startsWith(q)) score = 1; else if (nmL.includes(q)) score = 2;
+    if (score < 0) { const st = statsOf(n).join(' ').toLowerCase(); if (st.includes(q)) score = 3; }
+    if (score >= 0) hits.push({ id, n, score, kind: score === 3 ? 'stat' : 'name' });
+  }
+  hits.sort((a, b) => a.score - b.score || (nodeType(a.n) === 'small' ? 1 : 0) - (nodeType(b.n) === 'small' ? 1 : 0) || nameOf(a.n).localeCompare(nameOf(b.n)));
+  state.searchHits = hits.map((h) => h.id);
+  if (res && showDropdown) {
+    res.innerHTML = hits.slice(0, 60).map((h) => `<div class="sr" data-id="${h.id}"><span class="id">#${h.id}</span><span class="nm">${esc(nameOf(h.n))}</span><span class="ty">${{ notable: '核心', keystone: '基石', jewel: '珠寶孔', attr: '屬性', classstart: '起點', ascstart: '昇華起點', small: '天賦' }[nodeType(h.n)] || ''}${h.kind === 'stat' ? '（詞綴）' : ''}${h.n.a ? '・' + esc(h.n.a) : ''}</span></div>`).join('') || '<div class="sr" style="color:var(--muted)">找不到符合的節點</div>';
+    res.style.display = 'block';
+    res.querySelectorAll('.sr[data-id]').forEach((d) => { d.onclick = () => { focusNode(d.dataset.id, 0.5); showTip(d.dataset.id, window.innerWidth / 2, window.innerHeight / 2 - 120); res.style.display = 'none'; }; });
+  }
+  requestDraw();
+}
+
+/* ================================================================== */
+/* 14. 匯入 / 匯出 / 分享                                              */
+/* ================================================================== */
+function exportAlloc() {
+  return {
+    v: 2,
+    class: state.className, ascendancy: state.ascendancy,
+    alloc: [...state.alloc].map(String), ws1: [...state.ws1].map(String), ws2: [...state.ws2].map(String), ws3: [...state.ws3].map(String),
+    attrs: Object.fromEntries([...state.attr.entries()].map(([k, v]) => [String(k), v])),
+  };
+}
+function importAlloc(obj, { silent = false } = {}) {
+  if (!obj || !Array.isArray(obj.alloc || obj.allocated)) { if (!silent) toast('格式錯誤：缺少 alloc（或 allocated）陣列', true); return false; }
+  const listAlloc = obj.alloc || obj.allocated;
+  if (obj.class && CLASS_BASE[obj.class]) { state.className = obj.class; const sel = $('#sel-class'); if (sel) sel.value = obj.class; }
+  if (obj.ascendancy) { state.ascendancy = obj.ascendancy; }
+  const set = new Set(); let miss = 0;
+  for (const id of listAlloc) { const s = String(Number(id)); if (N[s] && !N[s].dead) set.add(s); else miss++; }
+  state.alloc = set;
+  state.ws1 = new Set((obj.ws1 || []).map(String).filter((id) => N[id] && !N[id].dead && !N[id].a));
+  state.ws2 = new Set((obj.ws2 || []).map(String).filter((id) => N[id] && !N[id].dead && !N[id].a));
+  state.ws3 = new Set((obj.ws3 || []).map(String).filter((id) => N[id] && !N[id].dead && !N[id].a));
+  state.attr = new Map(Object.entries(obj.attrs || {}).map(([k, v]) => [String(k), +v || 0]));
+  state.attrCycle = new Map();
+  state.mode = 'free'; state.stage = ''; state.build = null;
+  state._part = [];
+  state.saved = state.saved || null;
+  finishDealloc();
+  if (!silent) toast(`已載入 ${set.size + state.ws1.size + state.ws2.size + state.ws3.size} 個節點${miss ? `（${miss} 個 ID 不存在，已略過）` : ''}`);
+  return true;
+}
+function parsePoBXml(text) {
+  const m = /<Spec\b[^>]*\bnodes="([^"]*)"/.exec(text);
+  if (!m) return null;
+  const nodes = m[1].split(',').map((s) => s.trim()).filter(Boolean).map((s) => String(Number(s)));
+  const cls = /classInternalId="(\d+)"/.exec(text);
+  const asc = /ascendancyInternalId="([^"]+)"/.exec(text) || /ascendancyInternalId="([^"]+)"/.exec(text);
+  let className = null;
+  if (cls) { const c = T.classes.find((x) => x.id === +cls[1]); if (c) className = c.name; }
+  // ascendancyId（分享碼才會帶的 1-based）→ 找 class 的昇華列表
+  const ascList = (T.classes.find((c) => c.name === className) || {}).asc || [];
+  let ascendancy = null;
+  if (asc) { const a = ascList.find((x) => x.internalId === asc[1]); if (a) ascendancy = a.id; }
+  const ascIdM = /ascendClassId="(\d+)"/.exec(text);
+  if (!ascendancy && ascIdM && ascList[+ascIdM[1] - 1]) ascendancy = ascList[+ascIdM[1] - 1].id;
+  // WeaponSet1/2/3 子節點（如果有）
+  const ws = (k) => { const mm = new RegExp(`<${k}>([^<]*)</${k}>`).exec(text); return mm ? mm[1].split(',').map((x) => x.trim()).filter(Boolean) : []; };
+  const ws1 = ws('WeaponSet1'), ws2 = ws('WeaponSet2');
+  const main = nodes.filter((id) => !ws1.includes(id) && !ws2.includes(id));
+  return { v: 2, class: className, ascendancy, alloc: main, ws1, ws2, ws3: [], attrs: {} };
+}
+function exportLocal() { try { localStorage.setItem(STORE, JSON.stringify(exportAlloc())); } catch (e) {} }
+function importLocal() { try { const s = localStorage.getItem(STORE); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+
+/* ================================================================== */
+/* 15. Modal                                                           */
+/* ================================================================== */
+function openModal(html) { const b = $('#modal-body'); if (!b) return; b.innerHTML = html; const m = $('#modal'); if (m) m.classList.add('show'); }
+function closeModal() { const m = $('#modal'); if (m) m.classList.remove('show'); }
+
+function showExport() {
+  openModal(`<h2>匯出目前配置</h2><p>下面的 JSON 已包含 <code>class</code>／<code>alloc</code>（主天賦）／<code>ws1</code>～<code>ws3</code>（武器組）／<code>attrs</code>，可貼回「匯入」。</p><textarea id="exp-ta" readonly>${esc(JSON.stringify(exportAlloc()))}</textarea><div class="mbtns"><button onclick="navigator.clipboard&&navigator.clipboard.writeText($$('exp-ta').value)">複製</button><button class="primary" onclick="$$('modal').classList.remove('show')">關閉</button></div>`);
+  setTimeout(() => { const ta = $$('exp-ta'); if (ta) ta.select(); }, 40);
+}
+function showImport() {
+  openModal(`<h2>匯入 PoB 分享碼 / XML / 本工具 JSON</h2>
+<p>支援：</p><ul>
+<li><b>PoB 分享碼</b>：貼上以 <code>eX…</code> 開頭的代碼（PoB 貼盤複製出的字串），系統會解壓、抽取 <code>&lt;Spec nodes="…"&gt;</code> 的已配置節點。</li>
+<li><b>PoB2 XML</b>：貼上含 <code>&lt;Spec nodes="…"&gt;</code> 的 XML。</li>
+<li><b>本工具 JSON</b>：貼上「匯出」的結果。</li>
+</ul>
+<p style="font-size:12px">註：分享碼解出的是 PoB 的「角色配置」，可能包含主天賦＋昇華；武器組拆分配置（WeaponSet1/2）若有會一併套用。</p>
+<textarea id="imp-ta" placeholder="貼上這裡…"></textarea><div id="imp-msg" style="color:var(--muted);font-size:12px;margin-top:4px"></div><div class="mbtns"><button class="primary" onclick="window.__doImport()">匯入</button><button onclick="$$('modal').classList.remove('show')">取消</button></div>`);
+}
+async function doImport() {
+  const ta = $$('imp-ta'); const msg = $$('imp-msg');
+  const txt = (ta.value || '').trim(); if (!txt) return;
+  const say = (t) => { if (msg) msg.textContent = t; };
+  // 1) JSON
+  if (txt.startsWith('{')) {
+    try { const obj = JSON.parse(txt); if (importAlloc(obj)) { closeModal(); fitToAlloc(); } } catch (e) { say('JSON 解析失敗：' + e.message); }
+    return;
+  }
+  // 2) 看起來像 XML
+  if (/<PathOfBuilding2|<Spec\b/.test(txt)) {
+    const obj = parsePoBXml(txt); if (!obj) { say('找不到 <Spec nodes="…">'); return; }
+    if (importAlloc(obj)) { closeModal(); fitToAlloc(); }
+    return;
+  }
+  // 3) 分享碼（zlib deflate base64url）→ 解壓成 XML
+  if (/^[A-Za-z0-9_-]{40,}$/.test(txt)) {
+    try {
+      const xml = await decodeShareCode(txt);
+      if (xml) {
+        const obj = parsePoBXml(xml);
+        if (obj) { if (importAlloc(obj)) { closeModal(); fitToAlloc(); return; } }
+      }
+    } catch (e) { say('分享碼解碼失敗：' + (e && e.message || e)); return; }
+    say('分享碼解出的內容沒有 &lt;Spec nodes&gt;，無法匯入'); return;
+  }
+  say('無法辨識的格式（需為 JSON、PoB XML 或分享碼）');
+}
+async function decodeShareCode(code) {
+  let s = code.trim();
+  // base64url → bytes
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s); const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  const ds = new DecompressionStream('deflate');
+  const stream = new Blob([u8]).stream().pipeThrough(ds);
+  const text = await new Response(stream).text();
+  return text;
+}
+function showHelp() {
+  openModal(`<h2>使用說明</h2>
+<ul>
+<li><b>平移／縮放</b>：拖曳畫布或方向鍵；滾輪、雙擊、右上 +/− 或 <kbd>+</kbd> <kbd>−</kbd>；左下迷你地圖可點。</li>
+<li><b>配置節點</b>：左鍵點擊可配置（藍色）直接點上；點遠處節點會自動沿最短路徑補點。屬性點已配置後再點會循環切換 力量／敏捷／智慧。</li>
+<li><b>取消節點</b>：右鍵＝取消該節點與所有被切斷的子樹；<kbd>Shift</kbd>＋右鍵＝只取消該節點。</li>
+<li><b>階段</b>：上方 <b>Act 1–6</b> 依 README 第 6.3 節的 88 點逐點路線切換（19／35／51／65／77／88 點）。</li>
+<li><b>武器組</b>：右側「武器組」切換到 I／II／III 後點節點即分配武器組點數；點數上限依階段預設（Act 5 起 24 點）。</li>
+<li><b>昇華</b>：右側切換「昇華」檢視或選擇昇華；先點選昇華起點（橙色方塊）再點昇華天賦，上限 8 點。</li>
+<li><b>匯入</b>：支援 PoB 分享碼（<code>eX…</code> 字串）、PoB2 XML、本工具 JSON。</li>
+<li><b>深層連結</b>：<code>?stage=act1…act6</code>、<code>?build=b5</code>、<code>?view=asc</code>、<code>?focus=&lt;id&gt;&amp;zoom=0.5</code>、<code>#c=&lt;base64 json&gt;</code>（分享目前配置）。</li>
+</ul>
+<p><b>點數計算</b>：本頁為規劃用估算，不含遊戲內特殊規則（例如多重大師的武器組點換算、天賦大師加成）；力量／敏捷／智慧＝職業基礎＋節點選項 ＋ 昇華屬性點。</p>
+<p><b>資料</b>：PoE2 1.0 天賦樹（來自 PoB2 的 <code>tree_1_0.lua</code>：5,425 節點、2,015 群組、6,436 連線）＋ 6 份 PoB 構築 ＋ README 6.3 路線（88 點）。節點名稱與詞綴為官方英文原文。</p>
+<div class="mbtns"><button class="primary" onclick="$$('modal').classList.remove('show')">關閉</button></div>`);
+}
+
+/* ================================================================== */
+/* 16. 鍵盤 / 滑鼠 / 迷你地圖                                          */
+/* ================================================================== */
+let dragging = false, dragMoved = false, dragStart = null, camStart = null, pointerId = null;
+function bindCanvas() {
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) return; // context menu 另外處理
+    canvas.setPointerCapture(e.pointerId);
+    dragging = true; dragMoved = false; dragStart = [e.clientX, e.clientY]; camStart = [cam.x, cam.y]; pointerId = e.pointerId;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+    if (dragging) {
+      const dx = e.clientX - dragStart[0], dy = e.clientY - dragStart[1];
+      if (Math.abs(dx) + Math.abs(dy) > 5) dragMoved = true;
+      if (dragMoved) { cam.x = camStart[0] - dx / cam.scale; cam.y = camStart[1] - dy / cam.scale; canvas.classList.add('dragging'); hideTip(); requestDraw(); return; }
+    } else {
+      const id = pickScreen(sx, sy);
+      if (id !== state.hover) { state.hover = id; requestDraw(); }
+      if (id) showTip(id, e.clientX, e.clientY); else hideTip();
+    }
+  });
+  const endDrag = (e) => {
+    if (!dragging) return;
+    dragging = false; canvas.classList.remove('dragging');
+    if (!dragMoved && e.button === 0) {
+      const rect = canvas.getBoundingClientRect();
+      const id = pickScreen(e.clientX - rect.left, e.clientY - rect.top);
+      if (id) { clickNode(id, e); if (state.hover === id) showTip(id, e.clientX, e.clientY); }
+    }
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', () => { dragging = false; canvas.classList.remove('dragging'); });
+  canvas.addEventListener('pointerleave', () => { if (!dragging) { state.hover = null; hideTip(); requestDraw(); } });
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const id = pickScreen(e.clientX - rect.left, e.clientY - rect.top);
+    if (!id) return;
+    if (e.shiftKey) deallocNode(id); else deallocSubtree(id);
+    showTip(id, e.clientX, e.clientY);
+  });
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    zoomAt(e.clientX - rect.left, e.clientY - rect.top, Math.exp(-e.deltaY * 0.0014));
+  }, { passive: false });
+  canvas.addEventListener('dblclick', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const id = pickScreen(e.clientX - rect.left, e.clientY - rect.top);
+    if (id) focusNode(id); else zoomAt(e.clientX - rect.left, e.clientY - rect.top, 1.9);
+  });
+  // 迷你地圖
+  if (mini) mini.addEventListener('click', (e) => {
+    const m = mini._map; if (!m) return;
+    const r = mini.getBoundingClientRect();
+    const px = (e.clientX - r.left) * (mini.width / r.width), py = (e.clientY - r.top) * (mini.height / r.height);
+    cam.x = (px - m.ox) / m.scale; cam.y = (py - m.oy) / m.scale; requestDraw();
+  });
+}
+
+function clickNode(id, e) {
+  const n = N[id]; if (!n || n.dead) return;
+  // 已配置的屬性點 → 左鍵循環屬性選項
+  if (isAttrNode(n) && isAlloc(id)) {
+    const cur = state.attr.get(id) ?? 0;
+    state.attr.set(id, (cur + (e.shiftKey ? n.op.length - 1 : 1)) % n.op.length);
+    sync(); return;
+  }
+  // 已配置（主或武器組）→ 左鍵不動作（右鍵才取消）
+  if (isAlloc(id)) return;
+  // 武器組模式：分配武器組點數
+  if (state.wsPick && state.wsPick > 0) {
+    if (isAsc(n)) { toast('武器組點數只能分配在主天賦樹上'); return; }
+    const set = state.wsPick === 1 ? state.ws1 : state.wsPick === 2 ? state.ws2 : state.ws3;
+    allocPathTo(set, id);
+    return;
+  }
+  // 昇華節點：需先有該昇華起點；非起點的昇華節點若不可用（起點未配置）則提示
+  if (isAsc(n) && !n.fl.ascstart) {
+    const as = ascStartId();
+    if (!as || !isAlloc(as) || !isAvailable(id)) { toast('請先點選「' + state.ascendancy + '」的昇華起點，再點昇華天賦'); return; }
+  }
+  if (allocPath(id)) {
+    if (state.mode !== 'free' && state.mode !== 'stage' && state.mode !== 'build') state.mode = 'free';
+  } else if (state.mode === 'stage') {
+    // 在階段模式手動點節點後，仍保留 stage 標題，但模式改為 free 以免「相對基準」誤導
+    state.mode = 'free'; state.stage = ''; sync();
+  }
+}
+
+function bindKeys() {
+  window.addEventListener('keydown', (e) => {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const step = 90 / cam.scale;
+    if (e.key === 'ArrowLeft') { cam.x -= step; requestDraw(); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { cam.x += step; requestDraw(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { cam.y -= step; requestDraw(); e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { cam.y += step; requestDraw(); e.preventDefault(); }
+    else if (e.key === '+' || e.key === '=') zoomAt(W.w / 2, W.h / 2, 1.25);
+    else if (e.key === '-' || e.key === '_') zoomAt(W.w / 2, W.h / 2, 0.8);
+    else if (e.key === '0') fitCamera();
+    else if (e.key === 'f' || e.key === 'F') fitToAlloc();
+    else if (e.key === 'Escape') { hideTip(); closeModal(); state.wsPick = 0; sync(); }
+  });
+}
+
+/* 動畫迴圈（僅在 animate 進行中） */
+function tick() {
+  if (state.animate && performance.now() - state.animate.t < 1000) requestDraw();
+  if (state.animate && performance.now() - state.animate.t >= 1000) state.animate = null;
+  requestAnimationFrame(tick);
+}
+
+/* ================================================================== */
+/* 17. 啟動                                                            */
+/* ================================================================== */
+function fillClassSelect() {
+  const sel = $('#sel-class'); if (!sel) return;
+  sel.innerHTML = '';
+  for (const c of T.classes) {
+    if (!T._classStart[c.name]) continue;
+    const o = document.createElement('option'); o.value = c.name; o.textContent = c.name;
+    sel.appendChild(o);
+  }
+  sel.value = state.className;
+}
+function fillAscSelect() {
+  const sel = $('#sel-asc'); if (!sel) return;
+  const c = T.classes.find((x) => x.name === state.className);
+  sel.innerHTML = '';
+  for (const a of (c && c.asc) || []) { const o = document.createElement('option'); o.value = a.id; o.textContent = a.id; sel.appendChild(o); }
+  if (![...sel.options].some((o) => o.value === state.ascendancy)) {
+    const a = (c && c.asc && c.asc[0]) || null;
+    if (a) { state.ascendancy = a.id; }
+  }
+  sel.value = state.ascendancy;
+}
+function fillBuildSelect() {
+  const sel = $('#sel-build'); if (!sel) return;
+  sel.innerHTML = '<option value="">— 預設構築（PoB）—</option>' + DB.builds.map((b) => `<option value="${b.id}">${esc(b.label)}｜${b.nodes.length} 節點</option>`).join('');
+}
+function buildStageBar() {
+  const bar = $$('stagebar'); if (!bar) return;
+  const sts = DB.stages || [];
+  bar.innerHTML = sts.map((s) => `<button class="sbtn" data-stage="${s.id}">${esc(s.label)}<span class="n">${s.pointEnd} 點</span></button>`).join('')
+    + `<span class="sep"></span><button class="sbtn" id="btn-free">自由配置</button><span class="stage-note" id="stage-note"></span>`;
+  bar.querySelectorAll('.sbtn[data-stage]').forEach((b) => b.onclick = () => applyStage(b.dataset.stage));
+  const fb = $$('btn-free'); if (fb) fb.onclick = () => clearAll();
+}
+
+function parseParams() {
+  const p = new URLSearchParams(location.search);
+  const out = { stage: p.get('stage'), build: p.get('build') || p.get('pob'), view: p.get('view'), focus: p.get('focus'), zoom: p.get('zoom'), ws: p.get('ws') };
+  return out;
+}
+
+function readHashConfig() {
+  if (!location.hash || !location.hash.startsWith('#c=')) return null;
+  try { return JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3))))); } catch (e) { return null; }
+}
+
+async function boot() {
+  try {
+    const b64 = ($$('tree-data') || {}).textContent || '';
+    DB = await decompress(b64);
+    if (!DB || !DB.tree) throw new Error('payload 缺少 tree');
+    enrich(DB.tree);
+    DB.stages = DB.stages || [];
+    DB.builds = DB.builds || [];
+  } catch (err) {
+    const bb = document.body || _dummyEl || (document.documentElement); if (bb) bb.innerHTML = '<pre style="color:#f87171;padding:24px;white-space:pre-wrap;font-family:monospace">載入天賦樹資料失敗：' + esc((err && err.stack) || err) + '</pre>';
+    return;
+  }
+  canvas = $('#canvas'); ctx = canvas.getContext('2d');
+  mini = $('#minimap'); mctx = mini ? mini.getContext('2d') : null;
+  tipEl = $('#tooltip');
+  resize(); window.addEventListener('resize', resize);
+  fillClassSelect(); fillAscSelect(); fillBuildSelect(); buildStageBar();
+  bindCanvas(); bindKeys();
+
+  // 控制項
+  const on = (id, ev, fn) => { const el = $$(id); if (el) el.addEventListener(ev, fn); };
+  on('sel-class', 'change', (e) => { state.className = e.target.value; ensureAnchor(); fillAscSelect(); sync(); });
+  on('sel-asc', 'change', (e) => { state.ascendancy = e.target.value; if (!state.ascView) { /* 保持主樹檢視，僅切換目前昇華 */ } updateViewButtons(); sync(); });
+  on('sel-build', 'change', (e) => { if (e.target.value) applyBuild(e.target.value); });
+  on('chk-hide', 'change', (e) => { state.hideOtherAsc = e.target.checked; sync(); });
+  on('btn-view-main', 'click', () => { state.ascView = false; updateViewButtons(); sync(); fitToAlloc(); });
+  on('btn-view-asc', 'click', () => { state.ascView = true; state.hideOtherAsc = true; updateViewButtons(); sync(); fitToAsc(); });
+  on('btn-fit', 'click', fitCamera);
+  on('btn-fitalloc', 'click', fitToAlloc);
+  on('btn-zoom-in', 'click', () => zoomAt(W.w / 2, W.h / 2, 1.25));
+  on('btn-zoom-out', 'click', () => zoomAt(W.w / 2, W.h / 2, 0.8));
+  on('btn-clear', 'click', clearAll);
+  on('btn-export', 'click', showExport);
+  on('btn-import', 'click', showImport);
+  on('btn-copy', 'click', async () => { try { await navigator.clipboard.writeText(JSON.stringify(exportAlloc())); toast('已複製配置 JSON'); } catch (e) { showExport(); } });
+  on('btn-share', 'click', () => { location.hash = 'c=' + btoa(unescape(encodeURIComponent(JSON.stringify(exportAlloc())))); toast('已把配置寫入網址，可複製分享'); });
+  on('btn-help', 'click', showHelp);
+  const wsGrid = $$('ws-grid');
+  if (wsGrid) wsGrid.querySelectorAll('.w').forEach((w) => { w.onclick = () => { const v = +w.dataset.ws; state.wsPick = state.wsPick === v ? 0 : v; sync(); }; });
+  const si = $$('search-input');
+  if (si) { si.addEventListener('input', () => runSearch(si.value)); si.addEventListener('focus', () => { if (si.value.trim()) runSearch(si.value); }); si.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const first = document.querySelector('#search-results .sr[data-id]'); if (first) first.click(); } if (e.key === 'Escape') { $$('search-results').style.display = 'none'; si.blur(); } }); }
+  document.addEventListener('pointerdown', (e) => { const r = $$('search-results'); if (r && !e.target.closest('#searchwrap')) r.style.display = 'none'; });
+  window.__doImport = doImport;
+  window.__planner = { state, cam, getN: () => N, getDB: () => DB, allocPath, deallocSubtree, deallocNode, computeStats, applyStage, applyBuild, clearAll, importAlloc, exportAlloc, parsePoBXml, focusNode, fitToAlloc, fitCamera, runSearch, sync, draw, isAvailable, frontier };
+
+  // 初始狀態：hash 分享 > URL 參數 > localStorage > 預設（Act 6 完整 88 點）
+  const hp = parseParams();
+  let seeded = false;
+  const hc = readHashConfig();
+  if (hc) { state.mode = 'free'; importAlloc(hc, { silent: true }); fitToAlloc(); seeded = true; }
+  if (!seeded && hp.build && DB.builds.some((b) => b.id === hp.build)) { applyBuild(hp.build, { silent: true }); seeded = true; }
+  if (!seeded && hp.stage === 'free') { clearAll(); seeded = true; }
+  if (!seeded && hp.stage && DB.stages.some((s) => s.id === hp.stage)) { applyStage(hp.stage, { silent: true }); seeded = true; }
+  if (!seeded) {
+    const saved = importLocal();
+    if (saved && Array.isArray(saved.alloc) && saved.alloc.length) { importAlloc(saved, { silent: true }); fitToAlloc(); seeded = true; }
+  }
+  if (!seeded) {
+    // 預設載入 Act 6 完整 88 點（README 6.3）
+    if (DB.stages.length) applyStage(DB.stages[DB.stages.length - 1].id, { silent: true });
+    else fitCamera();
+  }
+  if (hp.view === 'asc') { state.ascView = true; setTimeout(fitToAsc, 20); }
+  if (hp.view === 'main') { state.ascView = false; }
+  updateViewButtons();
+  if (hp.focus) { const id = String(hp.focus); if (N[id]) { const z = hp.zoom ? Math.max(0.05, Math.min(2.5, +hp.zoom)) : 0.55; setTimeout(() => focusNode(id, z), 30); } }
+  if (hp.ws) { state.wsPick = Math.max(0, Math.min(3, +hp.ws || 0)); }
+  sync();
+  // 自動保存（節流）
+  const origSync = sync;
+  let st = null;
+  sync = function () { origSync(); clearTimeout(st); st = setTimeout(exportLocal, 700); };
+  window.__syncOverride = origSync;
+  tick();
+}
+
+/* 職業切換時：把原起點換成新職業起點（若原本有配置起點） */
+function ensureAnchor() {
+  const old = [...state.alloc].find((id) => N[id].cs);
+  const st = classStartId();
+  if (st && !N[st].dead && old && old !== st) { delFrom(state.alloc, old); addTo(state.alloc, st); }
+}
+function updateViewButtons() {
+  const m = $$('btn-view-main'), a = $$('btn-view-asc');
+  if (m) m.classList.toggle('on', !state.ascView);
+  if (a) a.classList.toggle('on', state.ascView);
+  const chk = $$('chk-hide'); if (chk) chk.checked = state.hideOtherAsc;
+}
+
+/* ---- 給整合層（tree/ 或內嵌版）呼叫的掛鉤 ---- */
+window.__v2 = { state, cam, boot: () => boot(), applyStage, applyBuild, clearAll, importAlloc, exportAlloc, focusNode, showExport, showImport, showHelp, fitToAlloc, fitToAsc, fitCamera, sync, runSearch, deallocSubtree, deallocNode, allocPath, computeStats, getN: () => N, getDB: () => DB };
+window.addEventListener('DOMContentLoaded', boot);
+})();
