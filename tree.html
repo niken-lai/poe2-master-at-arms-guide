@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>PoE2 1.0 天賦樹規劃器 — 武器大師 Act 1–6 開荒（PoB2 天賦樹系統）</title>
 <link rel="stylesheet" href="tree-app/style.css" />
 </head>
@@ -10,18 +10,19 @@
 <div id="topbar">
   <span class="brand">PoE2 1.0 天賦樹規劃器<small>武器大師 Master at Arms · Act 1–6 開荒</small></span>
   <span class="sep"></span>
-  <label>職業
+  <label class="tb-sel"><span class="lbl">職業</span>
     <select id="sel-class" title="職業（開荒攻略為決鬥者 Duelist）">—</select>
   </label>
-  <label>昇華
+  <label class="tb-sel"><span class="lbl">昇華</span>
     <select id="sel-asc" title="昇華（Master at Arms 為本攻略主力）">—</select>
   </label>
-  <label class="chk"><input type="checkbox" id="chk-hide" checked title="只顯示所選昇華節點" /> 只顯示本昇華</label>
+  <label class="chk tb-chk"><input type="checkbox" id="chk-hide" checked title="只顯示所選昇華節點" /> 只顯示本昇華</label>
   <span class="sep"></span>
   <button id="btn-view-main" title="查看主天賦樹">主天賦樹</button>
   <button id="btn-view-asc" title="查看昇華天賦樹">昇華樹</button>
+  <button id="btn-asc-guide" title="依攻略第 3 節一鍵套用建議的昇華配點">建議昇華配點</button>
   <span class="sep"></span>
-  <label>預設構築
+  <label class="tb-sel tb-wide"><span class="lbl">預設構築</span>
     <select id="sel-build" title="6 份 PoB 構築預設">—</select>
   </label>
   <div id="searchwrap">
@@ -30,17 +31,18 @@
   </div>
   <span class="grow"></span>
   <div id="statusline">
-    <span class="scell str" title="力量（職業基礎 + 節點 + 選項）">力 <b id="s-str">0</b></span>
-    <span class="scell dex" title="敏捷">敏 <b id="s-dex">0</b></span>
-    <span class="scell int" title="智慧">智 <b id="s-int">0</b></span>
+    <span class="scell str sc-attr" title="力量（職業基礎 + 節點 + 選項）">力 <b id="s-str">0</b></span>
+    <span class="scell dex sc-attr" title="敏捷">敏 <b id="s-dex">0</b></span>
+    <span class="scell int sc-attr" title="智慧">智 <b id="s-int">0</b></span>
     <span class="sep"></span>
     <span class="scell" title="已配置主天賦點（含起點）">天賦 <b id="s-main">0</b></span>
     <span class="scell" title="已配置昇華點（含昇華起點）">昇華 <b id="s-asc">0</b></span>
-    <span class="scell" title="已配置珠寶孔">珠寶 <b id="s-jewel">0</b></span>
-    <span class="scell" title="已配置核心天賦">核心 <b id="s-notable">0</b></span>
-    <span class="scell" title="已配置基石天賦">基石 <b id="s-keystone">0</b></span>
-    <span class="scell" title="與上一個載入的階段／構築相比：+新增 −缺少">相對 <b id="s-saved">—</b></span>
+    <span class="scell sc-minor" title="已配置珠寶孔">珠寶 <b id="s-jewel">0</b></span>
+    <span class="scell sc-minor" title="已配置核心天賦">核心 <b id="s-notable">0</b></span>
+    <span class="scell sc-minor" title="已配置基石天賦">基石 <b id="s-keystone">0</b></span>
+    <span class="scell sc-minor" title="與上一個載入的階段／構築相比：+新增 −缺少">相對 <b id="s-saved">—</b></span>
   </div>
+  <button id="btn-menu" class="only-narrow" title="開啟／關閉操作面板" aria-expanded="false">☰ 面板</button>
 </div>
 
 <div id="stagebar">
@@ -95,6 +97,15 @@
     <p>左鍵＝配置／自動補路徑（藍點可直上）；右鍵＝取消子樹；Shift＋右鍵＝只退自己。</p>
   </div>
   <div class="card">
+    <h3>昇華配點建議（攻略 §三）</h3>
+    <div id="asc-guide"></div>
+    <div class="btns" style="margin-top:6px">
+      <button id="btn-asc-guide2" class="primary" title="依目前 Act 進度套用建議的昇華配點">套用建議昇華</button>
+      <button id="btn-asc-clear" title="清空昇華配點（保留主天賦）">清空昇華</button>
+    </div>
+    <p>點「昇華樹」後可檢視與手動配點；Point 上限 8 點（4 次試煉各 2 點）。</p>
+  </div>
+  <div class="card">
     <h3>圖例</h3>
     <div class="legend">
       <span><i style="background:#ffcf5c"></i>主天賦（已配置）</span>
@@ -117,6 +128,7 @@
 
 <div id="modal"><div class="box" id="modal-body"></div></div>
 <div id="tooltip"></div>
+<div id="sheet" aria-hidden="true"><div class="sheet-handle"></div><div id="sheet-body"></div></div>
 <div id="toast"></div>
 
 <!-- embedded tree data: gzip+base64 of {v:3, tree:{...}, stages:[...], builds:[...]} (see tools/build-tree-data.ps1) -->
