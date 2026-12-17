@@ -792,6 +792,34 @@ function traceEdge(c, a, b) {
   else c.lineTo(B.x, B.y);
 }
 
+/* ---------- 昇華／職業立繪（tree-app/asc-art.js；PoE2 官方立繪，與 poe2db 同一批素材） ---------- */
+const ASC_ART = (typeof window !== 'undefined' && window.POE2_ASC_ART) || null;
+const ascImgCache = new Map();
+function ascArtFor() {
+  if (!ASC_ART) return null;
+  const a = state.ascendancy && ASC_ART.asc ? ASC_ART.asc[state.ascendancy] : null;
+  const c = state.className && ASC_ART.cls ? ASC_ART.cls[state.className] : null;
+  const f = a || c;                 // 有選昇華 → 用昇華立繪；否則退回職業立繪
+  return f ? (ASC_ART.base || '') + f : null;
+}
+function ascArtImage(url) {
+  if (!url || typeof Image === 'undefined') return null;
+  let e = ascImgCache.get(url);
+  if (!e) {
+    const img = new Image();
+    e = { img, ok: false };
+    img.onload = () => { e.ok = true; requestDraw(); };
+    img.src = url;
+    ascImgCache.set(url, e);
+  }
+  return e.ok ? e.img : null;
+}
+function ascRingUrl(kind) {
+  if (!ASC_ART || !ASC_ART.rings) return null;
+  const f = ASC_ART.rings[kind];
+  return f ? (ASC_ART.base || '') + f : null;
+}
+
 function draw() {
   if (!ctx || !T) return;
   initArt();
@@ -830,6 +858,46 @@ function draw() {
   c.scale(sc, sc);
   c.translate(-cam.x, -cam.y);
   c.lineCap = 'round'; c.lineJoin = 'round';
+
+  /* ---------- 中央立繪：依所選昇華自動切換（主樹置中於樹心；昇華樹置中於該昇華節點範圍） ---------- */
+  {
+    const artImg = ascArtImage(ascArtFor());
+    if (artImg) {
+      let ax = 0, ay = 0, asz = 1500, aAlpha = 0.9;
+      if (ascMode) {
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, cnt = 0;
+        for (const id of T._alive) {
+          const n = N[id];
+          if (!vis(n)) continue;
+          if (n.x < x0) x0 = n.x; if (n.x > x1) x1 = n.x;
+          if (n.y < y0) y0 = n.y; if (n.y > y1) y1 = n.y;
+          cnt++;
+        }
+        if (cnt) { ax = (x0 + x1) / 2; ay = (y0 + y1) / 2; asz = Math.max(x1 - x0, y1 - y0, 1100) * 1.25; aAlpha = 0.6; }
+      }
+      // 對齊：官方 BGTree／BGTreeActive 外框（2/3 立繪尺寸的 2000 圓框，金十字朝職業起點）
+      const csn = N[classStartId()];
+      const rot = csn ? Math.atan2(csn.y - ay, csn.x - ax) + Math.PI / 2 : 0;
+      const ringSz = asz * (2000 / 1500);
+      c.globalAlpha = aAlpha;
+      c.drawImage(artImg, ax - asz / 2, ay - asz / 2, asz, asz);
+      c.globalAlpha = 1;
+      const ringImg = ascArtImage(ascRingUrl('tree'));
+      if (ringImg) {
+        c.save(); c.translate(ax, ay); c.rotate(rot);
+        c.globalAlpha = 0.95;
+        c.drawImage(ringImg, -ringSz / 2, -ringSz / 2, ringSz, ringSz);
+        c.restore(); c.globalAlpha = 1;
+      }
+      const ringA = ascArtImage(ascRingUrl('active'));
+      if (ringA) {
+        c.save(); c.translate(ax, ay); c.rotate(rot);
+        c.globalAlpha = ascMode ? 0.55 : 0.8;
+        c.drawImage(ringA, -ringSz / 2, -ringSz / 2, ringSz, ringSz);
+        c.restore(); c.globalAlpha = 1;
+      }
+    }
+  }
 
   const prim = (id) => has(alloc, id) || has(ws1, id) || has(ws2, id) || has(ws3, id);
   const isAscN = (n) => (n.a ? 1 : 0);
@@ -1506,6 +1574,7 @@ function showHelp() {
 <li><b>取消節點</b>：右鍵＝取消該節點與所有被切斷的子樹；<kbd>Shift</kbd>＋右鍵＝只取消該節點。</li>
 <li><b>中英對照</b>：節點名稱與詞綴採「官方繁中＋英文原文」雙行顯示（hover 提示、iPad 底部面板、樹上標籤、搜尋結果）；搜尋可用中文、英文或中文詞綴關鍵字。</li>
 <li><b>畫面美術</b>：節點圖示與外框是 <b>PoE2 遊戲原版素材</b>（<code>tree-app/assets/skills.webp</code>、<code>frame.webp</code>，與 poe2db.tw 用的是同一批 GGG 官方 Art 圖，本站自帶圖集、不連外站）；深色底、灰線與金／紅／綠／藍配色借鑒 poe2db.tw 天賦樹。縮放時節點會隨畫面放大縮小（同遊戲內），放大後才顯示節點名稱。</li>
+<li><b>中央立繪</b>：天賦樹中心（主樹樹心／昇華樹範圍中心）會依上方「昇華」下拉<b>自動顯示該昇華的官方立繪</b>並加上官方圓框（<code>tree-app/assets/asc/</code>，27 個昇華＋10 個職業立繪，切換昇華即換圖；未選昇華時退回職業立繪）。按右上「全樹」或把畫面移到中間就看得到。</li>
 <li><b>階段</b>：上方 <b>Act 1–6</b> 依 README 第 6.3 節的 88 點逐點路線切換（19／35／51／65／77／88 點）。</li>
 <li><b>武器組</b>：右側「武器組」切換到 I／II／III 後點節點即分配武器組點數；點數上限依階段預設（Act 5 起 24 點）。</li>
 <li><b>昇華</b>：每個 Act 已自動帶入攻略 §三 的昇華配點（Act 2 多重大師 → Act 3 成長歲月 → Act 4 戰鬥傳統／卡魯神器 → Act 5 防禦架勢＋專精）；點上方 <b>建議昇華配點</b> 或右側（平板為 ☰ 面板）的「套用建議昇華」可一鍵重設；上限 8 點。多重大師的免費武器專精與戰鬥傳統的免費選項不另計點。</li>

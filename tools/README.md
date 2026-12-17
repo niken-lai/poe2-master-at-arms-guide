@@ -17,6 +17,7 @@
 | `build-zh-tw-data.cjs` | 由官方 zh-TW overlay（`poe2-i18n-zh-TW.json`，WebPoB／GGG CDN 0.5.5.10，含 `treeOverlays["1_0"]`）抽出 1.0 天賦樹節點的中文名稱與詞綴，產生 `../tree-app/zh-tw-data.js`（中英對照用）|
 | `build-guide-data.cjs` | 由 WebPoB `poe2-gems.json`／`poe2-classes.json`＋`../tree.html` 天賦樹＋`../tree-app/zh-tw-data.js` 產生 `../guide-data.js`：攻略頁名詞點擊彈窗（技能、輔助寶石、天賦、職業昇華）的中英名稱、等級、消耗、需求、詞綴、傷害範圍與說明 |
 | `build-tree-art.cjs` | 由 PoB2 `TreeData`（`skills.webp`、`frame.webp`、`tree.lua.json`）產生 `../tree-app/art-data.js` 與 `../tree-app/assets/{skills,frame}.webp`：**PoE2 遊戲原版節點圖示／外框**（與 poe2db.tw 顯示的是同一批 GGG `Art/2DArt` 圖），含節點 → 圖示 rect／外框種類對照（`icon`／`nodeOverlay`／`node.type`，共 4,990 個活節點）|
+| `build-asc-art.cjs` | 由 PoB2 `TreeData`（`background-<class>.webp`、`group-background.webp`、`tree.lua.json`）匯出**所有職業／昇華立繪**：`../tree-app/assets/asc/<class>-<asc>.webp`（27 昇華＋10 職業，512×512 webp）＋官方圓框 `ring-tree.webp`／`ring-tree-active.webp`，並產生 `../tree-app/asc-art.js`（`window.POE2_ASC_ART`）。編碼用無頭 Chrome（需 Node 22＋本機 Chrome/Edge，可用環境變數 `CHROME` 指定）|
 
 **資料集摘要**：`tree_1_0.lua`（263,634 B gz）→ 5,425 節點（4,916 主樹 ＋ 509 昇華）、2,015 群組、6,436 條連線、68 個珠寶插槽、2,182 個名稱、2,887 條詞綴；
 座標公式沿用 PoB2：`x = group.x + R[orbit]·sin(2π·orbitIndex / skillsPerOrbit[orbit])`，`y = group.y − R[orbit]·cos(...)`。
@@ -44,3 +45,11 @@
   `node tools/build-tree-art.cjs "<TreeData 目錄>"`（會覆寫 `tree-app/art-data.js`、`tree-app/assets/*.webp`）。
 - 站上內嵌的樹（`tree-embed.gz.b64`，5,425 節點）比 pob_src 快照多 3 個 1.0.0b 節點（Master at Arms 戰幫選項 Redblade／Mutewind／Brinerot，官方資料 `icon=""`）：腳本會讀 `tree-embed.gz.b64` 補種類，並借用同群組多選項母節點（Lessons in War）的圖示。
 - 顯示風格參數（`tree-app/app.js` `PAL`）：底色 `#111113`、預設連線 `rgba(155,162,175,.42)`、已配置 `#ffd54f`、武器組 `#ff6b6b`／`#4ade80`／`#58b4ff`、搜尋 `#38bdf8`、hover `#ffffff`（皆取自 poe2db.tw 天賦樹；同軌道相鄰節點沿軌道畫弧）。
+
+## 中央立繪（tree-app/assets/asc/ ＋ tree-app/asc-art.js）
+
+- 來源：`TreeData/background-<class>.webp`（每張 3000×3000，sprite 名 `class<Class>:Class0..3`，每格 1500×1500；女巫 4500×3000 有 Class0..4）。
+  `Class0` = 職業立繪；`Class1..N` = 各昇華立繪，對照取自 `tree.lua.json` 的 `classes[].background.image` / `classes[].ascendancies[].background.image`。
+- 產出：`asc-art.js` 的 `asc[昇華 id]`（27 個，含 `Abyssal Lich`）／`cls[職業名]`（10 個）→ `assets/asc/` 檔名；`rings.tree`／`rings.active` = `group-background.webp` 的 `BGTree`／`BGTreeActive`（官方 2000 圓框與金色細環）。
+- 繪製（`tree-app/app.js` 的 draw）：主天賦樹在樹心 `(0,0)` 畫所選昇華立繪（1500×1500 世界單位，同 PoB2 `class.background` 尺寸）＋圓框 2000（旋轉對準職業起點）；昇華樹則把立繪置中於該昇華節點範圍。切換「昇華」下拉即換圖（`ascArtFor()`）。
+- 重建：`node tools/build-asc-art.cjs "<TreeData 目錄>"`（覆寫 `tree-app/assets/asc/*` 與 `tree-app/asc-art.js`）。
