@@ -288,6 +288,7 @@
 
 | 節點 | 效果 | 花費 | 加上後餘震機率 |
 | :--- | :--- | ---: | ---: |
+| `#12276 Mace Aftershock Chance` | +8% 猛擊餘震 chance | **1 點** | **49%** |
 | `#42275 Earthbreaker` | +35% 猛擊餘震 chance | 12 點 | 76% |
 | `#56959 Groundbreaking` | +15% 猛擊餘震 chance、+25% 鋸齒地面 | 7 點 | 56% |
 | `#1466 Clawed Hammer` | +10% 餘震 chance、+15% 額外裂縫 | 7 點 | 51% |
@@ -296,6 +297,7 @@
 | `#1155 Devastation` | +30% 額外裂縫 chance | 5 點 | 41%（只加裂縫） |
 
 - 例：`#42275`（12 點）→ 76%；`#56959＋#1466＋#5642` 合計 18 點 → 76%；`#42275＋#56959` 合計 19 點 → 91%。目前主天賦 123/124，要裝這些必須先退款；`pob2 tree plan` 可考慮的零面板損失節點有 `為了戰鬥` 4 點、`工匠之焰` 3 點等，但這些在遊戲內是 Boosted 範圍／點燃範圍，**不是真的沒用**（只是 PoB2 面板不計），請自行取捨。
+- ⚠ **`pob2 tree steiner` 不分辨武器組身分**（它把 WS 節點也當成已配置根）。`#15738`／`#52403`（各 +5%）雖然 steiner 會算出 1–2 點，但兩者其實掛在 **WS1 的 `#12418`** 後面：主樹（`allocMode 0`）與 WS2（攻擊組）的連通圖都走不到它們；要硬裝就得把 `#3988`、`#12418` 一起從 WS1 搬進 WS2，反而多花 3 點。**不建議。** 想補餘震請直接點上面的 `#12276`（1 點、接在珠寶插槽 `#26725` 上）。
 - PDF 的武器組設定：攻擊類技能設武器組 1、戰吼類設武器組 2；若使用神龕錘（信仰之錘）則**不要切換武器組**。本攻略的 WS2 配點不需要切組即可生效。
 
 ### 7.5 新增檔案與對照
@@ -306,5 +308,35 @@
 | [pob/optimized-endgame-ws2-block.txt](pob/optimized-endgame-ws2-block.txt) | **推薦**：WS2 免費點＋有利形勢格擋叢集 | 389,316.9 DPS／11,920.6 EHP／40% 格擋 |
 | [pob/optimized-endgame-ws2-block-consideration.txt](pob/optimized-endgame-ws2-block-consideration.txt) | 生存向：再加 Consideration 專精 | 350,056.5 DPS／14,304.7 EHP／50% 格擋／51 精魂 |
 | [pob/optimized-endgame-atului.txt](pob/optimized-endgame-atului.txt) | 原版保留（基準與對照） | 344,895.4 DPS／9,619.4 EHP |
+| [pob/optimized-endgame-ws2-block-earthshock.txt](pob/optimized-endgame-ws2-block-earthshock.txt) | **碎地重擊變體**：②＋`#12276`（1 點）＋碎地重擊 6 連（含餘震 II）＝ **84% 餘震** | 同 ②（389,316.9／11,920.6）；餘震 `[PoB2未模拟]` |
 
 > 驗證方式：三個新檔都是 `pob2 export --format code` 匯出的分享碼，再以 `pob2 load <檔> --quiet` ＋ `pob2 summary` 重新載入核對，數字與上表一致。`pob2` 無法單獨驗證 `.build`（BuildPlanner）格式，因此這次只新增／更新 `pob/` 分享碼與本 README，未改動既有 `.build` 七檔。
+
+### 7.6 碎地重擊變體：84% 餘震，零退款（2026-12-17）
+
+檔案：[pob/optimized-endgame-ws2-block-earthshock.txt](pob/optimized-endgame-ws2-block-earthshock.txt)（以 ② `optimized-endgame-ws2-block.txt` 為底）。改動只有兩處：
+
+1. **主天賦加 1 點 `#12276 Mace Aftershock Chance`（+8%）**：它與已配置的珠寶插槽 `#26725` 相鄰，`1` 點可達，主天賦從 123/124 → **124/124**，**不用退款**。
+2. **新增第 14 組技能**：`碎地重擊 Earthshatter (20/20)` ＋ `餘震 II` ＋ `疾速攻擊 II` ＋ `分量` ＋ `拳霸 II` ＋ `沉重揮擊`（label `Earthshatter 6L (aftershock build)`，`set2=true`，與大地震擊同組設定）。原本第 6 組 `大地震擊`（阿特路伊的出血）保持不變、仍是主技能組。
+
+**餘震機率合計 = 84%**（PDF 要求 80–90%）
+
+| 來源 | 數值 |
+| :--- | ---: |
+| `#13937 Mace Aftershock Chance` | 8% |
+| `#14693 Mace Aftershock Chance` | 8% |
+| `#13980 Split the Earth` | 20% |
+| `#52829 Mace Aftershock Chance and Stun Buildup` | 5% |
+| `#12276 Mace Aftershock Chance`（本次新增） | 8% |
+| **天賦小計** | **49%** |
+| `餘震 II Aftershock II` 輔助寶石 | 35% |
+| **總計** | **84%** |
+
+- **不改 DPS／EHP 面板的理由**：`#12276` 只給「餘震機率」，`pob2` 完全不把猛擊餘震計入面板（`surpassing-slam-aftershocks-unsimulated`，`AftershockChance` 0 引用），所以樹上的這一動在 PoB2 是 0% 變動；第 14 組不是主技能組，也不影響主技能的面板。因此這個檔案沿用的面板仍與 ② 相同：**389,316.9 DPS／11,920.6 EHP／40% 格擋**。切到第 14 組看碎地重擊時，面板（Slam 63,968.7／Explosion 248,189.6）**仍然不含餘震那一段**，不能拿它跟 389,316.9 比。
+- **武器組計算方式（重要）**：引擎用 `GetSocketGroupWeaponSet(mainSocketGroup)` 決定要算哪一組（`CalcSetup.lua:1082`）。你的主技能 `大地震擊` 是 `set2=true`，所以面板只算 **WS2（11 點）**；WS1 那 11 點（戰吼冷卻／Empowered Attack）在這個數字裡是 0。`#12276` 放在**主樹**，任何武器組都生效，所以不受此影響。
+- **為什麼不建議 `#15738`＋`#52403`（各 +5%）**：它們掛在 WS1 的 `#12418` 後面，主樹／WS2 都不可達；硬把 `#3988/#12418` 搬到 WS2 會讓 `weaponSetPointsShared`（`used − min(ws1,ws2)`，見 `Build.lua:1030`）失衡，要退 3 點才裝得下。
+- **本次驗證方式（誠實說明）**：這個 session 的 shell 是低完整性權杖，`pob2` 需要啟用子程序的指令（`load`／`summary`／`what-if`）全部回 `spawn EPERM`，所以這次做不到「重新計算面板」。改用可靜態驗證的檢查：
+  - `pob2 import <新檔>` 解析成功：148 節點、14 技能組、主技能 Sunder、Lv94；
+  - 對照 1.0 樹資料：`#12276` 存在（+8% 餘震），與已配置的 `#26725` 相鄰；`餘震 II` 用官方 gemId `SupportGemAftershockTwo`；
+  - 點數：`used 135 − min(ws1 11, ws2 11) = 124 / 124`（引擎 `EstimatePlayerProgress` 公式）；
+  - 連通性：主樹 126/126、WS2 137/137 皆可從起點到達。

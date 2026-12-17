@@ -154,3 +154,4 @@
 - 完整 PoB2 復檢報告、6 份參考 PoB 一覽、終局雙藍本、PDF 交叉分析與終局 6 連配置：[NOTES.md](NOTES.md)
 - 資料真源：`pob2`（PoE2 1.0）＋官方匯出資料；`[PoB2未模拟]` 代表引擎未模擬（例：昇華紅字、猛擊餘震、圖騰快照）。
 - 參考 PoB 原始檔在 `pob/`；天賦樹資料／中英對照在 `tree-app/`。
+- **碎地重擊（尖刺戰吼）變體（84% 餘震）**：[pob/optimized-endgame-ws2-block-earthshock.txt](pob/optimized-endgame-ws2-block-earthshock.txt) ＝ 推薦終局 `ws2-block` ＋ 主天賦 `#12276`（1 點、124/124、零退款）＋碎地重擊 6 連（含 `餘震 II`）；改動與驗證見 [NOTES.md](NOTES.md) 7.6。
