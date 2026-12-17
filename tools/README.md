@@ -16,6 +16,7 @@
 | `build-tree-data.ps1` | 重建流程的 PowerShell 入口（依序呼叫上述 `.mjs`，需 Node 22） |
 | `build-zh-tw-data.cjs` | 由官方 zh-TW overlay（`poe2-i18n-zh-TW.json`，WebPoB／GGG CDN 0.5.5.10，含 `treeOverlays["1_0"]`）抽出 1.0 天賦樹節點的中文名稱與詞綴，產生 `../tree-app/zh-tw-data.js`（中英對照用）|
 | `build-guide-data.cjs` | 由 WebPoB `poe2-gems.json`／`poe2-classes.json`＋`../tree.html` 天賦樹＋`../tree-app/zh-tw-data.js` 產生 `../guide-data.js`：攻略頁名詞點擊彈窗（技能、輔助寶石、天賦、職業昇華）的中英名稱、等級、消耗、需求、詞綴、傷害範圍與說明 |
+| `build-tree-art.cjs` | 由 PoB2 `TreeData`（`skills.webp`、`frame.webp`、`tree.lua.json`）產生 `../tree-app/art-data.js` 與 `../tree-app/assets/{skills,frame}.webp`：**PoE2 遊戲原版節點圖示／外框**（與 poe2db.tw 顯示的是同一批 GGG `Art/2DArt` 圖），含節點 → 圖示 rect／外框種類對照（`icon`／`nodeOverlay`／`node.type`，共 4,990 個活節點）|
 
 **資料集摘要**：`tree_1_0.lua`（263,634 B gz）→ 5,425 節點（4,916 主樹 ＋ 509 昇華）、2,015 群組、6,436 條連線、68 個珠寶插槽、2,182 個名稱、2,887 條詞綴；
 座標公式沿用 PoB2：`x = group.x + R[orbit]·sin(2π·orbitIndex / skillsPerOrbit[orbit])`，`y = group.y − R[orbit]·cos(...)`。
@@ -33,3 +34,13 @@
 - `tree.html` 內嵌 `{v:3, tree, stages, builds}`：`tree` 為 PoB2 1.0 tree_1_0.lua 轉出的節點/群組/連線/名稱/詞綴；`stages` 為 README 6.3 的 Act 1–6 逐點清單（19/35/51/65/77/88 點）；`builds` 為 `tools/_builds/b1..b6.xml` 的 6 份 PoB 構築。
 - 由 `extract3.cjs`（README 6.3 表格＋XML 抽取）與 `bundle-v3.cjs` 合成 `tree-v3.gz.b64`，輸出 `tree-v3.gz.b64` 內嵌於 `tree.html`（`bundle-v3.cjs` 重跑出的 payload 除了 `meta.built` 日期外與現有內嵌完全一致）；重建流程見 `build-tree-data.ps1`（舊版）與 git 歷史中的 `bundle-v3.cjs`、`extract3.cjs`。
 - 節點座標公式與 PoB2 相同（group 中心 + orbit 半徑、角度），只在載入時計算。
+
+## 天賦樹美術（tree-app/art-data.js ＋ tree-app/assets/）
+
+- 素材：`<PoB2>/TreeData/skills.webp`（節點圖示圖集 1176×1606，663 張）、`frame.webp`（外框圖集 603×571，40 個外框：小點／核心／基石／珠寶／昇華／Oracle／Blighted…）。
+- 節點外框種類（`kinds`）依 PoB2 `PassiveTree.lua` 判定順序：`ClassStart` → `AscendClassStart` → `OnlyImage`（本站略過）→ `Socket` → `Keystone` → `Notable` → `Normal`，並優先採用節點自帶的 `nodeOverlay`（昇華／Oracle／Blighted／JewelSocketAlt）。
+- 圖示與外框的**世界尺寸**沿用 PoB2 `GetNodeTargetSize`：小點 圖示 37／外框 54、核心 54／80、基石 82／120、珠寶 76／76、昇華 37／80 與 54／100、昇華起點（AscendancyMiddle）50。
+- 重建方式（需要 PoB2 原始 `TreeData`，本機路徑 `build/pob_src/TreeData`）：
+  `node tools/build-tree-art.cjs "<TreeData 目錄>"`（會覆寫 `tree-app/art-data.js`、`tree-app/assets/*.webp`）。
+- 站上內嵌的樹（`tree-embed.gz.b64`，5,425 節點）比 pob_src 快照多 3 個 1.0.0b 節點（Master at Arms 戰幫選項 Redblade／Mutewind／Brinerot，官方資料 `icon=""`）：腳本會讀 `tree-embed.gz.b64` 補種類，並借用同群組多選項母節點（Lessons in War）的圖示。
+- 顯示風格參數（`tree-app/app.js` `PAL`）：底色 `#111113`、預設連線 `rgba(155,162,175,.42)`、已配置 `#ffd54f`、武器組 `#ff6b6b`／`#4ade80`／`#58b4ff`、搜尋 `#38bdf8`、hover `#ffffff`（皆取自 poe2db.tw 天賦樹；同軌道相鄰節點沿軌道畫弧）。

@@ -66,6 +66,26 @@ function enrich(tree) {
     n.dead = !!(fl.mastery || fl.onlyimg);
     // 昇華區域是否與主樹座標重疊 → 由上半徑/旗標即可，不另算
   }
+  // 完全同座標的節點（1.0 資料中 Master at Arms 的 3 個戰幫選項共用 group 中心）→ 小圓環展開，
+  // 否則三個節點完全疊在一起、只能點到最上面那一個。
+  const stackKey = new Map();
+  for (const id of Object.keys(N)) {
+    const n = N[id];
+    if (n.dead) continue;
+    const k = (n.g | 0) + '|' + (n.o | 0) + '|' + (n.i | 0);
+    if (!stackKey.has(k)) stackKey.set(k, []);
+    stackKey.get(k).push(id);
+  }
+  for (const ids of stackKey.values()) {
+    if (ids.length < 2) continue;
+    const cx0 = N[ids[0]].x, cy0 = N[ids[0]].y;
+    const rad = 95;
+    ids.forEach((id, k) => {
+      const a = -Math.PI / 2 + (2 * Math.PI * k) / ids.length;
+      N[id].x = cx0 + rad * Math.cos(a);
+      N[id].y = cy0 + rad * Math.sin(a);
+    });
+  }
   // 分類（dead 的不列入）
   for (const id of BYFLAG.attr.length ? [] : Object.keys(N)) {
     const n = N[id];
@@ -678,91 +698,197 @@ function getFrontier() {
 }
 function invalidateFrontier() { frontierKey = ''; }
 
+/* 視覺來源：
+ *   - 節點圖示／外框：PoE2 遊戲原版素材（TreeData/skills.webp、frame.webp，見 tree-app/art-data.js）
+ *     → 與 poe2db.tw 顯示的是同一批 GGG 官方 Art/2DArt 圖；本站自帶圖集，不連外站。
+ *   - 配色／線寬：借鑒 poe2db.tw 天賦樹（底 #111、預設線 rgba(155,162,175,.42)、
+ *     已配置線 #ffd54f、武器組 #ff6b6b／#4ade80／#58b4ff、搜尋 #38bdf8、hover #ffffff）。
+ */
+const ART = (typeof window !== 'undefined' && window.POE2_ART) || null;
+let ART_ICON = null, ART_KIND = null, ART_KINDS = [], ART_ATTR = null;
+const imgSkills = (typeof Image !== 'undefined') ? new Image() : null;
+const imgFrame = (typeof Image !== 'undefined') ? new Image() : null;
+let ART_LOAD_STARTED = false;
+
+const PAL = {
+  bg: '#111113',
+  edge: 'rgba(155,162,175,0.42)',      // poe2db: default line
+  edgeAlloc: '#ffd54f',                // poe2db: actived
+  edgeWs1: '#ff6b6b',                  // poe2db: weaponset1
+  edgeWs2: '#4ade80',                  // poe2db: weaponset2（原為 CSS green，調亮以利辨識）
+  edgeWs3: '#58b4ff',                  // poe2db: weaponset3
+  edgeAvail: 'rgba(226,190,118,0.52)', // 可配置（前線）線
+  filter: '#38bdf8',                   // poe2db: filter ring
+  hover: '#ffffff',
+};
+
+function hexA(hex, a) {
+  const h = String(hex || '#ffffff').replace('#', '');
+  const v = h.length === 3 ? h.split('').map((x) => x + x).join('') : h;
+  const n = parseInt(v, 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+
+/* 官方美術表（art-data.js）→ Map（節點 id → 圖示 rect 索引／外框種類） */
+function initArt() {
+  if (ART && !ART_ICON) {
+    ART_ICON = new Map(); ART_KIND = new Map();
+    for (const p of String(ART.icons || '').split(',')) {
+      const i = p.indexOf(':'); if (i < 0) continue;
+      const r = +p.slice(i + 1); if (r >= 0) ART_ICON.set(p.slice(0, i), r);
+    }
+    for (const p of String(ART.nkinds || '').split(',')) {
+      const i = p.indexOf(':'); if (i < 0) continue;
+      ART_KIND.set(p.slice(0, i), +p.slice(i + 1));
+    }
+    ART_KINDS = ART.kinds || [];
+    ART_ATTR = ART.attr || null;
+  }
+  if (imgSkills && !ART_LOAD_STARTED) {
+    ART_LOAD_STARTED = true;
+    imgSkills.onload = () => { requestDraw(); };
+    imgSkills.src = 'tree-app/assets/skills.webp';
+    imgFrame.onload = () => { requestDraw(); };
+    imgFrame.src = 'tree-app/assets/frame.webp';
+  }
+}
+
+/* 節點外框種類索引（無 art-data 時依旗標後備） */
+function kindOf(id) {
+  if (ART_KIND) { const k = ART_KIND.get(String(id)); if (k !== undefined) return k; }
+  const n = N[id];
+  if (!n) return 0;
+  const t = nodeType(n);
+  if (t === 'classstart') return 11;
+  if (t === 'ascstart') return 10;
+  if (t === 'keystone') return 2;
+  if (t === 'notable') return n.a ? 5 : 1;
+  if (t === 'jewel') return 3;
+  return n.a ? 4 : 0;
+}
+
+/* 兩點是否為「同群同軌道」→ 沿軌道畫弧（與遊戲／poe2db 相同；其餘畫直線） */
+function edgeArc(a, b) {
+  if (!a || !b) return null;
+  if (a.g !== b.g || (a.o | 0) !== (b.o | 0) || !(a.o | 0)) return null;
+  const g = T.groups && T.groups[a.g];
+  const rad = T._R && T._R[a.o | 0];
+  if (!g || !rad) return null;
+  const cnt = Math.max(1, (T._PER && T._PER[a.o | 0]) || 1);
+  const a1 = (2 * Math.PI * (((a.i | 0) % cnt))) / cnt;
+  const a2 = (2 * Math.PI * (((b.i | 0) % cnt))) / cnt;
+  let d = a2 - a1;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  if (Math.abs(d) < 1e-4) return null;
+  return { x: g.x, y: g.y, r: rad, s: a1 - Math.PI / 2, e: a1 - Math.PI / 2 + d, ccw: d < 0 };
+}
+
+function traceEdge(c, a, b) {
+  const A = N[a], B = N[b];
+  const arc = edgeArc(A, B);
+  c.moveTo(A.x, A.y);
+  if (arc) c.arc(arc.x, arc.y, arc.r, arc.s, arc.e, arc.ccw);
+  else c.lineTo(B.x, B.y);
+}
+
 function draw() {
   if (!ctx || !T) return;
+  initArt();
   const c = ctx;
-  c.setTransform(W.dpr, 0, 0, W.dpr, 0, 0);
-  c.fillStyle = '#0c0e14'; c.fillRect(0, 0, W.w, W.h);
-  // 背景徑向 (主樹中心)
-  const [cx, cy] = w2s(0, 0);
-  const bg = c.createRadialGradient ? c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W.w, W.h) * 0.75) : null;
-  if (bg) { bg.addColorStop(0, '#131722'); bg.addColorStop(1, '#0a0c11'); c.fillStyle = bg; c.fillRect(0, 0, W.w, W.h); }
   const sc = cam.scale;
-  const pad = 120;
-  const wx0 = -W.w / 2 / sc + cam.x - pad, wx1 = W.w / 2 / sc + cam.x + pad;
-  const wy0 = -W.h / 2 / sc + cam.y - pad, wy1 = W.h / 2 / sc + cam.y + pad;
-  const inView = (n) => n.x > wx0 && n.x < wx1 && n.y > wy0 && n.y < wy1;
+  c.setTransform(W.dpr, 0, 0, W.dpr, 0, 0);
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = 'high';
+
+  /* ---------- 背景 ---------- */
+  c.fillStyle = PAL.bg; c.fillRect(0, 0, W.w, W.h);
+  const [bcx, bcy] = w2s(0, 0);
+  if (c.createRadialGradient) {
+    const bg = c.createRadialGradient(bcx, bcy, 0, bcx, bcy, Math.max(W.w, W.h) * 0.85);
+    bg.addColorStop(0, 'rgba(40,42,50,0.55)');
+    bg.addColorStop(0.5, 'rgba(24,25,29,0.26)');
+    bg.addColorStop(1, 'rgba(5,5,7,0.7)');
+    c.fillStyle = bg; c.fillRect(0, 0, W.w, W.h);
+  }
 
   const ascMode = state.ascView;
   const vis = nodeVisible;
-
   const alloc = state.alloc, ws1 = state.ws1, ws2 = state.ws2, ws3 = state.ws3;
   const av = getFrontier();
   const detail = sc > 0.14;
-  // 上限：昇華樹的世界座標範圍較小、fit 後 scale 較大，避免節點被放大到互相遮蓋
-  const rS = Math.min(9, Math.max(2.6, 8.5 * sc * 10)), rN = Math.min(15, Math.max(4.2, 13 * sc * 10)), rK = Math.min(22, Math.max(5.4, 18 * sc * 10));
-  c.lineCap = 'round';
+  const hitSet = state.searchHits.length ? new Set(state.searchHits.map(String)) : null;
+
+  /* 視窗範圍（世界座標） */
+  const pad = 200;
+  const wx0 = cam.x - W.w / 2 / sc - pad, wx1 = cam.x + W.w / 2 / sc + pad;
+  const wy0 = cam.y - W.h / 2 / sc - pad, wy1 = cam.y + W.h / 2 / sc + pad;
+  const inView = (n) => n.x > wx0 && n.x < wx1 && n.y > wy0 && n.y < wy1;
+
+  c.save();
+  c.translate(W.w / 2, W.h / 2);
+  c.scale(sc, sc);
+  c.translate(-cam.x, -cam.y);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+
   const prim = (id) => has(alloc, id) || has(ws1, id) || has(ws2, id) || has(ws3, id);
+  const isAscN = (n) => (n.a ? 1 : 0);
+  const edgeVisible = (A, B) => !!(A && B && vis(A) && vis(B) && isAscN(A) === isAscN(B) &&
+    A.x > wx0 - 400 && A.x < wx1 + 400 && A.y > wy0 - 400 && A.y < wy1 + 400);
 
-  /* ---------- 邊 ---------- */
-  const edges = T.edges;
-  // pass 1: dim
+  const W_BASE = 2.3, W_ALLOC = 3.4;
+
+  /* ---------- 邊 1：一般連線 ---------- */
   c.beginPath();
-  for (const e of edges) {
-    const a = N[e[0]], b = N[e[1]];
-    if (!a || !b || !vis(a) || !vis(b)) continue;
-    if (isAsc(a) !== isAsc(b)) continue;
-    const pa = w2s(a.x, a.y), pb = w2s(b.x, b.y);
-    if ((pa[0] < -60 && pb[0] < -60) || (pa[0] > W.w + 60 && pb[0] > W.w + 60)) continue;
-    if ((pa[1] < -60 && pb[1] < -60) || (pa[1] > W.h + 60 && pb[1] > W.h + 60)) continue;
-    if (prim(e[0]) && prim(e[1])) continue;
-    if ((prim(e[0]) && av.has(String(e[1]))) || (prim(e[1]) && av.has(String(e[0])))) continue;
-    c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]);
+  for (const e of T.edges) {
+    const A = N[e[0]], B = N[e[1]];
+    if (!edgeVisible(A, B)) continue;
+    const a1 = prim(e[0]), b1 = prim(e[1]);
+    if (a1 && b1) continue;
+    if ((a1 && av.has(String(e[1]))) || (b1 && av.has(String(e[0])))) continue;
+    traceEdge(c, e[0], e[1]);
   }
-  c.strokeStyle = '#1b2030'; c.lineWidth = Math.max(1, 1.5 * sc * 10); c.stroke();
+  c.strokeStyle = PAL.edge; c.lineWidth = W_BASE; c.stroke();
 
-  // pass 2: available (available↔available 淡, available↔allocated 亮)
+  /* ---------- 邊 2：前線（可配置）連線 ---------- */
   c.beginPath();
-  for (const e of edges) {
-    const a = N[e[0]], b = N[e[1]];
-    if (!a || !b || !vis(a) || !vis(b)) continue;
-    if (isAsc(a) !== isAsc(b)) continue;
+  for (const e of T.edges) {
+    const A = N[e[0]], B = N[e[1]];
+    if (!edgeVisible(A, B)) continue;
     const a1 = prim(e[0]), b1 = prim(e[1]);
     const aa = av.has(String(e[0])), ab = av.has(String(e[1]));
     if (!((a1 && ab && !b1) || (b1 && aa && !a1))) continue;
-    const pa = w2s(a.x, a.y), pb = w2s(b.x, b.y);
-    c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]);
+    traceEdge(c, e[0], e[1]);
   }
-  c.strokeStyle = 'rgba(108,143,216,0.42)'; c.lineWidth = Math.max(1.2, 2.0 * sc * 10); c.stroke();
+  c.strokeStyle = PAL.edgeAvail; c.lineWidth = W_BASE * 1.2; c.stroke();
 
-  // pass 3: allocated edges (per category colors)
-  const drawEdgesFor = (set, color, wMul) => {
-    c.beginPath(); let any = false;
-    for (const e of edges) {
-      const a = N[e[0]], b = N[e[1]];
-      if (!a || !b || !vis(a) || !vis(b)) continue;
-      if (isAsc(a) !== isAsc(b)) continue;
+  /* ---------- 邊 3：已配置連線（底層柔光 + 亮線） ---------- */
+  const strokeSet = (set, color, glow) => {
+    let any = false;
+    c.beginPath();
+    for (const e of T.edges) {
+      const A = N[e[0]], B = N[e[1]];
+      if (!edgeVisible(A, B)) continue;
       if (!(has(set, e[0]) && has(set, e[1]))) continue;
-      const pa = w2s(a.x, a.y), pb = w2s(b.x, b.y);
-      c.moveTo(pa[0], pa[1]); c.lineTo(pb[0], pb[1]); any = true;
+      traceEdge(c, e[0], e[1]); any = true;
     }
-    if (any) { c.strokeStyle = color; c.lineWidth = Math.max(1.6, 2.6 * wMul * sc * 10); c.stroke(); }
+    if (!any) return;
+    if (glow) { c.globalAlpha = glow; c.strokeStyle = color; c.lineWidth = W_ALLOC * 3.1; c.stroke(); c.globalAlpha = 1; }
+    c.strokeStyle = color; c.lineWidth = W_ALLOC; c.stroke();
   };
-  drawEdgesFor(ws3, '#7a5cc4', 0.9);
-  drawEdgesFor(ws2, '#3aa0a0', 0.9);
-  drawEdgesFor(ws1, '#c06a4a', 0.9);
-  drawEdgesFor(alloc, '#b8862e', 1);
+  strokeSet(ws3, PAL.edgeWs3, 0.13);
+  strokeSet(ws2, PAL.edgeWs2, 0.13);
+  strokeSet(ws1, PAL.edgeWs1, 0.13);
+  strokeSet(alloc, PAL.edgeAlloc, 0.15);
 
   /* ---------- 節點 ---------- */
-  c.textAlign = 'center'; c.textBaseline = 'middle';
-  const hitSet = state.searchHits.length ? new Set(state.searchHits) : null;
+  const skillsReady = !!(imgSkills && imgSkills.complete && imgSkills.naturalWidth);
+  const frameReady = !!(imgFrame && imgFrame.complete && imgFrame.naturalWidth);
+  const labels = [];
 
   for (const id of T._alive) {
     const n = N[id];
-    if (!vis(n)) continue;
-    if (!inView(n)) continue;
-    const p = w2s(n.x, n.y);
-    const type = nodeType(n);
+    if (!vis(n) || !inView(n)) continue;
     const al = has(alloc, id), w1 = has(ws1, id), w2 = has(ws2, id), w3 = has(ws3, id);
     const allocated = al || w1 || w2 || w3;
     const available = !allocated && av.has(id);
@@ -770,122 +896,136 @@ function draw() {
     const hit = hitSet && hitSet.has(id);
     const anim = state.animate && state.animate.ids.has(id) ? Math.max(0, 1 - (performance.now() - state.animate.t) / 900) : 0;
 
-    let r = type === 'small' ? rS : (type === 'notable' || type === 'attr') ? rN : rK;
-    if (type === 'attr') r = rS * 2.0;
-    if (type === 'classstart') r = rK * 1.5;
-    if (type === 'ascstart') r = rK * 1.35;
-    if (type === 'jewel') r = rK * 0.95;
-    if (ascMode) r *= 0.8;
+    const ki = kindOf(id);
+    const kd = ART_KINDS[ki] || ART_KINDS[0] || { icon: 37, frame: 54, set: null };
+    const x = n.x, y = n.y;
+    const frameSize = kd.frame || 0;
+    const iconSize = kd.icon || 0;
 
-    // ---- 形狀路徑（先建 path，fill+stroke） ----
-    const shapePath = () => {
-      c.beginPath();
-      if (type === 'notable') {
-        const w = r * 1.5, h = r * 1.5;
-        if (c.roundRect) c.roundRect(p[0] - w, p[1] - h, w * 2, h * 2, r * 0.34);
-        else c.rect(p[0] - w, p[1] - h, w * 2, h * 2);
-      } else if (type === 'keystone') {
-        const s = r * 1.02;
-        c.moveTo(p[0], p[1] - s * 1.35); c.lineTo(p[0] + s * 1.35, p[1]); c.lineTo(p[0], p[1] + s * 1.35); c.lineTo(p[0] - s * 1.35, p[1]); c.closePath();
-      } else if (type === 'classstart' || type === 'ascstart') {
-        const s = r * 1.1;
-        if (c.roundRect) c.roundRect(p[0] - s, p[1] - s, s * 2, s * 2, s * 0.3); else c.rect(p[0] - s, p[1] - s, s * 2, s * 2);
-      } else if (type === 'jewel') {
-        c.arc(p[0], p[1], r * 1.15, 0, 7);
-      } else {
-        c.arc(p[0], p[1], r, 0, 7);
+    /* 已配置：底色柔光 */
+    if (allocated && frameSize) {
+      const col = w1 ? PAL.edgeWs1 : w2 ? PAL.edgeWs2 : w3 ? PAL.edgeWs3 : PAL.edgeAlloc;
+      const gr = c.createRadialGradient(x, y, frameSize * 0.18, x, y, frameSize * 0.92);
+      gr.addColorStop(0, hexA(col, 0.30)); gr.addColorStop(1, hexA(col, 0));
+      c.beginPath(); c.arc(x, y, frameSize * 0.92, 0, Math.PI * 2);
+      c.fillStyle = gr; c.fill();
+    }
+
+    /* 圖示（遊戲原版 Art 圖；未配置壓暗，PoB2 同樣畫 50% 灰） */
+    if (iconSize && skillsReady) {
+      const ri = ART_ICON ? ART_ICON.get(String(id)) : undefined;
+      let rect = (ri !== undefined && ART.rects[ri]) || null;
+      if (state.attr && state.attr.has(id) && ART_ATTR) {
+        const oi = state.attr.get(id) ?? 0;
+        const ar = ART.rects[ART_ATTR[oi] ?? ART_ATTR[0]];
+        if (ar) rect = ar;
       }
-    };
-
-    // 顏色：已配置 → 金（各組顏色）；可配置 → 藍；其餘 → 暗
-    let fill, stroke, lwMul = 1;
-    if (allocated) {
-      fill = '#ffcf5c'; stroke = '#fff3c4';
-      if (w1) { fill = '#e8a06a'; stroke = '#ffe2c8'; }
-      else if (w2) { fill = '#6fd3d3'; stroke = '#d4ffff'; }
-      else if (w3) { fill = '#b18ae8'; stroke = '#eadcff'; }
-    } else if (available) {
-      fill = type === 'jewel' ? '#3b3050' : '#25324b';
-      stroke = type === 'jewel' ? '#c084fc' : '#6c8fd8';
-    } else {
-      fill = '#131722'; stroke = '#252c3c';
-      if (type === 'notable' && !ascMode) stroke = '#3a3222';
-      if (type === 'keystone') stroke = '#43331f';
-      if (type === 'jewel') stroke = '#3a2b4f';
-      lwMul = 0.85;
-    }
-
-    // 昇華區域背後柔光
-    if (n.a && detail) {
-      // 小光暈（節點密集時略過）
-    }
-
-    shapePath();
-    c.fillStyle = fill; c.fill();
-    if (type === 'attr' && allocated) {
-      const oi = state.attr.get(id) ?? 0;
-      c.fillStyle = ['#d9534f', '#3fb950', '#4c8ff5'][oi % 3]; c.fill();
-    }
-    c.lineWidth = Math.max(1, r * 0.3) * (hov ? 2.1 : lwMul);
-    c.strokeStyle = hov ? '#ffffff' : stroke; c.stroke();
-
-    if (type === 'jewel' && allocated) {
-      c.beginPath(); c.arc(p[0], p[1], Math.max(1.5, r * 0.36), 0, 7); c.fillStyle = '#3a2a08'; c.fill();
-    }
-    if (type === 'jewel' && !allocated && available) {
-      c.beginPath(); c.arc(p[0], p[1], Math.max(1.3, r * 0.3), 0, 7); c.fillStyle = '#c084fc'; c.fill();
-    }
-    if (type === 'classstart' || type === 'ascstart') {
-      c.beginPath(); c.arc(p[0], p[1], Math.max(1.8, r * 0.34), 0, 7);
-      c.fillStyle = allocated ? '#3a2a08' : (available ? '#0c0e14' : '#2a3142'); c.fill();
-    }
-    if (allocated) {
-      // 內圈：主攻（alloc）為深色點
-      if (type !== 'attr' && type !== 'classstart' && type !== 'ascstart' && type !== 'jewel') {
-        c.beginPath(); c.arc(p[0], p[1], Math.max(1.4, r * 0.3), 0, 7);
-        c.fillStyle = w1 || w2 || w3 ? '#2a1908' : '#3a2a08'; c.fill();
+      if (rect) {
+        c.globalAlpha = allocated ? 1 : (available ? 1 : 0.62);
+        c.drawImage(imgSkills, rect[0], rect[1], rect[2], rect[3], x - iconSize / 2, y - iconSize / 2, iconSize, iconSize);
+        c.globalAlpha = 1;
       }
     }
+
+    /* 外框（未配置／可配置／已配置 三種官方外框） */
+    if (frameSize && kd.set && frameReady) {
+      const stIdx = allocated ? 2 : (available ? 1 : 0);
+      const nm = kd.set[stIdx] || kd.set[2] || kd.set[0];
+      const fr = nm && ART.frames ? ART.frames[nm] : null;
+      if (fr) {
+        const s = frameSize / Math.max(fr[2], fr[3]);
+        const dw = fr[2] * s, dh = fr[3] * s;
+        c.globalAlpha = allocated ? 1 : (available ? 1 : 0.74);
+        c.drawImage(imgFrame, fr[0], fr[1], fr[2], fr[3], x - dw / 2, y - dh / 2, dw, dh);
+        c.globalAlpha = 1;
+      }
+    }
+
+    /* 已配置：外圈亮環（poe2db 的 actived 環） */
+    if (allocated) {
+      const col = w1 ? PAL.edgeWs1 : w2 ? PAL.edgeWs2 : w3 ? PAL.edgeWs3 : PAL.edgeAlloc;
+      const r = Math.max(frameSize ? frameSize * 0.48 : iconSize * 0.6, 6);
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+      c.strokeStyle = col; c.lineWidth = Math.max(1.6, r * 0.12); c.stroke();
+    }
+
+    /* 搜尋命中 */
     if (hit) {
-      c.beginPath(); c.arc(p[0], p[1], r * 1.7 + 5, 0, 7); c.strokeStyle = '#7db4ff'; c.lineWidth = 2; c.stroke();
-    }
-    if (anim > 0) {
-      c.beginPath(); c.arc(p[0], p[1], r * (1.8 + 1.6 * anim), 0, 7);
-      c.strokeStyle = `rgba(255,225,150,${(0.85 * anim).toFixed(3)})`; c.lineWidth = 2.5; c.stroke();
-    }
-    if (hov) {
-      c.beginPath(); c.arc(p[0], p[1], r * 1.55 + 4, 0, 7); c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.5; c.stroke();
-      // ring 提示：可配置節點 hover 顯示「點擊」cursor 由 CSS
+      const r = Math.max(frameSize ? frameSize * 0.62 : iconSize * 0.7, 8);
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+      c.strokeStyle = PAL.filter; c.lineWidth = Math.max(2, r * 0.13); c.stroke();
     }
 
-    // 標籤：核心、基石、昇華起點、職業起點
-    if ((detail && (!ascMode || sc > 0.55 || hov)) && (type === 'notable' || type === 'keystone' || type === 'classstart' || type === 'ascstart')) {
+    /* 新配置脈衝 */
+    if (anim > 0) {
+      const r0 = Math.max(frameSize ? frameSize * 0.5 : iconSize * 0.6, 6);
+      c.beginPath(); c.arc(x, y, r0 * (1.05 + 1.3 * (1 - anim)), 0, Math.PI * 2);
+      c.strokeStyle = hexA('#ffe28a', 0.8 * anim); c.lineWidth = Math.max(2, r0 * 0.12); c.stroke();
+    }
+
+    /* hover / 選取 */
+    if (hov) {
+      const r = Math.max(frameSize ? frameSize * 0.56 : iconSize * 0.62, 7);
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+      c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = Math.max(1.5, r * 0.075); c.stroke();
+    }
+
+    /* 標籤（螢幕空間畫，先收集） */
+    const t = nodeType(n);
+    if ((detail || ascMode) && (t === 'notable' || t === 'keystone' || t === 'classstart' || t === 'ascstart')) {
+      if (!ascMode || sc > 0.5 || hov) labels.push({ id, type: t, hov, allocated, available, r: (frameSize || iconSize) * 0.5 });
+    }
+  }
+
+  c.restore();
+
+  /* ---------- 標籤（螢幕空間；重疊時自動讓位） ---------- */
+  if (labels.length) {
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    // 優先順序：滑鼠所在／選取 → 已配置 → 基石 → 其他
+    const prio = (it) => (it.hov ? 4 : 0) + (it.allocated ? 2 : 0) + (it.type === 'keystone' ? 1 : 0);
+    labels.sort((a, b) => prio(b) - prio(a));
+    const placedBoxes = [];
+    for (const it of labels) {
+      const n = N[it.id];
       const en = nameOf(n), zh = zhNameOf(n);
       const nm = zh || en;
-      if (nm) {
-        const fz = type === 'keystone' ? 12 : 11;
-        const ty = p[1] + r * 1.5 + fz + 1;
-        c.font = `${type === 'keystone' ? 700 : 600} ${fz}px "Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif`;
-        c.lineWidth = 3.2; c.strokeStyle = 'rgba(7,9,13,0.92)';
-        c.strokeText(nm, p[0], ty);
-        c.fillStyle = allocated ? '#ffe9a8' : (available ? '#c6d6ff' : '#8b96ad');
-        c.fillText(nm, p[0], ty);
-        if (zh && en && zh !== en) {
-          const efz = Math.max(9, fz - 2);
-          c.font = `500 ${efz}px "Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif`;
-          c.lineWidth = 2.6; c.strokeStyle = 'rgba(7,9,13,0.85)';
-          c.strokeText(en, p[0], ty + fz + 2);
-          c.fillStyle = allocated ? 'rgba(255,233,168,0.8)' : (available ? 'rgba(198,214,255,0.8)' : 'rgba(139,150,173,0.8)');
-          c.fillText(en, p[0], ty + fz + 2);
-        }
+      if (!nm) continue;
+      const p = w2s(n.x, n.y);
+      const rs = it.r * sc;
+      const fz = it.type === 'keystone' ? 12 : 11;
+      const efz = Math.max(9, fz - 2);
+      const twoLine = !!(zh && en && zh !== en);
+      const ty = p[1] + rs + fz + 2;
+      const fMain = (it.type === 'keystone' ? 700 : 600) + ' ' + fz + 'px "Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif';
+      const fSub = '500 ' + efz + 'px "Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif';
+      // 量測標籤外框，與已畫標籤重疊就讓位（滑鼠所在節點一定顯示）
+      c.font = fMain; const w1 = c.measureText(nm).width;
+      c.font = fSub; const w2 = twoLine ? c.measureText(en).width : 0;
+      const bw = Math.max(w1, w2) + 6;
+      const box = [p[0] - bw / 2, ty - fz, p[0] + bw / 2, ty + (twoLine ? fz + efz + 2 : fz)];
+      if (!it.hov && placedBoxes.some((q) => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) continue;
+      placedBoxes.push(box);
+      c.font = fMain;
+      c.lineWidth = 3.2; c.strokeStyle = 'rgba(0,0,0,0.88)';
+      c.strokeText(nm, p[0], ty);
+      c.fillStyle = it.allocated ? '#ffe4a3' : (it.available ? '#e3e8f2' : '#9aa2b1');
+      c.fillText(nm, p[0], ty);
+      if (twoLine) {
+        c.font = fSub;
+        c.lineWidth = 2.6; c.strokeStyle = 'rgba(0,0,0,0.82)';
+        c.strokeText(en, p[0], ty + fz + 2);
+        c.fillStyle = it.allocated ? 'rgba(255,228,163,0.82)' : (it.available ? 'rgba(227,232,242,0.8)' : 'rgba(154,162,177,0.8)');
+        c.fillText(en, p[0], ty + fz + 2);
       }
     }
   }
 
-  // 沒有配置時的提示
+  /* ---------- 空白提示 ---------- */
   if (!state.alloc.size && !state.ws1.size && !state.ws2.size) {
     c.font = '600 14px "Segoe UI","Noto Sans TC",sans-serif';
-    c.fillStyle = 'rgba(230,233,240,0.75)';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = 'rgba(226,230,238,0.7)';
     c.fillText('點擊你的職業起點開始配置，或在上方選擇 Act 1–6／預設構築／匯入 PoB', W.w / 2, 30);
   }
 }
@@ -902,12 +1042,12 @@ function drawMini() {
   const oy = (mh - (wy1 - wy0) * scale) / 2 - wy0 * scale;
   const mp = (x, y) => [x * scale + ox, y * scale + oy];
   // 配置節點
-  mctx.fillStyle = '#ffcf5c';
+  mctx.fillStyle = '#ffd54f';
   for (const id of state.alloc) { const n = N[id]; if (!n || n.a) continue; const [px, py] = mp(n.x, n.y); mctx.fillRect(px - 1, py - 1, 2, 2); }
   // 視窗框
   const [ax, ay] = s2w(0, 0), [bx, by] = s2w(W.w, W.h);
   const [mx0, my0] = mp(ax, ay), [mx1, my1] = mp(bx, by);
-  mctx.strokeStyle = 'rgba(212,163,89,0.9)'; mctx.lineWidth = 1.2;
+  mctx.strokeStyle = 'rgba(255,213,79,0.9)'; mctx.lineWidth = 1.2;
   mctx.strokeRect(Math.max(2, mx0), Math.max(2, my0), Math.min(mw - 4, mx1) - Math.max(2, mx0), Math.min(mh - 4, my1) - Math.max(2, my0));
   mini._map = { scale, ox, oy };
 }
@@ -1365,6 +1505,7 @@ function showHelp() {
 <li><b>配置節點</b>：左鍵點擊可配置（藍色）直接點上；點遠處節點會自動沿最短路徑補點。屬性點已配置後再點會循環切換 力量／敏捷／智慧。</li>
 <li><b>取消節點</b>：右鍵＝取消該節點與所有被切斷的子樹；<kbd>Shift</kbd>＋右鍵＝只取消該節點。</li>
 <li><b>中英對照</b>：節點名稱與詞綴採「官方繁中＋英文原文」雙行顯示（hover 提示、iPad 底部面板、樹上標籤、搜尋結果）；搜尋可用中文、英文或中文詞綴關鍵字。</li>
+<li><b>畫面美術</b>：節點圖示與外框是 <b>PoE2 遊戲原版素材</b>（<code>tree-app/assets/skills.webp</code>、<code>frame.webp</code>，與 poe2db.tw 用的是同一批 GGG 官方 Art 圖，本站自帶圖集、不連外站）；深色底、灰線與金／紅／綠／藍配色借鑒 poe2db.tw 天賦樹。縮放時節點會隨畫面放大縮小（同遊戲內），放大後才顯示節點名稱。</li>
 <li><b>階段</b>：上方 <b>Act 1–6</b> 依 README 第 6.3 節的 88 點逐點路線切換（19／35／51／65／77／88 點）。</li>
 <li><b>武器組</b>：右側「武器組」切換到 I／II／III 後點節點即分配武器組點數；點數上限依階段預設（Act 5 起 24 點）。</li>
 <li><b>昇華</b>：每個 Act 已自動帶入攻略 §三 的昇華配點（Act 2 多重大師 → Act 3 成長歲月 → Act 4 戰鬥傳統／卡魯神器 → Act 5 防禦架勢＋專精）；點上方 <b>建議昇華配點</b> 或右側（平板為 ☰ 面板）的「套用建議昇華」可一鍵重設；上限 8 點。多重大師的免費武器專精與戰鬥傳統的免費選項不另計點。</li>
@@ -1655,6 +1796,7 @@ async function boot() {
   canvas = $('#canvas'); ctx = canvas.getContext('2d');
   mini = $('#minimap'); mctx = mini ? mini.getContext('2d') : null;
   tipEl = $('#tooltip');
+  initArt();   // 載入遊戲原版節點圖示／外框圖集（tree-app/assets/）
   resize(); window.addEventListener('resize', resize);
   fillClassSelect(); fillAscSelect(); fillBuildSelect(); buildStageBar();
   bindCanvas(); bindKeys();
