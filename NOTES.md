@@ -410,7 +410,7 @@ $node = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\DeepSeek Harness.exe"   # E
 
 ## 九、1–31 級「充能斬」過渡改寫（PDF《決鬥者 騎士輪椅充能揮砍開荒攻略》，2026-12-18）
 
-> **來源**：使用者提供的 PDF `决斗者 骑士充能挥砍.pdf`（9 頁，標題「决斗者 骑士轮椅充能挥砍开荒攻略」）。以 PDF 文字層抽取後整理；寶石名稱、gemId 與效果逐項用 `pob2 data gem` 核對（PoE2 1.0）。PDF 的天賦只有文字描述（沒有節點 ID），本節**不改天賦樹**。
+> **來源**：使用者提供的 PDF `决斗者 骑士充能挥砍.pdf`（9 頁，標題「决斗者 骑士轮椅充能挥砍开荒攻略」）。以 PDF 文字層抽取後整理；寶石名稱、gemId 與效果逐項用 `pob2 data gem` 核對（PoE2 1.0）。PDF 也附了天賦截圖（第一章：`舉重若輕`／`鎮壓` 局部放大；第二、三章：整樹截圖），但**沒有節點 ID**；截圖已抽出並嵌入 §9.3，主天賦樹仍未改。
 >
 > **簡中 → 官方繁中（攻略用）**：浸血之刃＝`浴血之刃（Bloodied Blade，SkillGemBloodiedBlade）`、充能挥砍＝`充能斬（Charged Slash，SkillGemChargedSlash）`、元素军械＝`元素武裝（Elemental Armament）`、快速攻击＝`疾速攻擊（Rapid Attacks）`、狂怒＝`盛怒（Rage）`、元素集中＝`元素專注（Elemental Focus）`、防御姿态＝`防禦姿態（Defensive Stance）`、闪电协调＝`閃電同調（Lightning Attunement）`、撕裂冲刺＝`風切突刺（Rending Dash）`、裂地斩＝`裂地斬（Earthrend）`、剧变＝`動盪（Upheaval）`、电光之刃 II＝`雷導利刃 II`、战旗＝`戰爭之旗（War Banner）`、卡古兰战旗＝`卡古蘭戰旗`、就绪姿态＝`準備姿態（Ready Stance）`。
 
@@ -423,7 +423,7 @@ $node = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\DeepSeek Harness.exe"   # E
 | Act 2 輔助：`充能斬`←元素武裝 II、疾速攻擊 I、元素專注；`浴血之刃`←疾速攻擊 I、盛怒 I、防禦姿態；`風切突刺`←疾速攻擊 I | **採用** | 第 2 章第一個低階工匠石給 `充能斬` |
 | 精魂 2 選 1：`灰燼之捷`（刷圖）／`戰爭之旗`（打王） | **採用** | `.build` 預設 `灰燼之捷`；`戰爭之旗` 記在 `stage-skills.json` 的 `alt` |
 | 裝備思路（雙手劍、附加傷害手套、移速鞋、鍛鐵戒指、武器符文、項鍊 +1 近戰技能） | **採用** | 寫入 README Act 1／2 與 §5.2 |
-| 天賦先點暈眩閾值 | **不改樹**：Act 1–2 樹為通用雙手武器（`鎮壓`、`近戰暈眩累積`…） | 已在 §4／§5.2 註明 |
+| 天賦先點暈眩閾值（PDF 第一章截圖＝`舉重若輕`） | **辨識出節點**：`不痛不癢`（#44836）的決鬥者選項 **`舉重若輕`（Effortless Grace）**：+20% 暈眩閾值／+10% 攻擊消耗效能／近期擊中敵人 +20% 閃避；起點到此 7 點。**主樹不改**：Act 1–2 仍是通用雙手武器樹（`鎮壓`、`近戰暈眩累積`…） | 截圖與逐點見 §9.3；要不要照 PDF 圖改樹待確認 |
 | 昇華 `召喚侍從` → 侍從 `裂地斬`＋`劇變`（埋藏之刃聯動） | **不採用** | PDF 是「騎士」昇華；本攻略是「武器大師」，沒有侍從 |
 | 第 2 次昇華 `卡古蘭戰旗` | **不採用** | 同上；仍走第三節（`年少歷練`…） |
 | Act 3 起：`先祖怒嚎 I`、`疾速攻擊 II`、`盛怒 II`、`戰旗`＋`灰燼之捷` 雙開 | **不採用** | 本攻略 Lv31 已轉雙手錘（階段 B） |
@@ -439,3 +439,25 @@ $node = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\DeepSeek Harness.exe"   # E
 - **`buildplanner/`**：`stage-skills.json` 改為 `act1`、`act2` 各自條目（`tools/build-buildplanner.cjs` 的 `skillsForStage` 先讀 `stages[stageId]`，其餘仍用階段 `B`）；8 個 `.build` 已重跑 —— Act 1 3 組技能、Act 2 4 組技能。
 - **`guide-data.js`**：追加 5 個新寶石的彈窗資料＋別名（`浴血之刃`、`元素專注`、`防禦姿態`、`閃電同調`、`風切突刺`；資料來自 `pob2 data gem`＋`gem-icons.json`）；`build-guide-data.cjs` 的 `GEM_ALIASES` 同步補上（含簡體別名）。
 - **驗證**：`pob2 data gem --json` 逐項核對 gemId／繁中名／效果；`tools/build-buildplanner.cjs` 重跑 `missing=0`、`unreachable=0`（6 個開荒檔 passives 仍 19/35/51/65/77/88）；`guide-data.js` 通過 `node --check` 與 `JSON.parse`；`.build` 仍屬「未在遊戲 Build Planner 實載」的產出。
+
+### 9.3 PDF 天賦截圖與節點辨識（2026-12-19）
+
+> **圖片來源**：`决斗者 骑士充能挥砍.pdf` 抽取（`pypdf` 解出嵌入圖，已存入 `img/pdf-charged-slash/`）。四張皆為 **PoB2 天賦樹截圖**（深色底、彩色節點圖示、作者用黃線畫路線／紅線標重點），不是遊戲內建天賦頁；截圖沒有節點 ID。
+
+| 圖 | PDF 頁 | 內容 |
+| :--- | :---: | :--- |
+| [act1_effortless_grace.png](img/pdf-charged-slash/act1_effortless_grace.png) | 5 | 第一章局部放大：`舉重若輕`（決鬥者選項）與其連線 |
+| [act1_taunt_path.png](img/pdf-charged-slash/act1_taunt_path.png) | 5 | 第一章局部放大：起點一帶路線（黃線），tooltip 為 `鎮壓`，紅線標重點路段 |
+| [act2_tree.png](img/pdf-charged-slash/act2_tree.png) | 6 | 第二章天賦：整樹截圖（黃線＝已配路線；紅箭頭標重點） |
+| [act3_tree.png](img/pdf-charged-slash/act3_tree.png) | 7 | 第三章天賦：整樹截圖（紅圈／紅箭頭標重點） |
+
+**節點辨識（可確認者）**
+
+- PDF 原文：「第一章天賦加點：優先點到**暈眩閾值**，否則攻擊動作前搖太長，被打斷後無法進入就緒姿勢…後續一路向下點出**傷害加成**。」
+- 截圖 tooltip 的 `举重若轻` → 對照 PoB2 `tree_1_0.lua` ＝ **#44836 `不痛不癢` 的決鬥者選項 `Effortless Grace`（#49869）**：+20% 暈眩閾值、+10% 攻擊消耗效能、近期擊中敵人 +20% 閃避。
+- 由決鬥者起點（#50986）到 #44836 的最短路徑為 **7 點**（兩條等長；以 `tree-embed` 相鄰圖 BFS）：
+  - A：`護甲和閃避` #59779 → `攻擊速度` #97 → `攻擊速度` #52442 → `護甲和閃避` #34061 → `固守戰場` #56910 → `護甲和閃避` #47150 → `不痛不癢` #44836
+  - B：`投射物傷害` #59915 → `攻擊速度` #97 → `攻擊速度` #14254 → `投射物傷害` #13081 → `殘酷無情` #44605 → `護甲和閃避` #38779 → `不痛不癢` #44836
+  - 途中 `護甲和閃避` 的「決鬥者」選項可改為 `暈眩門檻`（+12% 暈眩閾值）；A／B 哪條是 PDF 原圖的路線，仍在逐點對位。
+- 之後「一路向下點出傷害加成」：由 #44836 再往南到 `雙手武器：傷害` ×5 → `鎮壓` #25513（11 點），或到 `雙手武器效果範圍` #11410（9 點）等。本攻略 §6 的 Act 1–2 主樹是另一套（通用雙手武器＋屬性點路線），**未替換**。
+- ⚠ 第二、三章兩張整樹截圖是 **PoB2 局部放大**（節點間距約 10–15px）且無 UI 座標可對齊，目前**未**逐點還原，只保留原圖供對照。若要整棵 Act 1–3 樹都照 PDF 換，需要先做全樹節點對位，再重算 BuildPlanner（`missing=0`／`unreachable=0` 驗證與 6 段模擬曲線都要重跑）。
