@@ -436,3 +436,5 @@ $node = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\DeepSeek Harness.exe"   # E
 - **Act 2 技能**：`充能斬`—`元素武裝 II`—`疾速攻擊 I`—`元素專注`；`浴血之刃`—`疾速攻擊 I`—`盛怒 I`—`防禦姿態`；`風切突刺`—`疾速攻擊 I`；精魂同上。
 - **Lv31 轉型不變**：拿到 Tier 9 技能石後換 `大地震擊`＋`鍛造之錘`（雙手錘）；`浴血之刃`／`充能斬`／`風切突刺` 可移除。
 - **`buildplanner/`**：`stage-skills.json` 改為 `act1`、`act2` 各自條目（`tools/build-buildplanner.cjs` 的 `skillsForStage` 先讀 `stages[stageId]`，其餘仍用階段 `B`）；8 個 `.build` 已重跑 —— Act 1 3 組技能、Act 2 4 組技能。
+- **`guide-data.js`**：追加 5 個新寶石的彈窗資料＋別名（`浴血之刃`、`元素專注`、`防禦姿態`、`閃電同調`、`風切突刺`；資料來自 `pob2 data gem`＋`gem-icons.json`）；`build-guide-data.cjs` 的 `GEM_ALIASES` 同步補上（含簡體別名）。
+- **驗證**：`pob2 data gem --json` 逐項核對 gemId／繁中名／效果；`tools/build-buildplanner.cjs` 重跑 `missing=0`、`unreachable=0`（6 個開荒檔 passives 仍 19/35/51/65/77/88）；`guide-data.js` 通過 `node --check` 與 `JSON.parse`；`.build` 仍屬「未在遊戲 Build Planner 實載」的產出。
