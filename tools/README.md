@@ -33,7 +33,7 @@
 
 ## v2（重做版）資料包
 
-- `tree.html` 內嵌 `{v:3, tree, stages, builds}`：`tree` 為 PoB2 1.0 tree_1_0.lua 轉出的節點/群組/連線/名稱/詞綴；`stages` 為 README 6.3 的 Act 1–6 逐點清單（19/35/51/65/77/88 點）；`builds` 為 `tools/_builds/b1..b6.xml` 的 6 份 PoB 構築。
+- `tree.html` 內嵌 `{v:3, tree, stages, builds}`：`tree` 為 PoB2 1.0 tree_1_0.lua 轉出的節點/群組/連線/名稱/詞綴；`stages` 為 README 6.3 的 Act 1–6 逐點清單（19/35/56/65/77/88 點；2026-12-19 起 Act 1–3 跟文檔 1–30 天賦圖，見 NOTES §9.5）；`builds` 為 `tools/_builds/b1..b6.xml` 的 6 份 PoB 構築。
 - 由 `extract3.cjs`（README 6.3 表格＋XML 抽取）與 `bundle-v3.cjs` 合成 `tree-v3.gz.b64`，輸出 `tree-v3.gz.b64` 內嵌於 `tree.html`（`bundle-v3.cjs` 重跑出的 payload 除了 `meta.built` 日期外與現有內嵌完全一致）；重建流程見 `build-tree-data.ps1`（舊版）與 git 歷史中的 `bundle-v3.cjs`、`extract3.cjs`。
 - 節點座標公式與 PoB2 相同（group 中心 + orbit 半徑、角度），只在載入時計算。
 

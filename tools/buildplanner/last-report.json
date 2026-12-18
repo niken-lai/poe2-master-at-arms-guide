@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T09:34:54.196Z",
+  "generated_at": "2026-12-18T18:54:50.877Z",
   "generator": "tools/build-buildplanner.cjs",
   "files": [
     {
@@ -11,7 +11,7 @@
       "unreachable": 0,
       "unreachable_ids": [],
       "skills": 3,
-      "bytes": 1328
+      "bytes": 1329
     },
     {
       "file": "武器大師 Lv28 Act2（35點）開荒.build",
@@ -22,18 +22,18 @@
       "unreachable": 0,
       "unreachable_ids": [],
       "skills": 4,
-      "bytes": 2165
+      "bytes": 2121
     },
     {
-      "file": "武器大師 Lv40 Act3（51點）開荒.build",
+      "file": "武器大師 Lv40 Act3（56點）開荒.build",
       "kind": "leveling",
       "level": 40,
-      "passives": 51,
+      "passives": 56,
       "missing_ids": [],
       "unreachable": 0,
       "unreachable_ids": [],
       "skills": 7,
-      "bytes": 3943
+      "bytes": 4072
     },
     {
       "file": "武器大師 Lv50 Act4（65點）開荒.build",
@@ -44,7 +44,7 @@
       "unreachable": 0,
       "unreachable_ids": [],
       "skills": 7,
-      "bytes": 4368
+      "bytes": 4354
     },
     {
       "file": "武器大師 Lv58 Act5（77點）開荒.build",
@@ -55,7 +55,7 @@
       "unreachable": 0,
       "unreachable_ids": [],
       "skills": 8,
-      "bytes": 4929
+      "bytes": 4909
     },
     {
       "file": "武器大師 Lv65 Act6（88點）開荒.build",
@@ -66,7 +66,7 @@
       "unreachable": 0,
       "unreachable_ids": [],
       "skills": 8,
-      "bytes": 5293
+      "bytes": 5253
     },
     {
       "file": "武器大師 Lv94 終局推薦（格擋 40%）.build",
