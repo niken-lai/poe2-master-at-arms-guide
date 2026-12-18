@@ -19,8 +19,8 @@
         "id": "Metadata/Items/Gems/SkillGemChargedSlash",
         "minLevel": 1,
         "supports": [
-          { "zh": "元素武裝 I", "en": "Elemental Armament I", "id": "Metadata/Items/Gems/SupportGemPrimalArmament", "alt": "閃電同調（Metadata/Items/Gems/SupportGemLightningInfusion）" },
-          { "zh": "疾速攻擊 I", "en": "Rapid Attacks I", "id": "Metadata/Items/Gems/SupportGemMartialTempo" }
+          { "zh": "元素武裝 I", "en": "Elemental Armament I", "id": "Metadata/Items/Gems/SupportGemPrimalArmament" },
+          { "zh": "疾速攻擊 I", "en": "Rapid Attacks I", "id": "Metadata/Items/Gems/SupportGemMartialTempo", "alt": "閃電同調（Metadata/Items/Gems/SupportGemLightningInfusion）" }
         ]
       },
       {
