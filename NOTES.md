@@ -335,8 +335,6 @@
 - **不改 DPS／EHP 面板的理由**：`#12276` 只給「餘震機率」，`pob2` 完全不把猛擊餘震計入面板（`surpassing-slam-aftershocks-unsimulated`，`AftershockChance` 0 引用），所以樹上的這一動在 PoB2 是 0% 變動；第 14 組不是主技能組，也不影響主技能的面板。因此這個檔案沿用的面板仍與 ② 相同：**389,316.9 DPS／11,920.6 EHP／40% 格擋**。切到第 14 組看碎地重擊時，面板（Slam 63,968.7／Explosion 248,189.6）**仍然不含餘震那一段**，不能拿它跟 389,316.9 比。
 - **武器組計算方式（重要）**：引擎用 `GetSocketGroupWeaponSet(mainSocketGroup)` 決定要算哪一組（`CalcSetup.lua:1082`）。你的主技能 `大地震擊` 是 `set2=true`，所以面板只算 **WS2（11 點）**；WS1 那 11 點（戰吼冷卻／Empowered Attack）在這個數字裡是 0。`#12276` 放在**主樹**，任何武器組都生效，所以不受此影響。
 - **為什麼不建議 `#15738`＋`#52403`（各 +5%）**：它們掛在 WS1 的 `#12418` 後面，主樹／WS2 都不可達；硬把 `#3988/#12418` 搬到 WS2 會讓 `weaponSetPointsShared`（`used − min(ws1,ws2)`，見 `Build.lua:1030`）失衡，要退 3 點才裝得下。
-- **本次驗證方式（誠實說明）**：這個 session 的 shell 是低完整性權杖，`pob2` 需要啟用子程序的指令（`load`／`summary`／`what-if`）全部回 `spawn EPERM`，所以這次做不到「重新計算面板」。改用可靜態驗證的檢查：
-  - `pob2 import <新檔>` 解析成功：148 節點、14 技能組、主技能 Sunder、Lv94；
-  - 對照 1.0 樹資料：`#12276` 存在（+8% 餘震），與已配置的 `#26725` 相鄰；`餘震 II` 用官方 gemId `SupportGemAftershockTwo`；
-  - 點數：`used 135 − min(ws1 11, ws2 11) = 124 / 124`（引擎 `EstimatePlayerProgress` 公式）；
-  - 連通性：主樹 126/126、WS2 137/137 皆可從起點到達。
+- **驗證（2026-12-18 已用 `pob2` 引擎重算）**：`pob2 load` ＋ `pob2 summary` 這份變體檔 → **CombinedDPS 389,316.9／TotalEHP 11,920.6**，與 ② 完全相同（符合上面「`#12276` 不被模擬 → 0% 面板」的預期）；`pob2 tree inspect` → **Passives 124/124、WS1 11/30、WS2 11/30、148 節點**；`pob2 skills` → 14 組、主技能 `#6 大地震擊`、`#14 Earthshatter 6L (aftershock build)` 內容正確。
+  - 同日也修正了先前的環境問題：當 `pob2` 回 `spawn EPERM` 時，是**舊的 PoB2 daemon（由低完整性 shell 起的）在 spawn 計算用 worker 時被拒**。解法：`pob2 stop`，然後在較寬權限的環境（或你自己的一般 PowerShell 視窗）跑一次任何 `pob2` 指令讓 daemon 重起即可；之後在受限 shell 的 `pob2` 也能正常算。
+  - 靜態檢查也一致：`#12276` 存在且與已配置 `#26725` 相鄰、`餘震 II` 用官方 gemId `SupportGemAftershockTwo`、主樹 126/126 與 WS2 137/137 全部連通。
