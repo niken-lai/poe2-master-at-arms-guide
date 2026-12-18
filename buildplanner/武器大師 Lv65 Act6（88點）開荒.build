@@ -268,5 +268,115 @@
    "id": "strength69"
   }
  ],
- "skills": []
+ "skills": [
+  {
+   "id": "Metadata/Items/Gems/SkillGemSunder",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemHeft"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemHeavySwing"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemRageThree"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemFistOfWarTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemForgeHammer",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemConcentratedEffect"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemFireInfusion"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemFistOfWarThree"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemRageforgedTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemLeapSlam",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemRageTwo"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemCadence"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemShockwaveTotem",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemAncestralUrgencyTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemInfernalCry",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemRagingCry"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemEchoingCry"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemFireMastery"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemOverwhelmingPresence",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemClarity"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemTimeOfNeed",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemIngenuityTwo"
+    }
+   ]
+  }
+ ]
 }

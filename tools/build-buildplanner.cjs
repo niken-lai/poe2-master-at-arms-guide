@@ -4,6 +4,7 @@
  *
  * Inputs (all inside this repo):
  *   tools/buildplanner/stages.json      Act 1-6 leveling trees (numeric passive ids, 88 pts)
+ *   tools/buildplanner/stage-skills.json Act 1-6 gem links from NOTES §5.2 (stage A / B, minLevel gated)
  *   tools/buildplanner/passive-ids.json numeric passive id -> GGG string id (+ class starts)
  *   tree_1_0.lua                        PoB2 tree topology (node id + connections) used to check reachability
  *   pob/*.txt                           PoB2 share codes: the 2 endgame builds (tree nodes + skill groups)
@@ -40,6 +41,7 @@ const BP_DIR = path.join(REPO, 'buildplanner');
 const DATA_DIR = path.join(REPO, 'tools', 'buildplanner');
 const IDS_FILE = path.join(DATA_DIR, 'passive-ids.json');
 const STAGES_FILE = path.join(DATA_DIR, 'stages.json');
+const STAGE_SKILLS_FILE = path.join(DATA_DIR, 'stage-skills.json');
 const TREE_LUA = path.join(REPO, 'tree_1_0.lua');
 const REPORT_FILE = path.join(DATA_DIR, 'last-report.json');
 const DEFAULT_GAME_DIR = path.join(
@@ -184,6 +186,19 @@ function reachability(adj, nodeIds, start) {
 
 // ---------------------------------------------------------------- main
 
+// Stage skill setup: NOTES.md §5.2 stage A (Act 1-2) / B (Act 3-6); skip gems whose
+// unlock minLevel is above the snapshot level (Leap Slam Lv22, Time of Need Lv58 = Act 5).
+function skillsForStage(stageSkillDoc, stageId, level) {
+  const branch = stageId === 'act1' || stageId === 'act2' ? 'A' : 'B';
+  const groups = (stageSkillDoc.stages || {})[branch] || [];
+  const out = [];
+  for (const g of groups) {
+    if (g.minLevel && level < g.minLevel) continue;
+    out.push({ id: g.id, support_skills: (g.supports || []).map((s) => ({ id: s.id })) });
+  }
+  return out;
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
 
@@ -202,6 +217,7 @@ function main() {
   const adj = parseTopology(TREE_LUA);
   const stagesDoc = readJson(STAGES_FILE);
   const stages = stagesDoc.stages;
+  const stageSkillDoc = readJson(STAGE_SKILLS_FILE);
 
   const jobs = [];
   let acc = [];
@@ -211,7 +227,7 @@ function main() {
     if (!level) throw new Error('no level for stage ' + st.id);
     const actLabel = st.label.replace(/\s+/g, '');
     const name = `武器大師 Lv${level} ${actLabel}（${acc.length}點）開荒`;
-    jobs.push({ file: name + '.build', name, level, nodes: acc.slice(), skills: [], kind: 'leveling' });
+    jobs.push({ file: name + '.build', name, level, nodes: acc.slice(), skills: skillsForStage(stageSkillDoc, st.id, level), kind: 'leveling' });
   }
   if (acc.length !== 88) throw new Error('leveling total is ' + acc.length + ', expected 88');
 

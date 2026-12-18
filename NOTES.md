@@ -345,14 +345,16 @@
 
 | 檔案（＝遊戲內顯示名稱） | 對應 | 節點數 | 技能組 |
 | :--- | :--- | ---: | ---: |
-| `武器大師 Lv16 Act1（19點）開荒.build` | Act 1 主天賦 | 19 | — |
-| `武器大師 Lv28 Act2（35點）開荒.build` | Act 2 | 35 | — |
-| `武器大師 Lv40 Act3（51點）開荒.build` | Act 3 | 51 | — |
-| `武器大師 Lv50 Act4（65點）開荒.build` | Act 4 | 65 | — |
-| `武器大師 Lv58 Act5（77點）開荒.build` | Act 5 | 77 | — |
-| `武器大師 Lv65 Act6（88點）開荒.build` | Act 6 | 88 | — |
+| `武器大師 Lv16 Act1（19點）開荒.build` | Act 1 主天賦（§5.2 階段 A） | 19 | 5 |
+| `武器大師 Lv28 Act2（35點）開荒.build` | Act 2（階段 A 全 6 組） | 35 | 6 |
+| `武器大師 Lv40 Act3（51點）開荒.build` | Act 3（階段 B，不含緊急時刻） | 51 | 7 |
+| `武器大師 Lv50 Act4（65點）開荒.build` | Act 4（同上） | 65 | 7 |
+| `武器大師 Lv58 Act5（77點）開荒.build` | Act 5（階段 B 全 8 組） | 77 | 8 |
+| `武器大師 Lv65 Act6（88點）開荒.build` | Act 6（同上） | 88 | 8 |
 | `武器大師 Lv94 終局推薦（格擋 40%）.build` | [pob/optimized-endgame-ws2-block.txt](pob/optimized-endgame-ws2-block.txt)（124/124、WS1 11／WS2 11） | 146 | 13 |
 | `武器大師 Lv94 碎地重擊（餘震 84%）.build` | [pob/optimized-endgame-ws2-block-earthshock.txt](pob/optimized-endgame-ws2-block-earthshock.txt)（124/124） | 147 | 14 |
+
+> **開荒階段的技能／輔助（2026-12-18 補）**：先前 6 個開荒 `.build` 的 `skills` 是空的；現在依 §5.2 連線表寫入（Act 1–2＝階段 A、Act 3–6＝階段 B），資料在 `tools/buildplanner/stage-skills.json`（每個 gemId 都用 `pob2 data gem` 核對）。依等級門檻略去：Act 1 無 `躍擊`（Lv22）、Act 3–4 無 `緊急時刻`（攻略註明 Act 5 拿 100 精魂後）；其餘 `疾速攻擊 I/II`、`盛怒 II/III` 取後者，震波圖騰的 `應急圖騰 II／堅韌圖騰 II` 取前者（備選記在 JSON 的 `alt`）。終局兩檔的技能組則照舊由 PoB2 分享碼 XML 解出。
 
 **重新產生**
 
@@ -364,7 +366,7 @@ $node = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\DeepSeek Harness.exe"   # E
 & $node tools/build-buildplanner.cjs --refresh-ids "<GGG poe2-skilltree-export data.json>"   # 更新 tools/buildplanner/passive-ids.json
 ```
 
-- 輸入（都在 repo 內）：`tools/buildplanner/stages.json`（Act 1–6 共 88 點；由舊 `tree/stages.json` 原樣搬入）、`tools/buildplanner/passive-ids.json`（PoB2 節點數字 ID → `.build` 字串 ID，5,422 個；源自 GGG 官樹匯出）、`tree_1_0.lua`（節點連線，用來檢查連通性）、`pob/optimized-endgame-ws2-block*.txt`（終局樹與技能組直接從分享碼解出：`<Spec nodes>` ＋ `<SkillSet><Skill>` 的 `gemId`）。
+- 輸入（都在 repo 內）：`tools/buildplanner/stages.json`（Act 1–6 共 88 點；由舊 `tree/stages.json` 原樣搬入）、`tools/buildplanner/stage-skills.json`（開荒階段 A／B 的技能＋輔助連線與 `minLevel`）、`tools/buildplanner/passive-ids.json`（PoB2 節點數字 ID → `.build` 字串 ID，5,422 個；源自 GGG 官樹匯出）、`tree_1_0.lua`（節點連線，用來檢查連通性）、`pob/optimized-endgame-ws2-block*.txt`（終局樹與技能組直接從分享碼解出：`<Spec nodes>` ＋ `<SkillSet><Skill>` 的 `gemId`）。
 - 產生時會驗證：每個節點都對得到字串 ID（本次 missing=0）、全部節點可從職業起點連通（unreachable=0）、JSON 可解析；報告寫在 `tools/buildplanner/last-report.json`。
 - 終局清單含所有已配置節點（昇華＋武器組＋主樹），只略去職業起點（遊戲內隱含）——與舊產生器相同；遊戲內 Build Planner **沒有**武器組／昇華點數模型，所以 `.build` 只是「一次點完的清單」，不代表遊戲內可以照點數配。
 - 仍屬「未驗證」產出：本次沒有在遊戲客戶端 Build Planner 實際載入。

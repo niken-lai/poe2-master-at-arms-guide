@@ -71,6 +71,6 @@
 ## BuildPlanner `.build` 產生器（`build-buildplanner.cjs`，2026-12-18 新增）
 
 - 產生 `../buildplanner/*.build`（8 檔：6 幕開荒 19–88 點 ＋ `武器大師 Lv94 終局推薦（格擋 40%）` ＋ `武器大師 Lv94 碎地重擊（餘震 84%）`），並複製到 `Documents\My Games\Path of Exile 2\BuildPlanner`。
-- 輸入：`buildplanner/stages.json`（Act 1–6 共 88 點，舊 `tree/stages.json` 原樣搬入）、`buildplanner/passive-ids.json`（數字節點 ID → `.build` 字串 ID，5,422 個，源自 GGG `poe2-skilltree-export`）、`tree_1_0.lua`（連通性）、`../pob/optimized-endgame-ws2-block*.txt`（終局樹＋技能組，直接解 PoB2 分享碼）。
+- 輸入：`buildplanner/stages.json`（Act 1–6 共 88 點，舊 `tree/stages.json` 原樣搬入）、`buildplanner/stage-skills.json`（§5.2 階段 A／B 開荒技能＋輔助連線與 `minLevel`；Act 1 略過 Lv22 躍擊、Act 3–4 略過 Act 5 的緊急時刻）、`buildplanner/passive-ids.json`（數字節點 ID → `.build` 字串 ID，5,422 個，源自 GGG `poe2-skilltree-export`）、`tree_1_0.lua`（連通性）、`../pob/optimized-endgame-ws2-block*.txt`（終局樹＋技能組，直接解 PoB2 分享碼）。
 - 指令：`node tools/build-buildplanner.cjs`；選項 `--no-game-copy`、`--out-dir <dir>`、`--refresh-ids "<GGG data.json>"`。報告在 `tools/buildplanner/last-report.json`；舊的 15/12 `.build`（`Master at Arms - Level … - Guide.build`）由腳本自動清除。
 - 注意：遊戲內 Build Planner 沒有武器組／昇華點數模型；`.build` 只是「一次點完的清單」。輸出檔名與 `name` 皆為中文（`武器大師 Lv94 …`）。

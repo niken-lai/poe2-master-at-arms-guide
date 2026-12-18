@@ -61,5 +61,60 @@
    "id": "enemies_on_low_life13"
   }
  ],
- "skills": []
+ "skills": [
+  {
+   "id": "Metadata/Items/Gems/SkillGemRollingSlam",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemHeavySwing"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMomentum"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemBoneshatter",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemBrutality"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemCloseCombat"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemShockwaveTotem",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMartialTempo"
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemHeft"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemInfernalCry",
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemRagingCry"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemIngenuity"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+   "support_skills": []
+  }
+ ]
 }

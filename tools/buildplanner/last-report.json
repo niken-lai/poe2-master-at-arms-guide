@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T04:05:05.984Z",
+  "generated_at": "2026-12-18T07:55:21.987Z",
   "generator": "tools/build-buildplanner.cjs",
   "files": [
     {
@@ -10,8 +10,8 @@
       "missing_ids": [],
       "unreachable": 0,
       "unreachable_ids": [],
-      "skills": 0,
-      "bytes": 793
+      "skills": 5,
+      "bytes": 1901
     },
     {
       "file": "武器大師 Lv28 Act2（35點）開荒.build",
@@ -21,8 +21,8 @@
       "missing_ids": [],
       "unreachable": 0,
       "unreachable_ids": [],
-      "skills": 0,
-      "bytes": 1327
+      "skills": 6,
+      "bytes": 2720
     },
     {
       "file": "武器大師 Lv40 Act3（51點）開荒.build",
@@ -32,8 +32,8 @@
       "missing_ids": [],
       "unreachable": 0,
       "unreachable_ids": [],
-      "skills": 0,
-      "bytes": 1797
+      "skills": 7,
+      "bytes": 3943
     },
     {
       "file": "武器大師 Lv50 Act4（65點）開荒.build",
@@ -43,8 +43,8 @@
       "missing_ids": [],
       "unreachable": 0,
       "unreachable_ids": [],
-      "skills": 0,
-      "bytes": 2222
+      "skills": 7,
+      "bytes": 4368
     },
     {
       "file": "武器大師 Lv58 Act5（77點）開荒.build",
@@ -54,8 +54,8 @@
       "missing_ids": [],
       "unreachable": 0,
       "unreachable_ids": [],
-      "skills": 0,
-      "bytes": 2628
+      "skills": 8,
+      "bytes": 4929
     },
     {
       "file": "武器大師 Lv65 Act6（88點）開荒.build",
@@ -65,8 +65,8 @@
       "missing_ids": [],
       "unreachable": 0,
       "unreachable_ids": [],
-      "skills": 0,
-      "bytes": 2992
+      "skills": 8,
+      "bytes": 5293
     },
     {
       "file": "武器大師 Lv94 終局推薦（格擋 40%）.build",
@@ -94,20 +94,5 @@
     }
   ],
   "game_dir": "C:\\Users\\Win11\\Documents\\My Games\\Path of Exile 2\\BuildPlanner",
-  "removed_legacy": [
-    "Master at Arms - Level 16 - Act 1 (19 pts) - Guide.build",
-    "Master at Arms - Level 28 - Act 2 (35 pts) - Guide.build",
-    "Master at Arms - Level 40 - Act 3 (51 pts) - Guide.build",
-    "Master at Arms - Level 50 - Act 4 (65 pts) - Guide.build",
-    "Master at Arms - Level 58 - Act 5 (77 pts) - Guide.build",
-    "Master at Arms - Level 65 - Act 6 (88 pts) - Guide.build",
-    "Master at Arms - Level 94 - Endgame ClearSpeed - Guide.build",
-    "[game] Master at Arms - Level 16 - Act 1 (19 pts) - Guide.build",
-    "[game] Master at Arms - Level 28 - Act 2 (35 pts) - Guide.build",
-    "[game] Master at Arms - Level 40 - Act 3 (51 pts) - Guide.build",
-    "[game] Master at Arms - Level 50 - Act 4 (65 pts) - Guide.build",
-    "[game] Master at Arms - Level 58 - Act 5 (77 pts) - Guide.build",
-    "[game] Master at Arms - Level 65 - Act 6 (88 pts) - Guide.build",
-    "[game] Master at Arms - Level 94 - Endgame ClearSpeed - Guide.build"
-  ]
+  "removed_legacy": []
 }
