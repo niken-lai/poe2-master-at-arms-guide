@@ -138,6 +138,11 @@ const GEM_ALIASES = {
   '堅韌圖騰 II': 'poe2_hardytotemssupporttwo',
   '餘震 II': 'poe2_aftershockchancesupporttwo',
   '終止': 'poe2_cadencesupport',
+  // 2026-12-19：README 新提到但未採用的 PDF 技能（仍要在攻略頁可點）
+  '召喚侍從': 'poe2_summonsquire', '召唤侍从': 'poe2_summonsquire', 'Summon Squire': 'poe2_summonsquire',
+  '裂地斬': 'poe2_earthrend', '裂地斩': 'poe2_earthrend', 'Earthrend': 'poe2_earthrend',
+  '劇變': 'poe2_upheavalsupport', '剧变': 'poe2_upheavalsupport',
+  '卡古蘭戰旗': 'poe2_kalguuranstandard', '卡古兰战旗': 'poe2_kalguuranstandard', 'Kalguuran Standard': 'poe2_kalguuranstandard',
 };
 /* 攻略中出現的天賦／昇華節點（key 為攻略顯示名，value 為 tree node id） */
 const PASSIVE_ALIASES = {
@@ -153,6 +158,15 @@ const PASSIVE_ALIASES = {
   '烈士意志': '14540', 'Unwavering Stance': '14540',
   '巨人之血': '32349', "Giant's Blood": '32349',
   '祭血術': '51749', 'Blood Magic': '51749',
+  // 2026-12-19：Act 1–3 改用文檔 1–30 天賦圖（56 節點）後，README 新提到的節點
+  '投射物傷害': '59915', 'Projectile Damage': '59915',
+  '殘酷無情': '44605', 'Remorseless': '44605',
+  '彈射': '41210', 'Ricochet': '41210',
+  '雙手武器：傷害': '14997', 'Two Handed Damage': '14997',
+  '擊中時獲得盛怒': '55746', 'Rage on Hit': '55746',
+  '鎮壓': '25513', 'Overwhelm': '25513',
+  '不痛不癢': '44836', 'Feel no Pain': '44836',
+  '舉重若輕': '44836', 'Effortless Grace': '44836',
 };
 
 const TAG_ZH = {
@@ -215,6 +229,11 @@ const VE_ZH = {
     ['每點怒氣防止 0.5% 擊中生命損失（最多 50%），隨後在 4 秒內失去該生命；怒氣效果降低 30%', 'Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose that much Life over 4 seconds / 30% less effects of Rage'],
     ['生命偷取可溢出最大生命；滿血時偷取量降低 80%', 'Life Leech can Overflow maximum Life / 80% less amount of Life Leeched while on Full Life'],
     ['若近期內未偏斜，偏斜受到的擊中；偏斜時獲得 1 顆狂怒球（若近期未偏斜）', "Deflect Hits you take if you haven't Deflected Recently / Deflecting grants a Frenzy Charge if you haven't Deflected Recently"],
+  ],
+  // 44836 不痛不癢（決鬥者選項；「舉重若輕」= Effortless Grace，PDF《騎士充能揮砍》第一章正是點它）
+  44836: [
+    ['舉重若輕（Effortless Grace）：增加 20% 暈眩門檻、增加 10% 攻擊消耗效能、近期內擊中敵人時增加 20% 閃避值', '20% increased Stun Threshold / 10% increased Cost Efficiency of Attacks / 20% increased Evasion Rating if you have Hit an Enemy Recently'],
+    ['不痛不癢（Feel no Pain）：增加 20% 暈眩門檻、增加 20% 護甲值和閃避值', '20% increased Stun Threshold / 20% increased Armour and Evasion Rating'],
   ],
 };
 
@@ -305,6 +324,13 @@ function buildPassive(id) {
   if (n.ve) {
     if (VE_ZH[id]) ve = VE_ZH[id].map(([z, e]) => ({ zh: z, en: e }));
     else ve = n.ve.map((arr) => ({ zh: '', en: arr.join(' / ') }));
+  } else if (n.op && n.op.length) {
+    // 多選項節點（例如 44836 不痛不癢 → 舉重若輕／不痛不癢）：選項在 n.op，不在 n.ve
+    ve = n.op.map((o, i) => {
+      const en = `${o.n}: ${(o.s || []).map((k) => T.stats[k]).filter(Boolean).join(' / ')}`;
+      const z = VE_ZH[id] && VE_ZH[id][i] ? VE_ZH[id][i][0] : '';
+      return { zh: z, en };
+    });
   }
   const ac = ascClassOf(n.a);
   // 官方節點圖示＋外框 rect（給彈窗 logo 用；skills.webp／frame.webp 圖集）

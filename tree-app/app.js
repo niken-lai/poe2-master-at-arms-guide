@@ -1,5 +1,5 @@
 /* PoE2 1.0 被動天賦樹規劃器（重做版 v2）— 移植自 PoB2 的天賦樹系統。
- * 資料：PoB2 1.0 tree_1_0.lua（5,425 節點）＋ 本攻略 6 份 PoB 構築 ＋ README 6.3 逐點開荒路線（88 點）。
+ * 資料：PoB2 1.0 tree_1_0.lua（5,425 節點）＋ 本攻略 6 份 PoB 構築 ＋ README「天賦與昇華速查」逐點開荒路線（88 點；Act 1–3＝2026-12-19 文檔 56 節點樹）。
  * 功能：階段切換（Act 1–6）、主天賦／武器組 I／武器組 II（+ III）分配、連通性自動檢查、
  *       路徑自動補點、搜尋、tooltip（PoB 風格）、匯入 PoB XML / 分享代碼、匯出、迷你地圖、鍵盤操作。
  */
@@ -149,7 +149,7 @@ const nodeType = (n) => (n.cs ? 'classstart' : n.fl.ascstart ? 'ascstart' : n.fl
 const isAsc = (n) => !!n.a;
 
 /* ================================================================== */
-/* 2b. 攻略 §三 昇華配點（Master at Arms）                              */
+/* 2b. 攻略昇華配點（Master at Arms）                                   */
 /* ================================================================== */
 /* 依 README 第三節「昇華試煉與選點順序」對應到樹上節點：
  *   Act 2：Passive Points → Manifold Master（免費專精：Ruin）
@@ -157,7 +157,7 @@ const isAsc = (n) => !!n.a;
  *   Act 4：+ Attack Damage → Traditions of Combat → Karui Artefacts（免費選項）
  *   Act 5：+ Armour and Evasion → Defensive Styles（免費專精：Pinpoint）
  * 計點：多重大師给 3 個免費武器專精；Traditions 的選項（isMultipleChoiceOption）不另計點。
- * 備註：攻略 §三 全程標註 [PoB2未模拟]，此處是「攻略建議配點」，非 pob2 量測值。 */
+ * 備註：攻略建議全程標註 [PoB2未模拟]，此處是「攻略建議配點」，非 pob2 量測值。 */
 const ASC_GUIDE = [
   { act: 'act1', points: 0, title: '尚未取得昇華點', note: '第 1 次昇華在 Act 2 絲克瑪試煉', nodes: [] },
   { act: 'act2', points: 2, title: '百藝大師（Manifold Master）', note: '天賦點 → 百藝大師；免費專精：武器精通：毀滅（Ruin）', nodes: ['34463', '50042', '32805'] },
@@ -533,20 +533,22 @@ function levelOfStage(stageId) {
   return m[stageId] || 65;
 }
 function stageLevels(stageId) {
-  /* 攻略的階段切點以「開荒主天賦點」為準（19/35/51/65/77/88），與遊戲內公式（等級-1）不同；本頁沿用攻略切點並說明差異。 */
+  /* 攻略的階段切點以「開荒主天賦點」為準（目前 19/35/56/65/77/88，直接讀內嵌 stages 的 pointEnd），與遊戲內公式（等級-1）不同；本頁沿用攻略切點並說明差異。 */
   return stageBudget(stageId);
 }
-/* 每階段預設預算：主天賦點（依 6.2 切點）、武器組保留點（18/24 前放寬） */
+/* 每階段預設預算：主天賦點＝該階段累計點數（DB.stages[].pointEnd，隨 stages 資料自動更新）、武器組保留點（18/24 前放寬） */
 function stageBudget(stageId) {
-  const map = {
-    act1: { main: 19, ws: 4, asc: 0 },
-    act2: { main: 35, ws: 8, asc: 2 },
-    act3: { main: 51, ws: 12, asc: 4 },
-    act4: { main: 65, ws: 16, asc: 6 },
-    act5: { main: 77, ws: 24, asc: 8 },
-    act6: { main: 88, ws: 24, asc: 8 },
+  const wsAsc = {
+    act1: { ws: 4, asc: 0 },
+    act2: { ws: 8, asc: 2 },
+    act3: { ws: 12, asc: 4 },
+    act4: { ws: 16, asc: 6 },
+    act5: { ws: 24, asc: 8 },
+    act6: { ws: 24, asc: 8 },
   };
-  return map[stageId] || { main: 88, ws: 24, asc: 8 };
+  const base = wsAsc[stageId] || wsAsc.act6;
+  const st = (typeof DB !== 'undefined' && DB.stages || []).find((s) => s.id === stageId);
+  return { main: st && st.pointEnd ? st.pointEnd : 88, ws: base.ws, asc: base.asc };
 }
 
 /* ================================================================== */
@@ -590,9 +592,10 @@ function applyStage(stageId, { silent = false, keepRelative = false } = {}) {
   state.ascendancy = 'Master at Arms';
   fillAscSelect();
   const prev = new Set(state.alloc);
-  // 主天賦（README 6.3）＋ 攻略 §三 昇華配點（Master at Arms）
+  // 主天賦（README 天賦與昇華速查）＋ 攻略昇華配點（Master at Arms）
   const ascNodes = ascGuideFor(stageId);
-  const raw = ascNodes.length ? [...st.nodes, ...(ascStartId() ? [ascStartId()] : []), ...ascNodes] : st.nodes;
+  const stageNodes = st.nodesCum || st.nodes || [];
+  const raw = ascNodes.length ? [...stageNodes, ...(ascStartId() ? [ascStartId()] : []), ...ascNodes] : stageNodes;
   const keep = sanitizeSet(raw, { withAsc: true });
   state.alloc = keep; state.ws1 = new Set(); state.ws2 = new Set(); state.ws3 = new Set();
   state.attr = new Map(); state.attrCycle = new Map();
@@ -1284,9 +1287,11 @@ function sync() {
   } else if (dt) { dt.textContent = '—'; if (dtWrap) dtWrap.className = 'scell sc-minor'; }
   // 預算
   const b = stageBudget(state.stage || 'act6');
-  const mainLimit = state.budget.main || b.main;
-  const wsLimit = state.budget.ws || b.ws;
-  const ascLimit = state.budget.asc || b.asc;
+  // mode: 'auto' → 依目前階段的自動預算（主天賦＝stage.pointEnd、武器組／昇華依階段）；否則用 state.budget 指定的固定值
+  const auto = state.budget.mode === 'auto';
+  const mainLimit = auto ? b.main : (state.budget.main || b.main);
+  const wsLimit = auto ? b.ws : (state.budget.ws || b.ws);
+  const ascLimit = auto ? b.asc : (state.budget.asc || b.asc);
   updateWSPanel(c, mainLimit, wsLimit, ascLimit);
   updateAscGuide(c);
   // 階段按鈕
@@ -1325,11 +1330,11 @@ function updateWSPanel(c, mainLimit, wsLimit, ascLimit) {
   }
 }
 
-/* 攻略 §三 昇華配點面板 */
+/* 攻略昇華配點面板 */
 function updateAscGuide(c) {
   const el = $$('asc-guide'); if (!el) return;
   if (state.ascendancy !== 'Master at Arms') {
-    el.innerHTML = `<div class="asc-stat">目前昇華：<b>${esc(biLabel(zhAscOf(state.ascendancy), state.ascendancy))}</b></div><div class="asc-note">攻略 §三 的昇華配點對應 <b>武器大師（Master at Arms）</b>（決鬥者・武器大師）；切回該昇華即顯示 Act 2→6 建議配點。</div>`;
+    el.innerHTML = `<div class="asc-stat">目前昇華：<b>${esc(biLabel(zhAscOf(state.ascendancy), state.ascendancy))}</b></div><div class="asc-note">攻略「天賦與昇華速查」的昇華配點對應 <b>武器大師（Master at Arms）</b>（決鬥者・武器大師）；切回該昇華即顯示 Act 2→6 建議配點。</div>`;
     return;
   }
   const curAct = state.mode === 'stage' && state.stage ? state.stage : '';
@@ -1344,7 +1349,7 @@ function updateAscGuide(c) {
   }
   if (curAct === 'act1') h += `<div class="asc-note">Act 1 尚未取得昇華點；第 1 次昇華在 Act 2 絲克瑪試煉（2 點）。</div>`;
   h += `<div class="asc-note">官方繁中譯名：百藝大師・年少歷練・卡魯遺物・防禦招式・武器精通（攻略舊譯：多重大師／成長歲月／卡魯神器／防禦架勢／專精）。</div>`;
-  h += `<div class="asc-note">攻略 §三 標註 <code>[PoB2未模拟]</code>：昇華紅字未納入 pob2 靜態面板。</div>`;
+  h += `<div class="asc-note">攻略建議標註 <code>[PoB2未模拟]</code>：昇華紅字未納入 pob2 靜態面板。</div>`;
   el.innerHTML = h;
 }
 
@@ -1374,7 +1379,7 @@ function pruneOtherAsc() {
   return changed;
 }
 
-/* 切換職業或昇華後：清掉舊昇華配點；若回到武器大師且在 Act 階段，重新套用攻略 §三 配點 */
+/* 切換職業或昇華後：清掉舊昇華配點；若回到武器大師且在 Act 階段，重新套用攻略昇華配點 */
 function syncAscAfterSwitch() {
   const owner = ascTreeOwner(state.ascendancy);
   const changed = pruneOtherAsc();
@@ -1387,10 +1392,10 @@ function syncAscAfterSwitch() {
   if (changed) toast(`已切換昇華：${biLabel(zhAscOf(state.ascendancy), state.ascendancy)}（舊昇華配點已清除，主天賦保留）`);
 }
 
-/* 套用攻略 §三 的昇華配點（預設依目前 Act；只動昇華，不動主天賦） */
+/* 套用攻略的昇華配點（預設依目前 Act；只動昇華，不動主天賦） */
 function applyAscGuide(targetAct) {
   if (state.ascendancy !== 'Master at Arms') {
-    toast(`攻略 §三 的昇華配點對應 武器大師（Master at Arms）；目前：${biLabel(zhAscOf(state.ascendancy), state.ascendancy)}`, true);
+    toast(`攻略「天賦與昇華速查」的昇華配點對應 武器大師（Master at Arms）；目前：${biLabel(zhAscOf(state.ascendancy), state.ascendancy)}`, true);
     return false;
   }
   const act = (targetAct || (state.mode === 'stage' && state.stage ? state.stage : (state.stage || 'act6')));
@@ -1409,7 +1414,7 @@ function applyAscGuide(targetAct) {
   sync();
   if (state.ascView) fitToAsc();
   toast(step && step.nodes.length
-    ? `已套用攻略 §三 昇華配點：Act ${act.slice(3)}（${step.points} 點）`
+    ? `已套用攻略昇華配點：Act ${act.slice(3)}（${step.points} 點）`
     : 'Act 1 尚未取得昇華點（第 1 次昇華在 Act 2）');
   return true;
 }
@@ -1575,14 +1580,14 @@ function showHelp() {
 <li><b>中英對照</b>：節點名稱與詞綴採「官方繁中＋英文原文」雙行顯示（hover 提示、iPad 底部面板、樹上標籤、搜尋結果）；搜尋可用中文、英文或中文詞綴關鍵字。</li>
 <li><b>畫面美術</b>：節點圖示與外框是 <b>PoE2 遊戲原版素材</b>（<code>tree-app/assets/skills.webp</code>、<code>frame.webp</code>，與 poe2db.tw 用的是同一批 GGG 官方 Art 圖，本站自帶圖集、不連外站）；深色底、灰線與金／紅／綠／藍配色借鑒 poe2db.tw 天賦樹。縮放時節點會隨畫面放大縮小（同遊戲內），放大後才顯示節點名稱。</li>
 <li><b>中央立繪</b>：天賦樹中心（主樹樹心／昇華樹範圍中心）會依上方「昇華」下拉<b>自動顯示該昇華的官方立繪</b>並加上官方圓框（<code>tree-app/assets/asc/</code>，27 個昇華＋10 個職業立繪，切換昇華即換圖；未選昇華時退回職業立繪）。按右上「全樹」或把畫面移到中間就看得到。</li>
-<li><b>階段</b>：上方 <b>Act 1–6</b> 依 README 第 6.3 節的 88 點逐點路線切換（19／35／51／65／77／88 點）。</li>
+<li><b>階段</b>：上方 <b>Act 1–6</b> 依 README「天賦與昇華速查」的 88 點逐點路線切換（${DB.stages.map((s) => s.pointEnd).join('／')} 點；Act 1–3 為 2026-12-19 文檔 56 節點樹）。</li>
 <li><b>武器組</b>：右側「武器組」切換到 I／II／III 後點節點即分配武器組點數；點數上限依階段預設（Act 5 起 24 點）。</li>
-<li><b>昇華</b>：每個 Act 已自動帶入攻略 §三 的昇華配點（Act 2 多重大師 → Act 3 成長歲月 → Act 4 戰鬥傳統／卡魯神器 → Act 5 防禦架勢＋專精）；點上方 <b>建議昇華配點</b> 或右側（平板為 ☰ 面板）的「套用建議昇華」可一鍵重設；上限 8 點。多重大師的免費武器專精與戰鬥傳統的免費選項不另計點。</li>
+<li><b>昇華</b>：每個 Act 已自動帶入攻略昇華配點（官方繁中：Act 2 百藝大師 → Act 3 年少歷練 → Act 4 戰鬥傳統／卡魯遺物 → Act 5 防禦招式＋專精）；點上方 <b>建議昇華配點</b> 或右側（平板為 ☰ 面板）的「套用建議昇華」可一鍵重設；上限 8 點。百藝大師的免費武器專精與戰鬥傳統的免費選項不另計點。</li>
 <li><b>匯入</b>：支援 PoB 分享碼（<code>eX…</code> 字串）、PoB2 XML、本工具 JSON。</li>
 <li><b>深層連結</b>：<code>?stage=act1…act6</code>、<code>?build=b5</code>、<code>?view=asc</code>、<code>?focus=&lt;id&gt;&amp;zoom=0.5</code>、<code>#c=&lt;base64 json&gt;</code>（分享目前配置）。</li>
 </ul>
 <p><b>點數計算</b>：本頁為規劃用估算。昇華點數已扣「多重大師免費武器專精（3）」與「戰鬥傳統免費選項」；力量／敏捷／智慧＝職業基礎＋節點選項 ＋ 昇華屬性點。</p>
-<p><b>資料</b>：PoE2 1.0 天賦樹（來自 PoB2 的 <code>tree_1_0.lua</code>：5,425 節點、2,015 群組、6,436 連線）＋ 6 份 PoB 構築 ＋ README 6.3 路線（88 點）。<b>中英對照</b>：英文為 PoB2 原文；繁中為 GGG 官方 zh-TW overlay（<code>ggg-cdn-0.5.5.10</code>＋ <code>treeOverlays 1_0</code>，取自 WebPoB 資料）。少數無官方譯名的節點（1.0 新增的 3 個戰幫選項與 Sinister Jewel Socket）保留英文。</p>
+<p><b>資料</b>：PoE2 1.0 天賦樹（來自 PoB2 的 <code>tree_1_0.lua</code>：5,425 節點、2,015 群組、6,436 連線）＋ 6 份 PoB 構築 ＋ README「天賦與昇華速查」路線（88 點）。<b>中英對照</b>：英文為 PoB2 原文；繁中為 GGG 官方 zh-TW overlay（<code>ggg-cdn-0.5.5.10</code>＋ <code>treeOverlays 1_0</code>，取自 WebPoB 資料）。少數無官方譯名的節點（1.0 新增的 3 個戰幫選項與 Sinister Jewel Socket）保留英文。</p>
 <div class="mbtns"><button class="primary" onclick="$$('modal').classList.remove('show')">關閉</button></div>`);
 }
 
@@ -1858,6 +1863,15 @@ async function boot() {
     enrich(DB.tree);
     DB.stages = DB.stages || [];
     DB.builds = DB.builds || [];
+    // stages[].nodes 可能是「該幕新增節點」（例如 tools/buildplanner/stages.json 的格式，2026-12-19 起內嵌 payload 即如此），
+    // 也可能是「截至該幕的累計節點」；一律取聯集產生 nodesCum，applyStage 才不會在 Act 2+ 因為缺少前面幾幕的路徑而整段被連通檢查丟掉。
+    {
+      const acc = new Set();
+      for (const s of DB.stages) {
+        for (const id of (s.nodes || [])) acc.add(String(id));
+        s.nodesCum = [...acc];
+      }
+    }
   } catch (err) {
     const bb = document.body || _dummyEl || (document.documentElement); if (bb) bb.innerHTML = '<pre style="color:#f87171;padding:24px;white-space:pre-wrap;font-family:monospace">載入天賦樹資料失敗：' + esc((err && err.stack) || err) + '</pre>';
     return;
@@ -1878,7 +1892,7 @@ async function boot() {
   on('chk-hide', 'change', (e) => { state.hideOtherAsc = e.target.checked; sync(); });
   on('btn-view-main', 'click', () => { state.ascView = false; updateViewButtons(); sync(); fitToAlloc(); });
   on('btn-view-asc', 'click', () => { state.ascView = true; state.hideOtherAsc = true; updateViewButtons(); sync(); fitToAsc(); });
-  // 攻略 §三 昇華配點：一鍵套用並切到昇華樹
+  // 攻略昇華配點：一鍵套用並切到昇華樹
   const showAscGuide = () => {
     state.ascView = true; state.hideOtherAsc = true; updateViewButtons();
     if (applyAscGuide()) { sync(); fitToAsc(); }
@@ -1925,7 +1939,7 @@ async function boot() {
     if (saved && Array.isArray(saved.alloc) && saved.alloc.length) { importAlloc(saved, { silent: true }); fitToAlloc(); seeded = true; }
   }
   if (!seeded) {
-    // 預設載入 Act 6 完整 88 點（README 6.3）
+    // 預設載入 Act 6 完整 88 點（README 天賦與昇華速查）
     if (DB.stages.length) applyStage(DB.stages[DB.stages.length - 1].id, { silent: true });
     else fitCamera();
   }
