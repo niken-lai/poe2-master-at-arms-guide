@@ -16,7 +16,7 @@
 | `build-tree-data.ps1` | 重建流程的 PowerShell 入口（依序呼叫上述 `.mjs`，需 Node 22） |
 | `build-zh-tw-data.cjs` | 由官方 zh-TW overlay（`poe2-i18n-zh-TW.json`，WebPoB／GGG CDN 0.5.5.10，含 `treeOverlays["1_0"]`）抽出 1.0 天賦樹節點的中文名稱與詞綴，產生 `../tree-app/zh-tw-data.js`（中英對照用）|
 | `build-guide-data.cjs` | 由 WebPoB `poe2-gems.json`／`poe2-classes.json`＋`../tree.html` 天賦樹＋`../tree-app/zh-tw-data.js` 產生 `../guide-data.js`：攻略頁名詞點擊彈窗（技能、輔助寶石、天賦、職業昇華）的中英名稱、等級、消耗、需求、詞綴、傷害範圍與說明 |
-| `build-gem-icons.cjs` | 下載攻略頁 50 個技能／輔助寶石的**官方圖示**（WebPoB `gem-icons/poe2.json` 目錄 → `../tree-app/assets/gems/<gem id>.<ext>`，64×64 webp，共約 100KB）；來源為 PoEDB 鏡像的 GGG `Art/2DArt/SkillIcons` 圖 |
+| `build-gem-icons.cjs` | 下載**全部** PoE2 技能／輔助寶石官方圖示（WebPoB `gem-icons/poe2.json` 目錄：1,360 個 gem id → 1,119 個唯一圖檔，內容雜湊命名放 `../tree-app/assets/gems/`，約 3.2MB）＋產生 `../tree-app/gem-icons.json` 對照表；`--prune` 可清掉目錄外的舊檔。來源為 PoEDB 鏡像的 GGG `Art/2DArt/SkillIcons` 圖 |
 | `build-tree-art.cjs` | 由 PoB2 `TreeData`（`skills.webp`、`frame.webp`、`tree.lua.json`）產生 `../tree-app/art-data.js` 與 `../tree-app/assets/{skills,frame}.webp`：**PoE2 遊戲原版節點圖示／外框**（與 poe2db.tw 顯示的是同一批 GGG `Art/2DArt` 圖），含節點 → 圖示 rect／外框種類對照（`icon`／`nodeOverlay`／`node.type`，共 4,990 個活節點）|
 | `build-asc-art.cjs` | 由 PoB2 `TreeData`（`background-<class>.webp`、`group-background.webp`、`tree.lua.json`）匯出**所有職業／昇華立繪**：`../tree-app/assets/asc/<class>-<asc>.webp`（27 昇華＋10 職業，512×512 webp）＋官方圓框 `ring-tree.webp`／`ring-tree-active.webp`，並產生 `../tree-app/asc-art.js`（`window.POE2_ASC_ART`）。編碼用無頭 Chrome（需 Node 22＋本機 Chrome/Edge，可用環境變數 `CHROME` 指定）|
 
@@ -57,11 +57,16 @@
 
 ## 攻略頁彈窗 logo（官方圖片）
 
-- `guide-data.js` 每個項目多了圖片欄位：`gems[].icon`（`tree-app/assets/gems/<id>.webp`）、`gems[].color`（寶石顏色 → 徽章外框色 red／green／blue／white）、
+- `guide-data.js` 每個項目多了圖片欄位：`gems[].icon`（`tree-app/assets/gems/<hash>.<ext>`，由 `gem-icons.json` 雜湊檔名對照）、`gems[].color`（寶石顏色 → 徽章外框色 red／green／blue／white）、
   `passives[].icon`＋`frame`（`tree-app/assets/skills.webp`／`frame.webp` 的 rect，取「已配置」外框）＋`iconSize`／`frameSize`（PoB2 `GetNodeTargetSize`，用來算圖示與外框比例）、
   `ascendancies[].art`／`classes[].art`（`tree-app/assets/asc/*.webp`，512×512）；頂層 `art` 為圖集尺寸。
+- `guide-data.js` 另有完整索引（不影響頁面，給將來其他昇華／職業攻略直接引用）：
+  `artIndex.ascendancies`（全部 **27 昇華**：en／zh／classEn／classNameZh／art）、`artIndex.classes`（全部 **10 職業**：en／zh／art）、
+  `gemIconIndex`（`base`／`manifest`／`gemIds` 1360／`files` 1119）。
 - `index.html` 彈窗：寶石＝圓形（主動）／圓角方（輔助）官方圖示＋顏色外框；天賦＝官方節點圖示（依比例縮小）＋官方外框（上層）；昇華／職業＝官方立繪＋金環；缺圖時退回原本的字母徽章。
-- 重建：先 `node tools/build-gem-icons.cjs`（下載圖示，可傳入已存的 `gem-icons/poe2.json` 路徑），再跑 `node tools/build-guide-data.cjs <poe2-gems.json> <poe2-classes.json>`。
+
+- 重建：先 `node tools/build-gem-icons.cjs [poe2-gem-icons-catalog.json] [--prune]`（下載全部圖示＋更新 `gem-icons.json`），再跑 `node tools/build-guide-data.cjs <poe2-gems.json> <poe2-classes.json>`。
+- 全部官方圖片素材現況：寶石圖示 **1,119 檔／1,360 gem id**（WebPoB `poe2-gems.json` 的 1,366 個 id 中 1,352 有圖；缺的 14 個是內部 meta／player 佔位 id，如 `poe2_supportmetacast…player`、`poe2_thornsplayer`）、節點圖示 **5,425 節點（4,990 活節點）＋34 外框＋2 圓框**、昇華立繪 **27**、職業立繪 **10**。
 
 ## BuildPlanner `.build` 產生器（`build-buildplanner.cjs`，2026-12-18 新增）
 

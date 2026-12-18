@@ -43,7 +43,16 @@ if (ART) {
   for (const p of String(ART.nkinds || '').split(',')) { const [id, k] = p.split(':'); if (k !== undefined) KIND_MAP.set(id, +k); }
 }
 const GEM_DIR = path.join(ws, 'tree-app', 'assets', 'gems');
+const GEM_ICONS = (() => {
+  try { return JSON.parse(fs.readFileSync(path.join(ws, 'tree-app', 'gem-icons.json'), 'utf8')); } catch (e) { return null; }
+})();
 function gemIconPath(id) {
+  // 全部寶石圖示對照表（tools/build-gem-icons.cjs 產生，1,360 個 gem id → 內容雜湊檔名）
+  if (GEM_ICONS && GEM_ICONS.icons && GEM_ICONS.icons[id]) {
+    const rel = (GEM_ICONS.base || 'tree-app/assets/gems/') + GEM_ICONS.icons[id];
+    if (fs.existsSync(path.join(ws, rel))) return rel;
+  }
+  // 後備：舊的 <gem id>.webp 命名
   for (const ext of ['.webp', '.png', '.jpg']) {
     if (fs.existsSync(path.join(GEM_DIR, id + ext))) return 'tree-app/assets/gems/' + id + ext;
   }
@@ -358,6 +367,27 @@ const out = {
   art: ART ? { skills: ART.atlas.skills, frame: ART.atlas.frame } : null,
   gems, passives, ascendancies, classes, aliases,
 };
+
+/* 完整官方圖片索引：全部 27 昇華＋10 職業立繪、全部寶石圖示對照表（給將來其他昇華／職業攻略直接引用） */
+const artIndex = { ascendancies: {}, classes: {} };
+for (const c of (T.classes || [])) {
+  if (!c.asc || !c.asc.length) continue;                 // 佔位職業（Marauder／Templar）略過
+  const zhCls = (zh.classes && zh.classes[c.name]) || c.name;
+  artIndex.classes[c.name] = { en: c.name, zh: zhCls, art: ascArtPath('cls', c.name) };
+  for (const a of c.asc) {
+    const aid = a.id;
+    artIndex.ascendancies[aid] = {
+      en: aid, zh: (zh.ascendancies && zh.ascendancies[aid]) || aid,
+      classEn: c.name, classNameZh: zhCls,
+      art: ascArtPath('asc', aid),
+    };
+  }
+}
+out.artIndex = artIndex;
+out.gemIconIndex = GEM_ICONS
+  ? { base: GEM_ICONS.base || 'tree-app/assets/gems/', manifest: 'tree-app/gem-icons.json', gemIds: Object.keys(GEM_ICONS.icons || {}).length, files: new Set(Object.values(GEM_ICONS.icons || {})).size }
+  : null;
+
 const js = '/* 自動產生，勿手改：node tools/build-guide-data.cjs <poe2-gems.json> <poe2-classes.json> */\nwindow.POE2_GUIDE_DATA=' + JSON.stringify(out) + ';\n';
 const dest = path.join(ws, 'guide-data.js');
 fs.writeFileSync(dest, js, 'utf8');
