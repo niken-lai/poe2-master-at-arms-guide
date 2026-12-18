@@ -16,6 +16,7 @@
 | `build-tree-data.ps1` | 重建流程的 PowerShell 入口（依序呼叫上述 `.mjs`，需 Node 22） |
 | `build-zh-tw-data.cjs` | 由官方 zh-TW overlay（`poe2-i18n-zh-TW.json`，WebPoB／GGG CDN 0.5.5.10，含 `treeOverlays["1_0"]`）抽出 1.0 天賦樹節點的中文名稱與詞綴，產生 `../tree-app/zh-tw-data.js`（中英對照用）|
 | `build-guide-data.cjs` | 由 WebPoB `poe2-gems.json`／`poe2-classes.json`＋`../tree.html` 天賦樹＋`../tree-app/zh-tw-data.js` 產生 `../guide-data.js`：攻略頁名詞點擊彈窗（技能、輔助寶石、天賦、職業昇華）的中英名稱、等級、消耗、需求、詞綴、傷害範圍與說明 |
+| `build-gem-icons.cjs` | 下載攻略頁 50 個技能／輔助寶石的**官方圖示**（WebPoB `gem-icons/poe2.json` 目錄 → `../tree-app/assets/gems/<gem id>.<ext>`，64×64 webp，共約 100KB）；來源為 PoEDB 鏡像的 GGG `Art/2DArt/SkillIcons` 圖 |
 | `build-tree-art.cjs` | 由 PoB2 `TreeData`（`skills.webp`、`frame.webp`、`tree.lua.json`）產生 `../tree-app/art-data.js` 與 `../tree-app/assets/{skills,frame}.webp`：**PoE2 遊戲原版節點圖示／外框**（與 poe2db.tw 顯示的是同一批 GGG `Art/2DArt` 圖），含節點 → 圖示 rect／外框種類對照（`icon`／`nodeOverlay`／`node.type`，共 4,990 個活節點）|
 | `build-asc-art.cjs` | 由 PoB2 `TreeData`（`background-<class>.webp`、`group-background.webp`、`tree.lua.json`）匯出**所有職業／昇華立繪**：`../tree-app/assets/asc/<class>-<asc>.webp`（27 昇華＋10 職業，512×512 webp）＋官方圓框 `ring-tree.webp`／`ring-tree-active.webp`，並產生 `../tree-app/asc-art.js`（`window.POE2_ASC_ART`）。編碼用無頭 Chrome（需 Node 22＋本機 Chrome/Edge，可用環境變數 `CHROME` 指定）|
 
@@ -53,3 +54,11 @@
 - 產出：`asc-art.js` 的 `asc[昇華 id]`（27 個，含 `Abyssal Lich`）／`cls[職業名]`（10 個）→ `assets/asc/` 檔名；`rings.tree`／`rings.active` = `group-background.webp` 的 `BGTree`／`BGTreeActive`（官方 2000 圓框與金色細環）。
 - 繪製（`tree-app/app.js` 的 draw）：主天賦樹在樹心 `(0,0)` 畫所選昇華立繪（1500×1500 世界單位，同 PoB2 `class.background` 尺寸）＋圓框 2000（旋轉對準職業起點）；昇華樹則把立繪置中於該昇華節點範圍。切換「昇華」下拉即換圖（`ascArtFor()`）。
 - 重建：`node tools/build-asc-art.cjs "<TreeData 目錄>"`（覆寫 `tree-app/assets/asc/*` 與 `tree-app/asc-art.js`）。
+
+## 攻略頁彈窗 logo（官方圖片）
+
+- `guide-data.js` 每個項目多了圖片欄位：`gems[].icon`（`tree-app/assets/gems/<id>.webp`）、`gems[].color`（寶石顏色 → 徽章外框色 red／green／blue／white）、
+  `passives[].icon`＋`frame`（`tree-app/assets/skills.webp`／`frame.webp` 的 rect，取「已配置」外框）＋`iconSize`／`frameSize`（PoB2 `GetNodeTargetSize`，用來算圖示與外框比例）、
+  `ascendancies[].art`／`classes[].art`（`tree-app/assets/asc/*.webp`，512×512）；頂層 `art` 為圖集尺寸。
+- `index.html` 彈窗：寶石＝圓形（主動）／圓角方（輔助）官方圖示＋顏色外框；天賦＝官方節點圖示（依比例縮小）＋官方外框（上層）；昇華／職業＝官方立繪＋金環；缺圖時退回原本的字母徽章。
+- 重建：先 `node tools/build-gem-icons.cjs`（下載圖示，可傳入已存的 `gem-icons/poe2.json` 路徑），再跑 `node tools/build-guide-data.cjs <poe2-gems.json> <poe2-classes.json>`。

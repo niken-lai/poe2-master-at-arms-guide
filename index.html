@@ -224,6 +224,25 @@
     .ep-badge.passive { background: #4b3a1c; color: #ffd98a; border-radius: 8px; box-shadow: inset 0 0 0 2px #b8862e; }
     .ep-badge.passive.keystone { transform: rotate(45deg); border-radius: 4px; }
     .ep-badge.passive.keystone > span { transform: rotate(-45deg); }
+    /* 官方圖片 logo（技能／輔助寶石圖示、天賦節點圖示＋外框、昇華／職業立繪） */
+    .ep-logo {
+      width: 56px; height: 56px; flex: 0 0 auto; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: #14171d; overflow: hidden; box-shadow: 0 0 0 2px #3a3630;
+    }
+    .ep-logo > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ep-logo > .art { display: block; width: 56px; height: 56px; }
+    .ep-logo.gem { border-radius: 12px; }
+    .ep-logo.gem.active { border-radius: 50%; }
+    .ep-logo.gem.red { box-shadow: 0 0 0 2px #b94c3c; }
+    .ep-logo.gem.green { box-shadow: 0 0 0 2px #3f8b55; }
+    .ep-logo.gem.blue { box-shadow: 0 0 0 2px #3f6db5; }
+    .ep-logo.gem.white { box-shadow: 0 0 0 2px #8a8f99; }
+    .ep-logo.passive { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
+    .ep-logo.passive { position: relative; }
+    .ep-logo.passive > .ic, .ep-logo.passive > .fr { position: absolute; display: block; background-repeat: no-repeat; }
+    .ep-logo.ascart { box-shadow: 0 0 0 2px #c9a96a; background: #0b0c0e; }
+    .ep-logo.ascart > img { border-radius: 50%; }
     .ep-title { font-size: 20px; font-weight: 800; color: #f2d18a; line-height: 1.25; }
     .ep-sub { font-size: 12.5px; color: #9aa0aa; margin-top: 3px; letter-spacing: .02em; }
     .ep-meta { padding: 10px 16px 0; display: flex; gap: 6px; flex-wrap: wrap; }
@@ -310,6 +329,44 @@
       return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
     function escLines(s) { return escHtml(s).replace(/\n/g, '<br>'); }
+    /* ---------- 彈窗 logo：官方圖片（無圖時退回字母徽章） ---------- */
+    function gemLogo(g, title) {
+      if (g.icon) {
+        const cls = `ep-logo gem ${g.cat === 'active' ? 'active ' : ''}${escHtml(g.color || 'white')}`;
+        return `<div class="${cls}" aria-hidden="true"><img src="${escHtml(g.icon)}" alt=""></div>`;
+      }
+      const badge = `ep-badge ${g.cat === 'support' ? 'support ' : ''}${escHtml(g.color || 'white')}`;
+      return `<div class="${badge}"><span>${escHtml((title || '?').slice(0, 1))}</span></div>`;
+    }
+    function passiveLogo(p) {
+      const A = GD.art || {};
+      if (!p.icon || !A.skills || !A.frame) return null;
+      const BOX = 56;
+      // 圖示／外框比例照 PoB2 GetNodeTargetSize（例如小點 37/54、核心 54/80、基石 82/120、昇華核心 54/100）
+      const IC = p.iconSize && p.frameSize ? Math.round(BOX * p.iconSize / p.frameSize) : 38;
+      const [ix, iy, iw, ih] = p.icon;
+      const sX = IC / iw, sY = IC / ih;
+      // 兩層各自成元素（避免取樣到圖集隔壁的圖示）：圖示在 IC×IC 方框內、外框蓋在最上層
+      const off = (BOX - IC) / 2;
+      const iconSt = `left:${off}px;top:${off}px;width:${IC}px;height:${IC}px;`
+        + `background-image:url('tree-app/assets/skills.webp');`
+        + `background-size:${(A.skills[0] * sX).toFixed(1)}px ${(A.skills[1] * sY).toFixed(1)}px;`
+        + `background-position:${(-ix * sX).toFixed(1)}px ${(-iy * sY).toFixed(1)}px`;
+      let frameEl = '';
+      if (p.frame) {
+        const [fx, fy, fw, fh] = p.frame;
+        const frSt = `left:0;top:0;width:${BOX}px;height:${BOX}px;`
+          + `background-image:url('tree-app/assets/frame.webp');`
+          + `background-size:${(A.frame[0] * BOX / fw).toFixed(1)}px ${(A.frame[1] * BOX / fh).toFixed(1)}px;`
+          + `background-position:${(-fx * BOX / fw).toFixed(1)}px ${(-fy * BOX / fh).toFixed(1)}px`;
+        frameEl = `<i class="fr" style="${frSt}"></i>`;
+      }
+      return `<div class="ep-logo passive" aria-hidden="true"><i class="ic" style="${iconSt}"></i>${frameEl}</div>`;
+    }
+    function artLogo(art, title, fallbackCls) {
+      if (art) return `<div class="ep-logo ascart" aria-hidden="true"><img src="${escHtml(art)}" alt=""></div>`;
+      return `<div class="ep-badge${fallbackCls ? ' ' + fallbackCls : ''}"><span>${escHtml((title || '?').slice(0, 1))}</span></div>`;
+    }
     function isAsciiWordChar(ch) { return /[A-Za-z0-9]/.test(ch || ''); }
     function linkEntities(root) {
       if (!GD_ALIASES.length) return;
@@ -362,8 +419,7 @@
         const g = GD.gems[id]; if (!g) return;
         const title = g.zhTw || g.zh || g.en;
         const aliasNote = clickedName && clickedName !== title && clickedName !== g.en ? ` · 攻略稱「${escHtml(clickedName)}」` : '';
-        const badge = `ep-badge ${g.cat === 'support' ? 'support ' : ''}${escHtml(g.color || 'white')}`;
-        html += `<div class="ep-header"><div class="${badge}"><span>${escHtml((title || '?').slice(0, 1))}</span></div><div><div class="ep-title">${escHtml(title)}</div><div class="ep-sub">${escHtml(g.en)}${aliasNote}</div></div></div>`;
+        html += `<div class="ep-header">${gemLogo(g, title)}<div><div class="ep-title">${escHtml(title)}</div><div class="ep-sub">${escHtml(g.en)}${aliasNote}</div></div></div>`;
         const meta = [g.cat === 'support' ? '輔助寶石' : '主動技能', ...(g.tagsZh || []).slice(0, 8)];
         html += `<div class="ep-meta">${meta.map((x) => `<span class="ep-chip">${escHtml(x)}</span>`).join('')}</div>`;
         if (g.info && g.info.length) html += `<dl class="ep-facts">${g.info.map((f) => `<dt>${escHtml(f.label)}</dt><dd>${escHtml(f.value)}</dd>`).join('')}</dl>`;
@@ -375,8 +431,9 @@
         const meta = [p.typeLabel];
         if (p.asc) meta.push(`昇華：${p.ascZh || p.asc}${p.ascZh && p.ascZh !== p.asc ? `（${p.asc}）` : ''}`);
         if (p.classNameZh) meta.push(`角色：${p.classNameZh}${p.classEn ? `（${p.classEn}）` : ''}`);
-        const badge = `ep-badge passive ${escHtml(p.type)}`;
-        html += `<div class="ep-header"><div class="${badge}"><span>${escHtml((p.zh || p.en || '?').slice(0, 1))}</span></div><div><div class="ep-title">${escHtml(p.zh || p.en)}</div><div class="ep-sub">${escHtml(p.en)}</div></div></div>`;
+        const plogo = passiveLogo(p);
+        const pbadge = `<div class="ep-badge passive ${escHtml(p.type)}"><span>${escHtml((p.zh || p.en || '?').slice(0, 1))}</span></div>`;
+        html += `<div class="ep-header">${plogo || pbadge}<div><div class="ep-title">${escHtml(p.zh || p.en)}</div><div class="ep-sub">${escHtml(p.en)}</div></div></div>`;
         html += `<div class="ep-meta">${meta.map((x) => `<span class="ep-chip">${escHtml(x)}</span>`).join('')}</div>`;
         const stats = (p.statsZh && p.statsZh.length) ? p.statsZh : (p.statsEn || []);
         if (stats.length) html += `<div class="ep-lines">${stats.map((s) => `<div class="ep-line">${escLines(s)}</div>`).join('')}</div>`;
@@ -386,13 +443,13 @@
         html += `<div class="ep-footer"><span>天賦節點 #${escHtml(p.id)}</span><a href="tree.html?focus=${encodeURIComponent(p.id)}&zoom=0.6" target="_blank" rel="noopener">在互動天賦樹查看</a></div>`;
       } else if (kind === 'asc') {
         const a = GD.ascendancies[id]; if (!a) return;
-        html += `<div class="ep-header"><div class="ep-badge"><span>${escHtml((a.zh || '?').slice(0, 1))}</span></div><div><div class="ep-title">${escHtml(a.zh)}</div><div class="ep-sub">${escHtml(a.en)}</div></div></div>`;
+        html += `<div class="ep-header">${artLogo(a.art, a.zh)}<div><div class="ep-title">${escHtml(a.zh)}</div><div class="ep-sub">${escHtml(a.en)}</div></div></div>`;
         html += `<div class="ep-meta"><span class="ep-chip">職業昇華</span><span class="ep-chip">角色：${escHtml(a.classNameZh)}（${escHtml(a.classEn)}）</span></div>`;
         html += `<div class="ep-desc">${escHtml(a.summary)}</div>`;
         html += `<div class="ep-footer"><span>${escHtml(a.summaryEn || '')}</span><a href="${escHtml(a.treeUrl || 'tree.html?view=asc')}" target="_blank" rel="noopener">在互動天賦樹查看昇華樹</a></div>`;
       } else if (kind === 'class') {
         const c = GD.classes[id]; if (!c) return;
-        html += `<div class="ep-header"><div class="ep-badge"><span>${escHtml((c.zh || '?').slice(0, 1))}</span></div><div><div class="ep-title">${escHtml(c.zh)}</div><div class="ep-sub">${escHtml(c.en)}</div></div></div>`;
+        html += `<div class="ep-header">${artLogo(c.art, c.zh)}<div><div class="ep-title">${escHtml(c.zh)}</div><div class="ep-sub">${escHtml(c.en)}</div></div></div>`;
         html += `<div class="ep-meta"><span class="ep-chip">職業</span><span class="ep-chip">基礎屬性：力量 ${c.baseStr}／敏捷 ${c.baseDex}／智慧 ${c.baseInt}</span></div>`;
         html += `<div class="ep-desc">${escHtml(c.summary || '')}</div>`;
         const ascNames = (c.asc || []).map((aid) => (GD.ascendancies[aid] ? `${GD.ascendancies[aid].zh}（${GD.ascendancies[aid].en}）` : aid));

@@ -22,6 +22,39 @@ const T = db.tree, N = T.nodes;
 const zhScript = fs.readFileSync(path.join(ws, 'tree-app', 'zh-tw-data.js'), 'utf8');
 const zh = JSON.parse(zhScript.slice(zhScript.indexOf('=') + 1).replace(/;\s*$/, ''));
 
+/* ---------- 官方圖示對照（彈窗 logo） ----------
+ * 節點圖示：tree-app/art-data.js（skills.webp 圖集 rect ＋ 外框 rect）
+ * 昇華／職業立繪：tree-app/asc-art.js（assets/asc/*.webp）
+ * 技能／輔助寶石圖示：tree-app/assets/gems/<gem id>.(webp|png)（tools/build-gem-icons.cjs 下載） */
+function readWinJson(relPath, varName) {
+  try {
+    const s = fs.readFileSync(path.join(ws, relPath), 'utf8');
+    const key = 'window.' + varName + ' = ';
+    const i = s.indexOf(key);
+    if (i < 0) return null;
+    return JSON.parse(s.slice(i + key.length).replace(/;\s*$/, ''));
+  } catch (e) { return null; }
+}
+const ART = readWinJson('tree-app/art-data.js', 'POE2_ART');
+const ASC_ART = readWinJson('tree-app/asc-art.js', 'POE2_ASC_ART');
+const ICON_MAP = new Map(), KIND_MAP = new Map();
+if (ART) {
+  for (const p of String(ART.icons || '').split(',')) { const [id, r] = p.split(':'); if (+r >= 0) ICON_MAP.set(id, +r); }
+  for (const p of String(ART.nkinds || '').split(',')) { const [id, k] = p.split(':'); if (k !== undefined) KIND_MAP.set(id, +k); }
+}
+const GEM_DIR = path.join(ws, 'tree-app', 'assets', 'gems');
+function gemIconPath(id) {
+  for (const ext of ['.webp', '.png', '.jpg']) {
+    if (fs.existsSync(path.join(GEM_DIR, id + ext))) return 'tree-app/assets/gems/' + id + ext;
+  }
+  return '';
+}
+function ascArtPath(kind, id) {
+  if (!ASC_ART || !ASC_ART[kind]) return '';
+  const f = ASC_ART[kind][id];
+  return f ? (ASC_ART.base || 'tree-app/assets/asc/') + f : '';
+}
+
 /* 攻略慣用名稱（部分與 GGG 官方繁中不同）→ PoE2 gem id */
 const GEM_ALIASES = {
   '轟動猛擊': 'poe2_rollingslam',
@@ -214,6 +247,7 @@ function buildGem(g) {
   const tagsZh = (g.tags || []).map((t) => TAG_ZH[t] || '').filter(Boolean);
   return {
     id: g.id, en: g.en, zh: g.zh || '', zhTw: g.zhTw || g.zh || g.en, cat: g.cat,
+    color: g.color || 'white', icon: gemIconPath(g.id),
     gtype: g.gtype || '', tags: g.tags || [], tagsZh: [...new Set(tagsZh)],
     info, desc: g.descZhTw || g.desc || '', descEn: g.desc || '',
     lines: gemLines(g),
@@ -248,11 +282,21 @@ function buildPassive(id) {
     else ve = n.ve.map((arr) => ({ zh: '', en: arr.join(' / ') }));
   }
   const ac = ascClassOf(n.a);
+  // 官方節點圖示＋外框 rect（給彈窗 logo 用；skills.webp／frame.webp 圖集）
+  let icon = null, frame = null, iconSize = 0, frameSize = 0;
+  if (ART) {
+    const ri = ICON_MAP.get(String(id)), ki = KIND_MAP.get(String(id));
+    if (ri !== undefined) icon = ART.rects[ri] || null;
+    const kd = ki !== undefined ? ART.kinds[ki] : null;
+    const fn = kd && kd.set ? (kd.set[2] || kd.set[0]) : null;
+    if (fn && ART.frames[fn]) frame = ART.frames[fn];
+    if (kd) { iconSize = kd.icon || 0; frameSize = kd.frame || 0; }
+  }
   return {
     id, en, zh: zhName, type: typeOfNode(n), typeLabel: TYPE_LABEL[typeOfNode(n)] || '天賦',
     asc: n.a || '', ascZh: n.a ? (zh.ascendancies[n.a] || n.a) : '',
     classEn: ac ? ac.en : '', classNameZh: ac ? ac.zh : '',
-    statsZh: zhStats, statsEn: enStats, ve,
+    statsZh: zhStats, statsEn: enStats, ve, icon, frame, iconSize, frameSize,
   };
 }
 
@@ -287,11 +331,13 @@ for (const [name, id] of Object.entries(PASSIVE_ALIASES)) addAlias(name, 'passiv
 const ascendancies = {
   'Master at Arms': {
     id: 'Master at Arms', en: 'Master at Arms', zh: '武器大師', classEn: 'Duelist', classNameZh: '決鬥者',
+    art: ascArtPath('asc', 'Master at Arms'),
     summary: '以武器組與武器專精為核心：第 3 套武器組、武術武器屬性需求 -20%、每組 1 個免費武器精通、6 天賦點轉為武器組點。',
     summaryEn: 'Cross-weapon mastery & weapon-swap stances', treeUrl: 'tree.html?view=asc',
   },
   'Knight': {
     id: 'Knight', en: 'Knight', zh: '騎士', classEn: 'Duelist', classNameZh: '決鬥者',
+    art: ascArtPath('asc', 'Knight'),
     summary: '侍從同伴、戰旗、勇武與榮耀。', summaryEn: 'Squire companion, banners, valour & glory', treeUrl: 'tree.html?view=asc',
   },
 };
@@ -299,6 +345,7 @@ for (const a of Object.values(ascendancies)) { addAlias(a.zh, 'asc', a.id); addA
 const classes = {
   Duelist: {
     id: 'Duelist', en: 'Duelist', zh: '決鬥者',
+    art: ascArtPath('cls', 'Duelist'),
     baseStr: 11, baseDex: 11, baseInt: 7,
     asc: ['Master at Arms', 'Knight'],
     summary: '力量／敏捷混合職業，可選昇華：武器大師、騎士。',
@@ -308,6 +355,7 @@ for (const c of Object.values(classes)) { addAlias(c.zh, 'class', c.id); addAlia
 
 const out = {
   source: 'GGG zh-TW overlay + WebPoB poe2-gems/poe2-classes + PoB2 tree_1_0',
+  art: ART ? { skills: ART.atlas.skills, frame: ART.atlas.frame } : null,
   gems, passives, ascendancies, classes, aliases,
 };
 const js = '/* 自動產生，勿手改：node tools/build-guide-data.cjs <poe2-gems.json> <poe2-classes.json> */\nwindow.POE2_GUIDE_DATA=' + JSON.stringify(out) + ';\n';
