@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T18:54:50.877Z",
+  "generated_at": "2026-12-18T19:25:30.799Z",
   "generator": "tools/build-buildplanner.cjs",
   "files": [
     {
@@ -36,15 +36,15 @@
       "bytes": 4072
     },
     {
-      "file": "武器大師 Lv50 Act4（65點）開荒.build",
+      "file": "武器大師 Lv50 Act4（70點）開荒.build",
       "kind": "leveling",
       "level": 50,
-      "passives": 65,
+      "passives": 70,
       "missing_ids": [],
       "unreachable": 0,
       "unreachable_ids": [],
       "skills": 7,
-      "bytes": 4354
+      "bytes": 4514
     },
     {
       "file": "武器大師 Lv58 Act5（77點）開荒.build",
@@ -55,7 +55,7 @@
       "unreachable": 0,
       "unreachable_ids": [],
       "skills": 8,
-      "bytes": 4909
+      "bytes": 4882
     },
     {
       "file": "武器大師 Lv65 Act6（88點）開荒.build",
@@ -66,7 +66,7 @@
       "unreachable": 0,
       "unreachable_ids": [],
       "skills": 8,
-      "bytes": 5253
+      "bytes": 5246
     },
     {
       "file": "武器大師 Lv94 終局推薦（格擋 40%）.build",
@@ -94,5 +94,8 @@
     }
   ],
   "game_dir": "C:\\Users\\Win11\\Documents\\My Games\\Path of Exile 2\\BuildPlanner",
-  "removed_legacy": []
+  "removed_legacy": [
+    "武器大師 Lv50 Act4（65點）開荒.build",
+    "[game] 武器大師 Lv50 Act4（65點）開荒.build"
+  ]
 }

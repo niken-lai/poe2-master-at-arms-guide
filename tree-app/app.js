@@ -1865,10 +1865,13 @@ async function boot() {
     DB.builds = DB.builds || [];
     // stages[].nodes 可能是「該幕新增節點」（例如 tools/buildplanner/stages.json 的格式，2026-12-19 起內嵌 payload 即如此），
     // 也可能是「截至該幕的累計節點」；一律取聯集產生 nodesCum，applyStage 才不會在 Act 2+ 因為缺少前面幾幕的路徑而整段被連通檢查丟掉。
+    // 2026-12-19 起 stages[].remove 可列出「該幕要退掉的舊節點」（例：Act 4 改跟 8/101 圖時退 6 點），
+    // 先加 nodes 再扣 remove，nodesCum 就會等於該幕實際配置的節點集合。
     {
       const acc = new Set();
       for (const s of DB.stages) {
         for (const id of (s.nodes || [])) acc.add(String(id));
+        for (const id of (s.remove || [])) acc.delete(String(id));
         s.nodesCum = [...acc];
       }
     }

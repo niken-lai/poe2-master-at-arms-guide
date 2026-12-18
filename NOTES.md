@@ -9,7 +9,7 @@
 > **攻略定位與版本基準**：Path of Exile 2 **1.0.0（Conquerors of Wraeclast）** 完整六章戰役（已移除 EA 時期 Interludes）。
 > **終局目標藍本**：結合 6 份 1.0 前段玩家實戰配置（[Labor_MAA](pob/Labor_MAA.txt) / [wednesdany](pob/wednesdany.txt) / [Prozuuuuu](pob/Prozuuuuu.txt) 等，詳見第一節一覽表），目標鎖定「**後期強度最高 ＋ 清圖強 ＋ 生存高**」的 **雙手錘猛擊／大地震擊（Sunder）武器大師**。
 > **結構對標**：格式與細節完整對齊 Mobalytics Starter Guide（含第 5 節「分階段技能寶石配置圖」與第 6 節「分階段被動天賦樹配置圖」），並已透過 **`pob2`** 完成分級模擬復檢。
-> **互動天賦樹規劃器（重做版 v2，移植 PoB2 天賦樹系統）**：開啟 [tree.html](tree.html) 可載入 1.0 天賦樹（5,425 節點 / 2,015 群組 / 6,436 連線、26 個昇華起點）與 6 份 PoB 預設構築，支援 Act 1→6 階段切換（19／35／56／65／77／88 點）、**攻略 §三 昇華配點（Act 2 百藝大師 → Act 3 年少歷練 → Act 4 戰鬥傳統／卡魯遺物 → Act 5 防禦招式＋免費專精；8 點制，免費專精與多選選項不計點；攻略舊譯對照：多重大師／成長歲月／卡魯神器／防禦架勢）**、**節點名稱與詞綴中英對照（官方 GGG zh-TW overlay＋ PoB2 英文原文；hover／iPad 面板／樹上標籤／搜尋皆雙語）**、武器組 I／II（／III）分配、左鍵配置／自動連通最短路徑、右鍵取消子樹（Shift＝只退自己）、搜尋（中／英／中文詞綴）、迷你地圖、匯出 JSON／匯入 PoB 分享碼或 PoB2 XML；**iPad／觸控：單指拖曳、雙指縮放、空白雙擊放大、點節點彈出底部詳情面板（配置／取消按鈕）與 ☰ 操作面板**。直達連結：[Act 1](tree.html?stage=act1) ｜ [Act 2](tree.html?stage=act2) ｜ [Act 3](tree.html?stage=act3) ｜ [Act 4](tree.html?stage=act4) ｜ [Act 5](tree.html?stage=act5) ｜ [Act 6](tree.html?stage=act6) ｜ [昇華樹](tree.html?view=asc) ｜ [6 份 PoB 預設](tree.html?build=b5) ｜ [自由配置](tree.html?stage=free)。
+> **互動天賦樹規劃器（重做版 v2，移植 PoB2 天賦樹系統）**：開啟 [tree.html](tree.html) 可載入 1.0 天賦樹（5,425 節點 / 2,015 群組 / 6,436 連線、26 個昇華起點）與 6 份 PoB 預設構築，支援 Act 1→6 階段切換（19／35／56／70／77／88 點）、**攻略 §三 昇華配點（Act 2 百藝大師 → Act 3 年少歷練 → Act 4 戰鬥傳統／卡魯遺物 → Act 5 防禦招式＋免費專精；8 點制，免費專精與多選選項不計點；攻略舊譯對照：多重大師／成長歲月／卡魯神器／防禦架勢）**、**節點名稱與詞綴中英對照（官方 GGG zh-TW overlay＋ PoB2 英文原文；hover／iPad 面板／樹上標籤／搜尋皆雙語）**、武器組 I／II（／III）分配、左鍵配置／自動連通最短路徑、右鍵取消子樹（Shift＝只退自己）、搜尋（中／英／中文詞綴）、迷你地圖、匯出 JSON／匯入 PoB 分享碼或 PoB2 XML；**iPad／觸控：單指拖曳、雙指縮放、空白雙擊放大、點節點彈出底部詳情面板（配置／取消按鈕）與 ☰ 操作面板**。直達連結：[Act 1](tree.html?stage=act1) ｜ [Act 2](tree.html?stage=act2) ｜ [Act 3](tree.html?stage=act3) ｜ [Act 4](tree.html?stage=act4) ｜ [Act 5](tree.html?stage=act5) ｜ [Act 6](tree.html?stage=act6) ｜ [昇華樹](tree.html?view=asc) ｜ [6 份 PoB 預設](tree.html?build=b5) ｜ [自由配置](tree.html?stage=free)。
 >
 > **最後復檢**：2026-12-15，`pob2 0.2.9`（engine pin `3d6df1a66009`）。終局對照表以直接載入 `pob/` 內 POB 的 `pob2 diagnose`／`pob2 compare` 為準；分級模擬曲線仍為 `what-if` 模擬，詳見第 2 節註解；清圖向天賦優化與逐點段樹見 6.3–6.4。
 > **2026-12-16 追加**：以本機 `pob2 0.2.6`（同一 engine pin `3d6df1a66009`）對 PDF《決鬥者超爽鎚形態開荒！亂殺劇情秒殺》做交叉分析，實測並新增終局優化檔 `pob/optimized-endgame-ws2*.txt`（武器組 2 免費 10 點、有利形勢格擋叢集、Consideration 專精）；詳見第 7 節。
@@ -254,7 +254,7 @@
 > 下方天賦節點名稱與 `#NodeID` 皆由 `pob2 tree inspect` 與 `pob2 data tree` 實測核對自 [Labor_MAA](pob/Labor_MAA.txt) 與 [wednesdany](pob/wednesdany.txt)。
 >
 > 🧭 **互動開荒天賦樹（重做版 v2）**：[tree.html](tree.html) ｜ [Act 1](tree.html?stage=act1) ｜ [Act 2](tree.html?stage=act2) ｜ [Act 3](tree.html?stage=act3) ｜ [Act 4](tree.html?stage=act4) ｜ [Act 5](tree.html?stage=act5) ｜ [Act 6（88 點）](tree.html?stage=act6) ｜ [昇華樹](tree.html?view=asc)
-> 只放**本攻略第 6.3 節這一套開荒主天賦（88 點）＋ 第三節的昇華配點**：預設載入 Act 6 完整點法（主天賦 88／88、昇華 8／8），上方階段列可切換 Act 1→6 累積進度（主天賦 19／35／56／65／77／88 點；昇華 0／2／4／6／8／8 點）。**中英對照**：節點名稱與詞綴以 GGG 官方 zh-TW overlay（WebPoB `poe2-i18n-zh-TW.json`，`source: ggg-cdn-0.5.5.10`＋`treeOverlays 1_0`）對照 PoB2 `tree_1_0.lua` 英文原文；資料存於 `tree-app/zh-tw-data.js`（由 `tools/build-zh-tw-data.cjs` 產生），缺官方譯名的少數節點退回英文。資料：PoB2 `tree_1_0.lua`（5,425 節點／2,015 群組／6,436 連線、26 個昇華起點）＋ 6 份 PoB 構築 ＋ README 6.3／§三。功能：縮放拖曳／hover 提示／點擊配置與自動補路徑／右鍵取消子樹／主天賦與武器組 I・II（III）分配與點數上限計數／昇華配點與建議步驟／中英雙語搜尋／迷你地圖／相對基準；並支援 PoB 分享碼與 PoB2 XML 匯入。**觸控（iPad）**：單指平移、雙指 pinch、空白雙擊放大、點節點顯示底部詳情面板與配置按鈕、☰ 面板。深層連結：`?stage=act1..act6`、`?build=b1..b6`、`?view=asc|main`、`?focus=<id>&zoom=0.5`、`?ws=1..3`、`#c=<share>`。
+> 只放**本攻略第 6.3 節這一套開荒主天賦（88 點）＋ 第三節的昇華配點**：預設載入 Act 6 完整點法（主天賦 88／88、昇華 8／8），上方階段列可切換 Act 1→6 累積進度（主天賦 19／35／56／70／77／88 點；昇華 0／2／4／6／8／8 點）。**中英對照**：節點名稱與詞綴以 GGG 官方 zh-TW overlay（WebPoB `poe2-i18n-zh-TW.json`，`source: ggg-cdn-0.5.5.10`＋`treeOverlays 1_0`）對照 PoB2 `tree_1_0.lua` 英文原文；資料存於 `tree-app/zh-tw-data.js`（由 `tools/build-zh-tw-data.cjs` 產生），缺官方譯名的少數節點退回英文。資料：PoB2 `tree_1_0.lua`（5,425 節點／2,015 群組／6,436 連線、26 個昇華起點）＋ 6 份 PoB 構築 ＋ README 6.3／§三。功能：縮放拖曳／hover 提示／點擊配置與自動補路徑／右鍵取消子樹／主天賦與武器組 I・II（III）分配與點數上限計數／昇華配點與建議步驟／中英雙語搜尋／迷你地圖／相對基準；並支援 PoB 分享碼與 PoB2 XML 匯入。**觸控（iPad）**：單指平移、雙指 pinch、空白雙擊放大、點節點顯示底部詳情面板與配置按鈕、☰ 面板。深層連結：`?stage=act1..act6`、`?build=b1..b6`、`?view=asc|main`、`?focus=<id>&zoom=0.5`、`?ws=1..3`、`#c=<share>`。
 
 ---
 
@@ -382,7 +382,7 @@
 | `武器大師 Lv16 Act1（19點）開荒.build` | Act 1 主天賦（§5.2 階段 A） | 19 | 3 |
 | `武器大師 Lv28 Act2（35點）開荒.build` | Act 2（§5.2 階段 A） | 35 | 4 |
 | `武器大師 Lv40 Act3（56點）開荒.build` | Act 3（階段 B，不含緊急時刻） | 56 | 7 |
-| `武器大師 Lv50 Act4（65點）開荒.build` | Act 4（同上） | 65 | 7 |
+| `武器大師 Lv50 Act4（70點）開荒.build` | Act 4（8/101 圖：退 6 補 20） | 70 | 7 |
 | `武器大師 Lv58 Act5（77點）開荒.build` | Act 5（階段 B 全 8 組） | 77 | 8 |
 | `武器大師 Lv65 Act6（88點）開荒.build` | Act 6（同上） | 88 | 8 |
 | `武器大師 Lv94 終局推薦（格擋 40%）.build` | [pob/optimized-endgame-ws2-block.txt](pob/optimized-endgame-ws2-block.txt)（124/124、WS1 11／WS2 11） | 146 | 13 |
@@ -400,7 +400,7 @@ $node = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\DeepSeek Harness.exe"   # E
 & $node tools/build-buildplanner.cjs --refresh-ids "<GGG poe2-skilltree-export data.json>"   # 更新 tools/buildplanner/passive-ids.json
 ```
 
-- 輸入（都在 repo 內）：`tools/buildplanner/stages.json`（Act 1–6 共 88 點；由舊 `tree/stages.json` 原樣搬入）、`tools/buildplanner/stage-skills.json`（Act 1／Act 2 各自條目＋Act 3–6 的階段 B 技能＋輔助連線與 `minLevel`）、`tools/buildplanner/passive-ids.json`（PoB2 節點數字 ID → `.build` 字串 ID，5,422 個；源自 GGG 官樹匯出）、`tree_1_0.lua`（節點連線，用來檢查連通性）、`pob/optimized-endgame-ws2-block*.txt`（終局樹與技能組直接從分享碼解出：`<Spec nodes>` ＋ `<SkillSet><Skill>` 的 `gemId`）。
+- 輸入（都在 repo 內）：`tools/buildplanner/stages.json`（Act 1–6 共 88 點；`act4.remove` 是要退掉的 6 點，產生器會先扣再加）、`tools/buildplanner/stage-skills.json`（Act 1／Act 2 各自條目＋Act 3–6 的階段 B 技能＋輔助連線與 `minLevel`）、`tools/buildplanner/passive-ids.json`（PoB2 節點數字 ID → `.build` 字串 ID，5,422 個；源自 GGG 官樹匯出）、`tree_1_0.lua`（節點連線，用來檢查連通性）、`pob/optimized-endgame-ws2-block*.txt`（終局樹與技能組直接從分享碼解出：`<Spec nodes>` ＋ `<SkillSet><Skill>` 的 `gemId`）。
 - 產生時會驗證：每個節點都對得到字串 ID（本次 missing=0）、全部節點可從職業起點連通（unreachable=0）、JSON 可解析；報告寫在 `tools/buildplanner/last-report.json`。
 - 終局清單含所有已配置節點（昇華＋武器組＋主樹），只略去職業起點（遊戲內隱含）——與舊產生器相同；遊戲內 Build Planner **沒有**武器組／昇華點數模型，所以 `.build` 只是「一次點完的清單」，不代表遊戲內可以照點數配。
 - 仍屬「未驗證」產出：本次沒有在遊戲客戶端 Build Planner 實際載入。
@@ -468,7 +468,7 @@ $node = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\DeepSeek Harness.exe"   # E
   - `2/101`：該文「1–31 級過渡」用的天賦樹；與 12/16 由舊 PDF 抽出的 `p4_3.png`／`p4_4.png`（1051×705）是同一棵樹（`p4_3` 視野較大）。
   - `8/101`：較後期天賦樹；底部 tooltip 文字「無法被輕度暈眩／衝刺時受到的擊中只會造成 35% 的嚴重暈眩積蓄值／衝刺提供的移動速度加成減半」→ 對照 zh-TW 樹資料＝ **#14540 `烈士意志`（Unwavering）**（keystone，座標 −6864, 3653；唯一相鄰節點 #16845）。
 - **已核對**：本攻略 `tools/buildplanner/stages.json` 的 Act 2–6 已含 #16845；終局 `pob/optimized-endgame-ws2-block*.txt` 也已含 **#14540**＋#16845（即文檔後期樹的重點 keystone，終局已有）。README Act 4 的「往烈士意志」與資料一致。
-- ✅ **已完成（同日稍後）**：使用者補 4 張放大截圖後，56 個已配置節點已對位出來並寫入攻略；詳見 §9.5。
+- ✅ **已完成（同日稍後）**：使用者補 4 張放大截圖後，56 個已配置節點已對位出來並寫入攻略；詳見 §9.5。`8/101` 後期圖亦已於同日完成對位與改點，見 §9.6。
 
 ### 9.5 2026-12-19：文檔 1–30 天賦圖對位完成 → 改 Act 1–3 主天賦
 
@@ -483,4 +483,26 @@ $node = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\DeepSeek Harness.exe"   # E
   - Act 2（20–35）：`32561、13241、51825、51921、55746 擊中時獲得盛怒、9164、13708 彎曲武器、47363 巨無霸武器、36629、61935 擊中時獲得盛怒、25513 鎮壓、16725、4624 擊中時獲得盛怒、34210、54811、49550 經久之怒`
   - Act 3（36–56）：`64939、57703、30123、16845、19674 攻擊範圍傷害和範圍、38130 戰吼冷卻速度、6923、26092、63114、41493、62216 強化攻擊傷害、1087 震波、52392 目標明確、21387、50253 餘震、26070 壯膽咆哮、53719、59777、13937 錘餘震機率、14693 錘餘震機率、13980 劈裂大地`
 - 留意：呢棵文檔 1–30 樹**冇** `#44836 舉重若輕`（§9.3 係另一份 PDF），亦冇 Act 4+ 嘅 `#14540 烈士意志`。
-- **改動**：`tools/buildplanner/stages.json`（act1 19／act2 16→cum 35／**act3 21→cum 56，原 51**／act4 9→65／act5 12→77／act6 11→88）、`tree.html` 內嵌 payload stages 同步、`buildplanner/*.build` 重跑（`missing=0`、`unreachable=0`；新 `武器大師 Lv40 Act3（56點）開荒.build`，舊 51 點檔已刪）。Act 4–6 係用舊 §6.3 Act4–6 加點延伸（保持 88 點連通），**「31 級後依 8/101 圖再優化」未做**。
+- **改動**：`tools/buildplanner/stages.json`（act1 19／act2 16→cum 35／**act3 21→cum 56，原 51**／act4 9→65／act5 12→77／act6 11→88）、`tree.html` 內嵌 payload stages 同步、`buildplanner/*.build` 重跑（`missing=0`、`unreachable=0`；新 `武器大師 Lv40 Act3（56點）開荒.build`，舊 51 點檔已刪）。Act 4–6 當時係用舊 §6.3 加點延伸；**同日稍後已改跟 8/101 後期圖，見 §9.6**。
+
+### 9.6 2026-12-19：文檔 8/101 後期天賦圖對位 → Act 4–6 改跟
+
+> **來源**：使用者提供的 QQ 文檔《決鬥者超爽錘形態開荒！亂殺劇情秒殺》第 `8/101` 頁截圖（2000×1499；上方係瀏覽器工具列、下方有 tooltip 遮擋）。同批 `2/101` 圖已於 §9.5 對位（56 點）。
+
+- **對位**：截圖上的節點圓心（DoG blob，203 個）↔ 樹座標做縮放／平移投票＋ICP 精修 → **`s = 0.14376、tx = 1815.69、ty = 210.35`**，203/203 個圓心全部對上節點、**RMS 1.0px**。畫面 frontier 只有 `#58109 能力` 喺 x=2005 剛出界（未能確認），其餘 frontier 節點通通在畫面內而且未配置 → 呢棵樹就係畫面睇到咁多。
+- **已配置判定**：節點外環（半徑 4–10px）「金黃色像素比例 ≥ 0.20」＝金色外環（已配置）；再用連通性（由決鬥者起點 `#50986` BFS）過濾 22 個有金色但連唔到起點嘅 notable 誤判 → **70 個已配置節點**（不含起點），70/70 連通。
+- **同 §9.5 嘅 1–30 樹（56 點）比較**：
+  - **退 6 點**：`#13708 彎曲武器`、`#26070 壯膽咆哮`、`#29558 招架減益持續時間`、`#38130 戰吼冷卻速度`、`#59881 能力`、`#62216 強化攻擊傷害`
+  - **補 20 點**：`#14540 烈士意志`、`#18684 火之化身`、`#52669 烈焰看守者`、`#2645 碎顱者`、`#1155 毀滅`（裂隙溢出 30%）、`#35220 毀滅`（裂隙分支 30%）、`#8987`／`#21426`／`#29646 額外裂隙機率`、`#30118 裂隙持續時間`、`#33496`／`#43235 裂隙分支機率`、`#526`／`#17791 錘暈眩累積`、`#2617`／`#13326`／`#55188 火焰傷害`、`#1200`／`#27296`／`#59785 能力`
+  - 其餘 50 點兩張圖相同（文檔 1–30 圖有嘅 `#38130／#62216／#26070` 後期圖冇 → 作者 31 級後有退點）。
+- **方向差異**：8/101 把 6 點雜項換成 **裂隙（fissure）＋火焰轉化（`火之化身` 75% 轉火）＋錘暈眩**，另補 `烈士意志`。同 §7 終局 `optimized-endgame-ws2-block`（物理／被包圍時格擋向、124 點，只有 36/71 重疊）方向唔同：`pob2 what-if tree --tree-node 18684` 在現終局 build 上係 **−62.45% CombinedDPS**（389,316.9 → 146,177.8），所以**冇**照 8/101 重配終局 124 點。
+- **改動**：
+  - `tools/buildplanner/stages.json`：`act4.remove = [13708, 26070, 29558, 38130, 59881, 62216]`、`act4.nodes = 20 點`（cum **70**）；`act5` 7 點（cum 77）、`act6` 11 點（cum 88）。
+  - `tools/build-buildplanner.cjs`：支援 `stages[].remove`（先扣再加），並清舊 `武器大師 Lv50 Act4（65點）開荒.build`（repo＋遊戲資料夾）。
+  - `tree-app/app.js`：`nodesCum` 先加 `nodes` 再扣 `remove`（payload 同步加 `stages[].remove`）。
+  - `tree.html` 內嵌 stages：`pointStart/pointEnd` = 19／35／56／70／77／88。
+  - `buildplanner/*.build` 重跑：新 `武器大師 Lv50 Act4（70點）開荒.build`；舊 65 點檔已刪。
+- **Act 5–6 嗰 18 點**（文檔冇明載；由 70 點樹 BFS 往終局 124 點主樹延伸，排除昇華節點、珠寶插槽 `#26725`、`#32349 巨人之血`（留待進異界））：
+  - Act 5：`#52829 錘類餘震機率與暈眩積蓄`、`#14511 近戰和暈眩`、`#27082 能力`、`#18073 攻擊傷害`、`#48635 能力`、`#54999 先祖強化攻擊傷害及暈眩`、`#3446 能力`
+  - Act 6：`#24646 力量`、`#36027 攻擊傷害`、`#21755 能力`、`#64900 先祖強化攻擊傷害及暈眩`、`#62498 能力`、`#45090 攻擊傷害`、`#11410 雙手武器效果範圍`、`#56608 能力`、`#62051 移動速度`、`#17112 先祖強化攻擊傷害及暈眩`、`#51561 能力`
+- **未決**：8/101 只覆蓋到畫面內嘅 70 點；`#18684 火之化身` 只喺「火／裂隙」BD 成立，終局要唔要轉向要另用 `pob2` 重配實測（見 §7）。

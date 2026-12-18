@@ -33,7 +33,7 @@
 
 ## v2（重做版）資料包
 
-- `tree.html` 內嵌 `{v:3, tree, stages, builds}`：`tree` 為 PoB2 1.0 tree_1_0.lua 轉出的節點/群組/連線/名稱/詞綴；`stages` 為 README「天賦與昇華速查」的 Act 1–6 逐點清單（19/35/56/65/77/88 點；2026-12-19 起 Act 1–3 跟文檔 1–30 天賦圖，見 NOTES §9.5）；`builds` 為 `tools/_builds/b1..b6.xml` 的 6 份 PoB 構築。
+- `tree.html` 內嵌 `{v:3, tree, stages, builds}`：`tree` 為 PoB2 1.0 tree_1_0.lua 轉出的節點/群組/連線/名稱/詞綴；`stages` 為 README「天賦與昇華速查」的 Act 1–6 逐點清單（19/35/56/70/77/88 點；2026-12-19 起 Act 1–3 跟文檔 1–30 天賦圖（NOTES §9.5）、Act 4 跟 8/101 後期圖（§9.6），`act4.remove` 為退款節點）；`builds` 為 `tools/_builds/b1..b6.xml` 的 6 份 PoB 構築。
 - 由 `extract3.cjs`（README 6.3 表格＋XML 抽取）與 `bundle-v3.cjs` 合成 `tree-v3.gz.b64`，輸出 `tree-v3.gz.b64` 內嵌於 `tree.html`（`bundle-v3.cjs` 重跑出的 payload 除了 `meta.built` 日期外與現有內嵌完全一致）；重建流程見 `build-tree-data.ps1`（舊版）與 git 歷史中的 `bundle-v3.cjs`、`extract3.cjs`。
 - 節點座標公式與 PoB2 相同（group 中心 + orbit 半徑、角度），只在載入時計算。
 
@@ -68,7 +68,7 @@
 - 重建：先 `node tools/build-gem-icons.cjs [poe2-gem-icons-catalog.json] [--prune]`（下載全部圖示＋更新 `gem-icons.json`），再跑 `node tools/build-guide-data.cjs <poe2-gems.json> <poe2-classes.json>`。
 - **2026-12-18 補**：`guide-data.js` 追加 5 個 1–31 充能斬開荒寶石彈窗（`浴血之刃`／`元素專注`／`防禦姿態`／`閃電同調`／`風切突刺`；資料取自 `pob2 data gem`＋`gem-icons.json`）；`build-guide-data.cjs` 的 `GEM_ALIASES` 已補同名 alias 與簡體別名（浸血之刃等），下次用 WebPoB `poe2-gems.json` 重建時會一併帶入（本次來源檔不在本機，是以一次性腳本寫入 JSON）。
 - **2026-12-19 補（56 節點天賦樹）**：Act 1–3 改用文檔 1–30 天賦圖後，README 新提到的節點與 PDF 技能都補進彈窗：`PASSIVE_ALIASES` 新增 `投射物傷害` #59915、`殘酷無情` #44605、`彈射` #41210、`雙手武器：傷害` #14997、`擊中時獲得盛怒` #55746、`鎮壓` #25513、`不痛不癢`／`舉重若輕` #44836；`VE_ZH[44836]` 與 `n.op` 支援多選項節點（舉重若輕＝Effortless Grace／不痛不癢＝Feel no Pain 的繁中詞綴）。`GEM_ALIASES` 新增 `召喚侍從`（`poe2_summonsquire`）、`裂地斬`（`poe2_earthrend`）、`劇變`（`poe2_upheavalsupport`）、`卡古蘭戰旗`（`poe2_kalguuranstandard`）。以 WebPoB `poe2-gems.json` 重跑 `build-guide-data.cjs` → `guide-data.js` **59 寶石／19 天賦／194 別名**（原本 55／12／165）。**注意**：來源 JSON 不在 repo，重跑前先下載 `https://raw.githubusercontent.com/zhnpeng/WebPoB/main/apps/web/public/data/{poe2-gems,poe2-classes}.json`。
-- **天賦樹階段預算**：`tree-app/app.js` 的 `stageBudget()` 主天賦上限改為直接讀內嵌 `DB.stages[].pointEnd`（不再硬寫 51），且 `state.budget.mode === 'auto'` 現在真的套用階段預算（主天賦 19／35／56／65／77／88、武器組 4／8／12／16／24／24、昇華 0／2／4／6／8／8）；之前 `state.budget` 固定 88／24／8 會蓋掉它。說明視窗的階段點數也由 `DB.stages` 動態產生。
+- **天賦樹階段預算**：`tree-app/app.js` 的 `stageBudget()` 主天賦上限改為直接讀內嵌 `DB.stages[].pointEnd`（不再硬寫 51），且 `state.budget.mode === 'auto'` 現在真的套用階段預算（主天賦 19／35／56／70／77／88、武器組 4／8／12／16／24／24、昇華 0／2／4／6／8／8）；之前 `state.budget` 固定 88／24／8 會蓋掉它。說明視窗的階段點數也由 `DB.stages` 動態產生。
 - **內嵌 stages 改回累計**：`d43698b` 把 `tree.html` 的 `stages[].nodes` 換成「每幕新增節點」（如 `tools/buildplanner/stages.json` 的格式）後，`applyStage()` 在 Act 2+ 只拿到當幕 16～21 個節點、缺少前面各幕路徑，`sanitizeSet()` 會把主天賦整段丟掉（只留昇華點，預算顯示 `主天賦 0`）。現在 `boot()` 會把 `DB.stages[].nodes` 依序聯集成 `nodesCum`，`applyStage()` 改讀 `nodesCum`（若 payload 本來就是累計，聯集結果不變）。**之後改 `stages.json` 再更新 `tree.html` 內嵌時，不必再手動轉累計**。
 - 全部官方圖片素材現況：寶石圖示 **1,119 檔／1,360 gem id**（WebPoB `poe2-gems.json` 的 1,366 個 id 中 1,352 有圖；缺的 14 個是內部 meta／player 佔位 id，如 `poe2_supportmetacast…player`、`poe2_thornsplayer`）、節點圖示 **5,425 節點（4,990 活節點）＋34 外框＋2 圓框**、昇華立繪 **27**、職業立繪 **10**。
 

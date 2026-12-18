@@ -22,9 +22,6 @@
    "id": "projectiles7"
   },
   {
-   "id": "dexterity28"
-  },
-  {
    "id": "projectiles6__"
   },
   {
@@ -41,9 +38,6 @@
   },
   {
    "id": "strength36"
-  },
-  {
-   "id": "duelist84"
   },
   {
    "id": "strength38"
@@ -77,9 +71,6 @@
   },
   {
    "id": "two_handed17"
-  },
-  {
-   "id": "two_handed15"
   },
   {
    "id": "two_handed14"
@@ -124,9 +115,6 @@
    "id": "slams4"
   },
   {
-   "id": "warcries19_"
-  },
-  {
    "id": "two_handed13"
   },
   {
@@ -139,9 +127,6 @@
    "id": "slams1"
   },
   {
-   "id": "warcries23"
-  },
-  {
    "id": "two_handed16"
   },
   {
@@ -152,9 +137,6 @@
   },
   {
    "id": "slams5"
-  },
-  {
-   "id": "warcries24"
   },
   {
    "id": "attributes71"
@@ -172,100 +154,118 @@
    "id": "mace15"
   },
   {
-   "id": "attributes64"
+   "id": "mace5"
   },
   {
-   "id": "strength50"
+   "id": "fissure16"
   },
   {
-   "id": "melee57"
+   "id": "attributes70"
   },
   {
-   "id": "slow_attacks2_"
+   "id": "fire68"
   },
   {
-   "id": "strength69"
+   "id": "mace6_"
   },
   {
-   "id": "strength79"
+   "id": "fissure11"
   },
   {
-   "id": "melee58"
+   "id": "fire69"
   },
   {
-   "id": "slow_attacks3"
-  },
-  {
-   "id": "strength70"
-  },
-  {
-   "id": "strength76"
-  },
-  {
-   "id": "attributes6"
-  },
-  {
-   "id": "attributes18"
-  },
-  {
-   "id": "strength71"
-  },
-  {
-   "id": "attributes17_"
-  },
-  {
-   "id": "being_surrounded17_"
-  },
-  {
-   "id": "attributes85"
-  },
-  {
-   "id": "boosted_skills4"
-  },
-  {
-   "id": "rage3"
-  },
-  {
-   "id": "being_surrounded21"
-  },
-  {
-   "id": "being_surrounded13"
-  },
-  {
-   "id": "rage2"
-  },
-  {
-   "id": "rage1"
-  },
-  {
-   "id": "being_surrounded15"
-  },
-  {
-   "id": "being_surrounded14"
-  },
-  {
-   "id": "strength35"
-  },
-  {
-   "id": "attributes30_"
-  },
-  {
-   "id": "strength86"
-  },
-  {
-   "id": "strength23"
+   "id": "passive_keystone_unwavering_stance_"
   },
   {
    "id": "mace3"
   },
   {
-   "id": "warcries9"
+   "id": "passive_keystone_avatar_of_fire"
   },
   {
-   "id": "warcries20"
+   "id": "fissure14"
   },
   {
-   "id": "rage6"
+   "id": "strength64"
+  },
+  {
+   "id": "fissure15"
+  },
+  {
+   "id": "fissure8"
+  },
+  {
+   "id": "fissure13"
+  },
+  {
+   "id": "fissure17_"
+  },
+  {
+   "id": "fissure12"
+  },
+  {
+   "id": "fire75"
+  },
+  {
+   "id": "fire70"
+  },
+  {
+   "id": "attributes5"
+  },
+  {
+   "id": "mace8"
+  },
+  {
+   "id": "melee57"
+  },
+  {
+   "id": "strength69"
+  },
+  {
+   "id": "slow_attacks2_"
+  },
+  {
+   "id": "attributes30_"
+  },
+  {
+   "id": "melee58"
+  },
+  {
+   "id": "strength70"
+  },
+  {
+   "id": "strength103"
+  },
+  {
+   "id": "slow_attacks3"
+  },
+  {
+   "id": "dexterity13"
+  },
+  {
+   "id": "melee59_"
+  },
+  {
+   "id": "attributes6"
+  },
+  {
+   "id": "slow_attacks5"
+  },
+  {
+   "id": "enemies_on_low_life13"
+  },
+  {
+   "id": "attributes42"
+  },
+  {
+   "id": "movement_speed8_"
+  },
+  {
+   "id": "melee63"
+  },
+  {
+   "id": "strength71"
   }
  ],
  "skills": [

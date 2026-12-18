@@ -3,7 +3,8 @@
  * Build the PoE2 GGG Build Planner (.build) files for poe2-master-at-arms-guide.
  *
  * Inputs (all inside this repo):
- *   tools/buildplanner/stages.json      Act 1-6 leveling trees (numeric passive ids, 88 pts)
+ *   tools/buildplanner/stages.json      Act 1-6 leveling trees (numeric passive ids, 88 pts; a stage may
+ *                                       also carry "remove": ids to refund before adding its "nodes")
  *   tools/buildplanner/stage-skills.json Act 1-6 gem links from NOTES §5.2 (stage A / B, minLevel gated)
  *   tools/buildplanner/passive-ids.json numeric passive id -> GGG string id (+ class starts)
  *   tree_1_0.lua                        PoB2 tree topology (node id + connections) used to check reachability
@@ -75,6 +76,12 @@ const LEGACY = [
   'Master at Arms - Level 65 - Act 6 (88 pts) - Guide.build',
   'Master at Arms - Level 94 - Endgame ClearSpeed - Guide.build',
 ];
+
+// Leveling files superseded by the 2026-12-19 QQ-doc page-8 stages (Act 4 65 -> 70 pts).
+const STALE = [
+  '武器大師 Lv50 Act4（65點）開荒.build',
+];
+const OBSOLETE = LEGACY.concat(STALE);
 
 function parseArgs(argv) {
   const a = { outDir: DEFAULT_GAME_DIR, gameCopy: true, refreshIds: null };
@@ -224,6 +231,10 @@ function main() {
   const jobs = [];
   let acc = [];
   for (const st of stages) {
+    if (Array.isArray(st.remove) && st.remove.length) {
+      const rm = new Set(st.remove.map(String));
+      acc = acc.filter((x) => !rm.has(String(x)));
+    }
     acc = acc.concat(st.nodes);
     const level = ACT_LEVELS[st.id];
     if (!level) throw new Error('no level for stage ' + st.id);
@@ -271,7 +282,7 @@ function main() {
 
   // remove legacy (2026-12-15) file names from repo dir
   const removed = [];
-  for (const f of LEGACY) {
+  for (const f of OBSOLETE) {
     const p = path.join(BP_DIR, f);
     if (fs.existsSync(p)) { fs.unlinkSync(p); removed.push(f); }
   }
@@ -279,7 +290,7 @@ function main() {
   if (args.gameCopy) {
     fs.mkdirSync(args.outDir, { recursive: true });
     for (const job of jobs) fs.copyFileSync(path.join(BP_DIR, job.file), path.join(args.outDir, job.file));
-    for (const f of LEGACY) {
+    for (const f of OBSOLETE) {
       const p = path.join(args.outDir, f);
       if (fs.existsSync(p)) { fs.unlinkSync(p); removed.push('[game] ' + f); }
     }

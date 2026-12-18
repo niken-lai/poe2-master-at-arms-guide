@@ -1,5 +1,5 @@
 {
- "name": "武器大師 Lv50 Act4（65點）開荒",
+ "name": "武器大師 Lv50 Act4（70點）開荒",
  "author": "poe2-master-at-arms-guide",
  "ascendancy": "Duelist1",
  "passives": [
@@ -22,9 +22,6 @@
    "id": "projectiles7"
   },
   {
-   "id": "dexterity28"
-  },
-  {
    "id": "projectiles6__"
   },
   {
@@ -41,9 +38,6 @@
   },
   {
    "id": "strength36"
-  },
-  {
-   "id": "duelist84"
   },
   {
    "id": "strength38"
@@ -77,9 +71,6 @@
   },
   {
    "id": "two_handed17"
-  },
-  {
-   "id": "two_handed15"
   },
   {
    "id": "two_handed14"
@@ -124,9 +115,6 @@
    "id": "slams4"
   },
   {
-   "id": "warcries19_"
-  },
-  {
    "id": "two_handed13"
   },
   {
@@ -139,9 +127,6 @@
    "id": "slams1"
   },
   {
-   "id": "warcries23"
-  },
-  {
    "id": "two_handed16"
   },
   {
@@ -152,9 +137,6 @@
   },
   {
    "id": "slams5"
-  },
-  {
-   "id": "warcries24"
   },
   {
    "id": "attributes71"
@@ -172,31 +154,64 @@
    "id": "mace15"
   },
   {
-   "id": "attributes64"
+   "id": "mace5"
   },
   {
-   "id": "strength50"
+   "id": "fissure16"
   },
   {
-   "id": "melee57"
+   "id": "attributes70"
   },
   {
-   "id": "slow_attacks2_"
+   "id": "fire68"
   },
   {
-   "id": "strength69"
+   "id": "mace6_"
   },
   {
-   "id": "strength79"
+   "id": "fissure11"
   },
   {
-   "id": "melee58"
+   "id": "fire69"
   },
   {
-   "id": "slow_attacks3"
+   "id": "passive_keystone_unwavering_stance_"
   },
   {
-   "id": "strength70"
+   "id": "mace3"
+  },
+  {
+   "id": "passive_keystone_avatar_of_fire"
+  },
+  {
+   "id": "fissure14"
+  },
+  {
+   "id": "strength64"
+  },
+  {
+   "id": "fissure15"
+  },
+  {
+   "id": "fissure8"
+  },
+  {
+   "id": "fissure13"
+  },
+  {
+   "id": "fissure17_"
+  },
+  {
+   "id": "fissure12"
+  },
+  {
+   "id": "fire75"
+  },
+  {
+   "id": "fire70"
+  },
+  {
+   "id": "attributes5"
   }
  ],
  "skills": [
