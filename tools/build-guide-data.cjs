@@ -66,6 +66,22 @@ function ascArtPath(kind, id) {
 
 /* 攻略慣用名稱（部分與 GGG 官方繁中不同）→ PoE2 gem id */
 const GEM_ALIASES = {
+  '浴血之刃': 'poe2_bloodiedblade',
+  '浸血之刃': 'poe2_bloodiedblade',
+  'Bloodied Blade': 'poe2_bloodiedblade',
+  '元素專注': 'poe2_elementalfocussupport',
+  '元素集中': 'poe2_elementalfocussupport',
+  'Elemental Focus': 'poe2_elementalfocussupport',
+  '防禦姿態': 'poe2_defensivestancesupport',
+  '防御姿态': 'poe2_defensivestancesupport',
+  'Defensive Stance': 'poe2_defensivestancesupport',
+  '閃電同調': 'poe2_addedlightningdamagesupport',
+  '闪电协调': 'poe2_addedlightningdamagesupport',
+  'Lightning Attunement': 'poe2_addedlightningdamagesupport',
+  '風切突刺': 'poe2_rendingdash',
+  '撕裂冲刺': 'poe2_rendingdash',
+  'Rending Dash': 'poe2_rendingdash',
+  '充能挥砍': 'poe2_chargedslash',
   '轟動猛擊': 'poe2_rollingslam',
   '七傷破': 'poe2_boneshatter',
   '躍擊': 'poe2_leapslam',

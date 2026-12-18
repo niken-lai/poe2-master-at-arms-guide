@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T07:55:21.987Z",
+  "generated_at": "2026-12-18T09:34:54.196Z",
   "generator": "tools/build-buildplanner.cjs",
   "files": [
     {
@@ -10,8 +10,8 @@
       "missing_ids": [],
       "unreachable": 0,
       "unreachable_ids": [],
-      "skills": 5,
-      "bytes": 1901
+      "skills": 3,
+      "bytes": 1328
     },
     {
       "file": "武器大師 Lv28 Act2（35點）開荒.build",
@@ -21,8 +21,8 @@
       "missing_ids": [],
       "unreachable": 0,
       "unreachable_ids": [],
-      "skills": 6,
-      "bytes": 2720
+      "skills": 4,
+      "bytes": 2165
     },
     {
       "file": "武器大師 Lv40 Act3（51點）開荒.build",

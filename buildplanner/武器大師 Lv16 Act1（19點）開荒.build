@@ -63,52 +63,24 @@
  ],
  "skills": [
   {
-   "id": "Metadata/Items/Gems/SkillGemRollingSlam",
-   "support_skills": [
-    {
-     "id": "Metadata/Items/Gems/SupportGemHeavySwing"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemMartialTempo"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemMomentum"
-    }
-   ]
-  },
-  {
-   "id": "Metadata/Items/Gems/SkillGemBoneshatter",
-   "support_skills": [
-    {
-     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemBrutality"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemCloseCombat"
-    }
-   ]
-  },
-  {
-   "id": "Metadata/Items/Gems/SkillGemShockwaveTotem",
+   "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
    "support_skills": [
     {
      "id": "Metadata/Items/Gems/SupportGemMartialTempo"
     },
     {
-     "id": "Metadata/Items/Gem/SupportGemHeft"
+     "id": "Metadata/Items/Gems/SupportGemRage"
     }
    ]
   },
   {
-   "id": "Metadata/Items/Gems/SkillGemInfernalCry",
+   "id": "Metadata/Items/Gems/SkillGemChargedSlash",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gem/SupportGemRagingCry"
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmament"
     },
     {
-     "id": "Metadata/Items/Gems/SupportGemIngenuity"
+     "id": "Metadata/Items/Gems/SupportGemMartialTempo"
     }
    ]
   },

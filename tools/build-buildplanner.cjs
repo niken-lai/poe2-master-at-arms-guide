@@ -186,11 +186,13 @@ function reachability(adj, nodeIds, start) {
 
 // ---------------------------------------------------------------- main
 
-// Stage skill setup: NOTES.md §5.2 stage A (Act 1-2) / B (Act 3-6); skip gems whose
-// unlock minLevel is above the snapshot level (Leap Slam Lv22, Time of Need Lv58 = Act 5).
+// Stage skill setup: NOTES.md §5.2. Per-act entries (act1 / act2 = Charged Slash leveling, 2026-12-18)
+// take priority over the A / B stage buckets (B = Act 3-6). Skip gems whose unlock minLevel is above
+// the snapshot level (Leap Slam Lv22, Time of Need Lv58 = Act 5).
 function skillsForStage(stageSkillDoc, stageId, level) {
+  const stages = stageSkillDoc.stages || {};
   const branch = stageId === 'act1' || stageId === 'act2' ? 'A' : 'B';
-  const groups = (stageSkillDoc.stages || {})[branch] || [];
+  const groups = stages[stageId] || stages[branch] || [];
   const out = [];
   for (const g of groups) {
     if (g.minLevel && level < g.minLevel) continue;

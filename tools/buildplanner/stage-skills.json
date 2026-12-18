@@ -1,59 +1,26 @@
 {
-  "source": "NOTES.md §5.2 階段 A/B 寶石連線表（+ README 技能寶石連線速查）；gemId 逐項以 `pob2 data gem` 核對（PoE2 1.0）",
-  "note": "minLevel：攻略標示該技能的解鎖等級（例：躍擊 Lv22、緊急時刻 Act 5 精魂 100 後），低於該等級的 Act 檔不列入。'／' 二選一取前者（應急圖騰 II，備選堅韌圖騰 II 記在 alt）。",
+  "source": "NOTES.md §5.2 階段 A（2026-12-18 依 PDF《決鬥者 騎士輪椅充能揮砍開荒攻略》改寫：act1／act2 各自條目）＋ 階段 B（Act 3–6）；gemId 逐項以 `pob2 data gem` 核對（PoE2 1.0）",
+  "note": "產生器先讀 stages[stageId]（act1／act2），沒有才退回 A／B（Act 3–6 用 B）。minLevel：低於該等級的 Act 檔不列入（例：緊急時刻 Lv58）。'／' 二選一取前者，備選記在 alt。",
   "stages": {
-    "A": [
+    "act1": [
       {
-        "zh": "轟動猛擊",
-        "en": "Rolling Slam",
-        "id": "Metadata/Items/Gems/SkillGemRollingSlam",
+        "zh": "浴血之刃",
+        "en": "Bloodied Blade",
+        "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
         "minLevel": 1,
         "supports": [
-          { "zh": "沉重揮擊", "en": "Heavy Swing", "id": "Metadata/Items/Gems/SupportGemHeavySwing" },
           { "zh": "疾速攻擊 I", "en": "Rapid Attacks I", "id": "Metadata/Items/Gems/SupportGemMartialTempo" },
-          { "zh": "動量", "en": "Momentum", "id": "Metadata/Items/Gems/SupportGemMomentum" }
+          { "zh": "盛怒 I", "en": "Rage I", "id": "Metadata/Items/Gems/SupportGemRage" }
         ]
       },
       {
-        "zh": "七傷破",
-        "en": "Boneshatter",
-        "id": "Metadata/Items/Gems/SkillGemBoneshatter",
+        "zh": "充能斬",
+        "en": "Charged Slash",
+        "id": "Metadata/Items/Gems/SkillGemChargedSlash",
         "minLevel": 1,
         "supports": [
-          { "zh": "範圍擴大 I", "en": "Magnified Area I", "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect" },
-          { "zh": "野性殘暴 I", "en": "Brutality I", "id": "Metadata/Items/Gems/SupportGemBrutality" },
-          { "zh": "近戰 I", "en": "Close Combat I", "id": "Metadata/Items/Gems/SupportGemCloseCombat" }
-        ]
-      },
-      {
-        "zh": "躍擊",
-        "en": "Leap Slam",
-        "id": "Metadata/Items/Gems/SkillGemLeapSlam",
-        "minLevel": 22,
-        "supports": [
-          { "zh": "疾速攻擊 I", "en": "Rapid Attacks I", "id": "Metadata/Items/Gems/SupportGemMartialTempo" },
-          { "zh": "盛怒 II", "en": "Rage II", "id": "Metadata/Items/Gems/SupportGemRageTwo" },
-          { "zh": "沉重揮擊", "en": "Heavy Swing", "id": "Metadata/Items/Gems/SupportGemHeavySwing" }
-        ]
-      },
-      {
-        "zh": "震波圖騰",
-        "en": "Shockwave Totem",
-        "id": "Metadata/Items/Gems/SkillGemShockwaveTotem",
-        "minLevel": 6,
-        "supports": [
-          { "zh": "疾速攻擊 I", "en": "Rapid Attacks I", "id": "Metadata/Items/Gems/SupportGemMartialTempo" },
-          { "zh": "分量", "en": "Heft", "id": "Metadata/Items/Gem/SupportGemHeft" }
-        ]
-      },
-      {
-        "zh": "煉獄戰吼",
-        "en": "Infernal Cry",
-        "id": "Metadata/Items/Gems/SkillGemInfernalCry",
-        "minLevel": 1,
-        "supports": [
-          { "zh": "憤怒戰吼", "en": "Raging Cry", "id": "Metadata/Items/Gem/SupportGemRagingCry" },
-          { "zh": "冷卻時間恢復 I", "en": "Cooldown Recovery I", "id": "Metadata/Items/Gems/SupportGemIngenuity" }
+          { "zh": "元素武裝 I", "en": "Elemental Armament I", "id": "Metadata/Items/Gems/SupportGemPrimalArmament", "alt": "閃電同調（Metadata/Items/Gems/SupportGemLightningInfusion）" },
+          { "zh": "疾速攻擊 I", "en": "Rapid Attacks I", "id": "Metadata/Items/Gems/SupportGemMartialTempo" }
         ]
       },
       {
@@ -61,7 +28,49 @@
         "en": "Herald of Ash",
         "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
         "minLevel": 10,
-        "supports": []
+        "supports": [],
+        "alt": "戰爭之旗（Metadata/Items/Gem/SkillGemWarBanner）— 精魂 30 二選一"
+      }
+    ],
+    "act2": [
+      {
+        "zh": "充能斬",
+        "en": "Charged Slash",
+        "id": "Metadata/Items/Gems/SkillGemChargedSlash",
+        "minLevel": 1,
+        "supports": [
+          { "zh": "元素武裝 II", "en": "Elemental Armament II", "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo" },
+          { "zh": "疾速攻擊 I", "en": "Rapid Attacks I", "id": "Metadata/Items/Gems/SupportGemMartialTempo" },
+          { "zh": "元素專注", "en": "Elemental Focus", "id": "Metadata/Items/Gems/SupportGemElementalFocus" }
+        ]
+      },
+      {
+        "zh": "浴血之刃",
+        "en": "Bloodied Blade",
+        "id": "Metadata/Items/Gems/SkillGemBloodiedBlade",
+        "minLevel": 1,
+        "supports": [
+          { "zh": "疾速攻擊 I", "en": "Rapid Attacks I", "id": "Metadata/Items/Gems/SupportGemMartialTempo" },
+          { "zh": "盛怒 I", "en": "Rage I", "id": "Metadata/Items/Gems/SupportGemRage" },
+          { "zh": "防禦姿態", "en": "Defensive Stance", "id": "Metadata/Items/Gems/SupportGemDefensiveStance" }
+        ]
+      },
+      {
+        "zh": "風切突刺",
+        "en": "Rending Dash",
+        "id": "Metadata/Items/Gems/SkillGemRendingDash",
+        "minLevel": 1,
+        "supports": [
+          { "zh": "疾速攻擊 I", "en": "Rapid Attacks I", "id": "Metadata/Items/Gems/SupportGemMartialTempo" }
+        ]
+      },
+      {
+        "zh": "灰燼之捷",
+        "en": "Herald of Ash",
+        "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+        "minLevel": 10,
+        "supports": [],
+        "alt": "戰爭之旗（Metadata/Items/Gem/SkillGemWarBanner）— 精魂 30 二選一"
       }
     ],
     "B": [
