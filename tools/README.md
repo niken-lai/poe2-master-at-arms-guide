@@ -62,3 +62,10 @@
   `ascendancies[].art`／`classes[].art`（`tree-app/assets/asc/*.webp`，512×512）；頂層 `art` 為圖集尺寸。
 - `index.html` 彈窗：寶石＝圓形（主動）／圓角方（輔助）官方圖示＋顏色外框；天賦＝官方節點圖示（依比例縮小）＋官方外框（上層）；昇華／職業＝官方立繪＋金環；缺圖時退回原本的字母徽章。
 - 重建：先 `node tools/build-gem-icons.cjs`（下載圖示，可傳入已存的 `gem-icons/poe2.json` 路徑），再跑 `node tools/build-guide-data.cjs <poe2-gems.json> <poe2-classes.json>`。
+
+## BuildPlanner `.build` 產生器（`build-buildplanner.cjs`，2026-12-18 新增）
+
+- 產生 `../buildplanner/*.build`（8 檔：6 幕開荒 19–88 點 ＋ `武器大師 Lv94 終局推薦（格擋 40%）` ＋ `武器大師 Lv94 碎地重擊（餘震 84%）`），並複製到 `Documents\My Games\Path of Exile 2\BuildPlanner`。
+- 輸入：`buildplanner/stages.json`（Act 1–6 共 88 點，舊 `tree/stages.json` 原樣搬入）、`buildplanner/passive-ids.json`（數字節點 ID → `.build` 字串 ID，5,422 個，源自 GGG `poe2-skilltree-export`）、`tree_1_0.lua`（連通性）、`../pob/optimized-endgame-ws2-block*.txt`（終局樹＋技能組，直接解 PoB2 分享碼）。
+- 指令：`node tools/build-buildplanner.cjs`；選項 `--no-game-copy`、`--out-dir <dir>`、`--refresh-ids "<GGG data.json>"`。報告在 `tools/buildplanner/last-report.json`；舊的 15/12 `.build`（`Master at Arms - Level … - Guide.build`）由腳本自動清除。
+- 注意：遊戲內 Build Planner 沒有武器組／昇華點數模型；`.build` 只是「一次點完的清單」。輸出檔名與 `name` 皆為中文（`武器大師 Lv94 …`）。

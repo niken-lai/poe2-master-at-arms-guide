@@ -1,10 +1,13 @@
 {
- "name": "Master at Arms - 終局清圖向優化 (Lv94, 124點)",
+ "name": "武器大師 Lv94 終局推薦（格擋 40%）",
  "author": "poe2-master-at-arms-guide",
  "ascendancy": "Duelist1",
  "passives": [
   {
    "id": "boss_slaying2_"
+  },
+  {
+   "id": "mace5"
   },
   {
    "id": "attributes70"
@@ -17,6 +20,9 @@
   },
   {
    "id": "projectiles19"
+  },
+  {
+   "id": "mace6_"
   },
   {
    "id": "fire61"
@@ -49,7 +55,13 @@
    "id": "melee64"
   },
   {
+   "id": "accuracy41"
+  },
+  {
    "id": "being_surrounded1"
+  },
+  {
+   "id": "warcries14_"
   },
   {
    "id": "projectiles7"
@@ -67,10 +79,10 @@
    "id": "being_surrounded6"
   },
   {
-   "id": "enemies_on_low_life13"
+   "id": "cooldowns20"
   },
   {
-   "id": "mace11"
+   "id": "enemies_on_low_life13"
   },
   {
    "id": "warcries7_"
@@ -100,6 +112,9 @@
    "id": "passive_keystone_unwavering_stance_"
   },
   {
+   "id": "cooldowns2"
+  },
+  {
    "id": "mace12"
   },
   {
@@ -109,13 +124,13 @@
    "id": "attack38_"
   },
   {
-   "id": "rage2"
-  },
-  {
    "id": "attributes48"
   },
   {
    "id": "melee63"
+  },
+  {
+   "id": "movement_speed11"
   },
   {
    "id": "mace3"
@@ -130,6 +145,9 @@
    "id": "slow_attacks10"
   },
   {
+   "id": "being_surrounded23"
+  },
+  {
    "id": "area_attacks30"
   },
   {
@@ -142,7 +160,13 @@
    "id": "attributes85"
   },
   {
+   "id": "warcries2"
+  },
+  {
    "id": "being_surrounded4"
+  },
+  {
+   "id": "attributes58"
   },
   {
    "id": "being_surrounded14"
@@ -229,7 +253,7 @@
    "id": "enemies_on_low_life6"
   },
   {
-   "id": "rage6"
+   "id": "attributes44"
   },
   {
    "id": "area_attacks16_"
@@ -244,6 +268,9 @@
    "id": "boosted_skills14"
   },
   {
+   "id": "accuracy45_"
+  },
+  {
    "id": "boosted_skills4"
   },
   {
@@ -251,6 +278,9 @@
   },
   {
    "id": "jewel_slot1985"
+  },
+  {
+   "id": "accuracy43_"
   },
   {
    "id": "projectiles4__"
@@ -271,10 +301,16 @@
    "id": "AscendancyDuelist1Style1Choice1Small2"
   },
   {
+   "id": "being_surrounded17_"
+  },
+  {
    "id": "being_surrounded15"
   },
   {
    "id": "two_handed14"
+  },
+  {
+   "id": "warcries4"
   },
   {
    "id": "two_handed5_"
@@ -310,10 +346,7 @@
    "id": "dexterity79"
   },
   {
-   "id": "rage1"
-  },
-  {
-   "id": "rage3"
+   "id": "mace8"
   },
   {
    "id": "warcries20"
@@ -335,6 +368,9 @@
   },
   {
    "id": "jewel_slot1971"
+  },
+  {
+   "id": "being_surrounded18"
   },
   {
    "id": "dexterity77"
@@ -408,42 +444,33 @@
  ],
  "skills": [
   {
-   "id": "Metadata/Items/Gems/SkillGemWeaponmasterTriggeredBladePillar",
+   "id": "Metadata/Items/Gem/SkillGemShieldBlock",
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemWarBanner",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gems/SupportGemFireInfusion"
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect"
     },
     {
-     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemColdPenetration"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemGalvanisingBladesTwo"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemDemolisherTwo"
+     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo"
     }
    ]
   },
   {
-   "id": "Metadata/Items/Gems/SkillGemSunder",
+   "id": "Metadata/Items/Gem/SkillGemTimeOfNeed",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gems/SupportGemRageThree"
-    },
+     "id": "Metadata/Items/Gems/SupportGemIngenuityTwo"
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemOverwhelmingPresence",
+   "support_skills": [
     {
-     "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemFistOfWarTwo"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemHeavySwing"
-    },
-    {
-     "id": "Metadata/Items/Gem/SupportGemHeft"
+     "id": "Metadata/Items/Gems/SupportGemClarity"
     }
    ]
   },
@@ -465,30 +492,19 @@
    ]
   },
   {
-   "id": "Metadata/Items/Gems/SkillGemInfernalCry",
+   "id": "Metadata/Items/Gems/SkillGemSunder",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gem/SupportGemRagingCry"
+     "id": "Metadata/Items/Gems/SupportGemAtaluiBloodletting"
     },
     {
-     "id": "Metadata/Items/Gems/SupportGemEchoingCry"
+     "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo"
     },
     {
-     "id": "Metadata/Items/Gems/SupportGemFireMastery"
+     "id": "Metadata/Items/Gems/SupportGemFistOfWarTwo"
     },
     {
-     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo"
-    }
-   ]
-  },
-  {
-   "id": "Metadata/Items/Gems/SkillGemIntimidate",
-   "support_skills": [
-    {
-     "id": "Metadata/Items/Gems/SupportGemCloseCombatTwo"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemSharpenedBlades"
+     "id": "Metadata/Items/Gems/SupportGemHeavySwing"
     },
     {
      "id": "Metadata/Items/Gem/SupportGemHeft"
@@ -510,17 +526,6 @@
    ]
   },
   {
-   "id": "Metadata/Items/Gem/SkillGemWarBanner",
-   "support_skills": [
-    {
-     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect"
-    },
-    {
-     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo"
-    }
-   ]
-  },
-  {
    "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
    "support_skills": [
     {
@@ -532,23 +537,37 @@
    ]
   },
   {
-   "id": "Metadata/Items/Gem/SkillGemTimeOfNeed",
+   "id": "Metadata/Items/Gems/SkillGemInfernalCry",
    "support_skills": [
     {
-     "id": "Metadata/Items/Gems/SupportGemIngenuityTwo"
+     "id": "Metadata/Items/Gem/SupportGemRagingCry"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemEchoingCry"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemFireMastery"
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo"
     }
    ]
   },
   {
-   "id": "Metadata/Items/Gem/SkillGemOverwhelmingPresence",
-   "support_skills": [
-    {
-     "id": "Metadata/Items/Gems/SupportGemClarity"
-    }
-   ]
+   "id": "Metadata/Items/Gem/SkillGemPlayerDefault2HMace",
+   "support_skills": []
   },
   {
-   "id": "Metadata/Items/Gem/SkillGemShieldBlock"
+   "id": "Metadata/Items/Gems/SkillGemWeaponmasterTriggeredBladePillar",
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemAscendancyBloodOfTheArena",
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemAscendancySandOfTheSlums",
+   "support_skills": []
   }
  ]
 }

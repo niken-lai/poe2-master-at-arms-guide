@@ -1,5 +1,5 @@
 {
- "name": "Master at Arms - Act 2 (Lv28, 35點) 開荒攻略",
+ "name": "武器大師 Lv40 Act3（51點）開荒",
  "author": "poe2-master-at-arms-guide",
  "ascendancy": "Duelist1",
  "passives": [
@@ -107,6 +107,54 @@
   },
   {
    "id": "attributes71"
+  },
+  {
+   "id": "strength65_"
+  },
+  {
+   "id": "mace3"
+  },
+  {
+   "id": "mace5"
+  },
+  {
+   "id": "mace6_"
+  },
+  {
+   "id": "mace13"
+  },
+  {
+   "id": "mace12"
+  },
+  {
+   "id": "mace15"
+  },
+  {
+   "id": "warcries9"
+  },
+  {
+   "id": "warcries19_"
+  },
+  {
+   "id": "warcries23"
+  },
+  {
+   "id": "warcries24"
+  },
+  {
+   "id": "warcries20"
+  },
+  {
+   "id": "warcries21"
+  },
+  {
+   "id": "warcries7_"
+  },
+  {
+   "id": "warcries8"
+  },
+  {
+   "id": "warcries12"
   }
  ],
  "skills": []

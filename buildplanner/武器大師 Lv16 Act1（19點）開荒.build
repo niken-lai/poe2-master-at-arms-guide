@@ -1,0 +1,65 @@
+{
+ "name": "武器大師 Lv16 Act1（19點）開荒",
+ "author": "poe2-master-at-arms-guide",
+ "ascendancy": "Duelist1",
+ "passives": [
+  {
+   "id": "armour_and_evasion2"
+  },
+  {
+   "id": "strength34"
+  },
+  {
+   "id": "strength33_"
+  },
+  {
+   "id": "strength32"
+  },
+  {
+   "id": "strength35"
+  },
+  {
+   "id": "strength36"
+  },
+  {
+   "id": "strength37"
+  },
+  {
+   "id": "attributes30_"
+  },
+  {
+   "id": "dexterity13"
+  },
+  {
+   "id": "movement_speed8_"
+  },
+  {
+   "id": "movement_speed11"
+  },
+  {
+   "id": "two_handed7"
+  },
+  {
+   "id": "two_handed5_"
+  },
+  {
+   "id": "two_handed6"
+  },
+  {
+   "id": "two_handed20"
+  },
+  {
+   "id": "two_handed14"
+  },
+  {
+   "id": "two_handed17"
+  },
+  {
+   "id": "two_handed18"
+  },
+  {
+   "id": "enemies_on_low_life13"
+  }
+ ],
+ "skills": []
+}

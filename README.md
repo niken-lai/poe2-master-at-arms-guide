@@ -155,3 +155,4 @@
 - 資料真源：`pob2`（PoE2 1.0）＋官方匯出資料；`[PoB2未模拟]` 代表引擎未模擬（例：昇華紅字、猛擊餘震、圖騰快照）。
 - 參考 PoB 原始檔在 `pob/`；天賦樹資料／中英對照在 `tree-app/`。
 - **碎地重擊（尖刺戰吼）變體（84% 餘震）**：[pob/optimized-endgame-ws2-block-earthshock.txt](pob/optimized-endgame-ws2-block-earthshock.txt) ＝ 推薦終局 `ws2-block` ＋ 主天賦 `#12276`（1 點、124/124、零退款）＋碎地重擊 6 連（含 `餘震 II`）；改動與驗證見 [NOTES.md](NOTES.md) 7.6。
+- **遊戲內 Build Planner 配點檔**：`buildplanner/` 8 個 `.build`（6 幕開荒 19–88 點 ＋ `武器大師 Lv94 終局推薦（格擋 40%）` ＋ `武器大師 Lv94 碎地重擊（餘震 84%）`），並已同步到 `Documents\My Games\Path of Exile 2\BuildPlanner`；沒有自動更新，重建用 `node tools/build-buildplanner.cjs`，詳見 [NOTES.md](NOTES.md) 第八節。

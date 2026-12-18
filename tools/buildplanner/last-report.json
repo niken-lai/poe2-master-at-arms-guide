@@ -1,0 +1,113 @@
+{
+  "generated_at": "2026-12-18T04:05:05.984Z",
+  "generator": "tools/build-buildplanner.cjs",
+  "files": [
+    {
+      "file": "武器大師 Lv16 Act1（19點）開荒.build",
+      "kind": "leveling",
+      "level": 16,
+      "passives": 19,
+      "missing_ids": [],
+      "unreachable": 0,
+      "unreachable_ids": [],
+      "skills": 0,
+      "bytes": 793
+    },
+    {
+      "file": "武器大師 Lv28 Act2（35點）開荒.build",
+      "kind": "leveling",
+      "level": 28,
+      "passives": 35,
+      "missing_ids": [],
+      "unreachable": 0,
+      "unreachable_ids": [],
+      "skills": 0,
+      "bytes": 1327
+    },
+    {
+      "file": "武器大師 Lv40 Act3（51點）開荒.build",
+      "kind": "leveling",
+      "level": 40,
+      "passives": 51,
+      "missing_ids": [],
+      "unreachable": 0,
+      "unreachable_ids": [],
+      "skills": 0,
+      "bytes": 1797
+    },
+    {
+      "file": "武器大師 Lv50 Act4（65點）開荒.build",
+      "kind": "leveling",
+      "level": 50,
+      "passives": 65,
+      "missing_ids": [],
+      "unreachable": 0,
+      "unreachable_ids": [],
+      "skills": 0,
+      "bytes": 2222
+    },
+    {
+      "file": "武器大師 Lv58 Act5（77點）開荒.build",
+      "kind": "leveling",
+      "level": 58,
+      "passives": 77,
+      "missing_ids": [],
+      "unreachable": 0,
+      "unreachable_ids": [],
+      "skills": 0,
+      "bytes": 2628
+    },
+    {
+      "file": "武器大師 Lv65 Act6（88點）開荒.build",
+      "kind": "leveling",
+      "level": 65,
+      "passives": 88,
+      "missing_ids": [],
+      "unreachable": 0,
+      "unreachable_ids": [],
+      "skills": 0,
+      "bytes": 2992
+    },
+    {
+      "file": "武器大師 Lv94 終局推薦（格擋 40%）.build",
+      "kind": "endgame",
+      "level": 94,
+      "passives": 146,
+      "missing_ids": [],
+      "unreachable": 0,
+      "unreachable_ids": [],
+      "skills": 13,
+      "bytes": 8063,
+      "pob": "pob/optimized-endgame-ws2-block.txt"
+    },
+    {
+      "file": "武器大師 Lv94 碎地重擊（餘震 84%）.build",
+      "kind": "endgame",
+      "level": 94,
+      "passives": 147,
+      "missing_ids": [],
+      "unreachable": 0,
+      "unreachable_ids": [],
+      "skills": 14,
+      "bytes": 8517,
+      "pob": "pob/optimized-endgame-ws2-block-earthshock.txt"
+    }
+  ],
+  "game_dir": "C:\\Users\\Win11\\Documents\\My Games\\Path of Exile 2\\BuildPlanner",
+  "removed_legacy": [
+    "Master at Arms - Level 16 - Act 1 (19 pts) - Guide.build",
+    "Master at Arms - Level 28 - Act 2 (35 pts) - Guide.build",
+    "Master at Arms - Level 40 - Act 3 (51 pts) - Guide.build",
+    "Master at Arms - Level 50 - Act 4 (65 pts) - Guide.build",
+    "Master at Arms - Level 58 - Act 5 (77 pts) - Guide.build",
+    "Master at Arms - Level 65 - Act 6 (88 pts) - Guide.build",
+    "Master at Arms - Level 94 - Endgame ClearSpeed - Guide.build",
+    "[game] Master at Arms - Level 16 - Act 1 (19 pts) - Guide.build",
+    "[game] Master at Arms - Level 28 - Act 2 (35 pts) - Guide.build",
+    "[game] Master at Arms - Level 40 - Act 3 (51 pts) - Guide.build",
+    "[game] Master at Arms - Level 50 - Act 4 (65 pts) - Guide.build",
+    "[game] Master at Arms - Level 58 - Act 5 (77 pts) - Guide.build",
+    "[game] Master at Arms - Level 65 - Act 6 (88 pts) - Guide.build",
+    "[game] Master at Arms - Level 94 - Endgame ClearSpeed - Guide.build"
+  ]
+}

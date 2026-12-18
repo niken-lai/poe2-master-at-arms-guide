@@ -1,5 +1,5 @@
 {
- "name": "Master at Arms - Act 1 (Lv16, 19點) 開荒攻略",
+ "name": "武器大師 Lv28 Act2（35點）開荒",
  "author": "poe2-master-at-arms-guide",
  "ascendancy": "Duelist1",
  "passives": [
@@ -59,6 +59,54 @@
   },
   {
    "id": "enemies_on_low_life13"
+  },
+  {
+   "id": "enemies_on_low_life5"
+  },
+  {
+   "id": "enemies_on_low_life6"
+  },
+  {
+   "id": "enemies_on_low_life9_"
+  },
+  {
+   "id": "strength31"
+  },
+  {
+   "id": "strength86"
+  },
+  {
+   "id": "strength27"
+  },
+  {
+   "id": "strength24_"
+  },
+  {
+   "id": "strength23"
+  },
+  {
+   "id": "strength22"
+  },
+  {
+   "id": "strength21"
+  },
+  {
+   "id": "strength15"
+  },
+  {
+   "id": "attributes32"
+  },
+  {
+   "id": "attributes48"
+  },
+  {
+   "id": "strength68"
+  },
+  {
+   "id": "strength67"
+  },
+  {
+   "id": "attributes71"
   }
  ],
  "skills": []

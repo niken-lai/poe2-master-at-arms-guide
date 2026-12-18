@@ -1,5 +1,5 @@
 {
- "name": "Master at Arms - Act 4 (Lv50, 65點) 開荒攻略",
+ "name": "武器大師 Lv65 Act6（88點）開荒",
  "author": "poe2-master-at-arms-guide",
  "ascendancy": "Duelist1",
  "passives": [
@@ -197,6 +197,75 @@
   },
   {
    "id": "dexterity79"
+  },
+  {
+   "id": "strength81"
+  },
+  {
+   "id": "strength83"
+  },
+  {
+   "id": "attack38_"
+  },
+  {
+   "id": "attack21"
+  },
+  {
+   "id": "being_surrounded17_"
+  },
+  {
+   "id": "being_surrounded21"
+  },
+  {
+   "id": "being_surrounded15"
+  },
+  {
+   "id": "being_surrounded13"
+  },
+  {
+   "id": "being_surrounded14"
+  },
+  {
+   "id": "melee57"
+  },
+  {
+   "id": "melee58"
+  },
+  {
+   "id": "attributes85"
+  },
+  {
+   "id": "strength71"
+  },
+  {
+   "id": "boosted_skills4"
+  },
+  {
+   "id": "attributes45"
+  },
+  {
+   "id": "strength80"
+  },
+  {
+   "id": "area_attacks14"
+  },
+  {
+   "id": "area_attacks10"
+  },
+  {
+   "id": "slow_attacks2_"
+  },
+  {
+   "id": "slow_attacks3"
+  },
+  {
+   "id": "attributes6"
+  },
+  {
+   "id": "strength70"
+  },
+  {
+   "id": "strength69"
   }
  ],
  "skills": []

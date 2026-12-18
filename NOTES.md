@@ -310,7 +310,7 @@
 | [pob/optimized-endgame-atului.txt](pob/optimized-endgame-atului.txt) | 原版保留（基準與對照） | 344,895.4 DPS／9,619.4 EHP |
 | [pob/optimized-endgame-ws2-block-earthshock.txt](pob/optimized-endgame-ws2-block-earthshock.txt) | **碎地重擊變體**：②＋`#12276`（1 點）＋碎地重擊 6 連（含餘震 II）＝ **84% 餘震** | 同 ②（389,316.9／11,920.6）；餘震 `[PoB2未模拟]` |
 
-> 驗證方式：三個新檔都是 `pob2 export --format code` 匯出的分享碼，再以 `pob2 load <檔> --quiet` ＋ `pob2 summary` 重新載入核對，數字與上表一致。`pob2` 無法單獨驗證 `.build`（BuildPlanner）格式，因此這次只新增／更新 `pob/` 分享碼與本 README，未改動既有 `.build` 七檔。
+> 驗證方式：三個新檔都是 `pob2 export --format code` 匯出的分享碼，再以 `pob2 load <檔> --quiet` ＋ `pob2 summary` 重新載入核對，數字與上表一致。`pob2` 無法單獨驗證 `.build`（BuildPlanner）格式；`buildplanner/` 的 `.build` 已於 2026-12-18 由 `tools/build-buildplanner.cjs` 重建（見第八節）。
 
 ### 7.6 碎地重擊變體：84% 餘震，零退款（2026-12-17）
 
@@ -338,3 +338,34 @@
 - **驗證（2026-12-18 已用 `pob2` 引擎重算）**：`pob2 load` ＋ `pob2 summary` 這份變體檔 → **CombinedDPS 389,316.9／TotalEHP 11,920.6**，與 ② 完全相同（符合上面「`#12276` 不被模擬 → 0% 面板」的預期）；`pob2 tree inspect` → **Passives 124/124、WS1 11/30、WS2 11/30、148 節點**；`pob2 skills` → 14 組、主技能 `#6 大地震擊`、`#14 Earthshatter 6L (aftershock build)` 內容正確。
   - 同日也修正了先前的環境問題：當 `pob2` 回 `spawn EPERM` 時，是**舊的 PoB2 daemon（由低完整性 shell 起的）在 spawn 計算用 worker 時被拒**。解法：`pob2 stop`，然後在較寬權限的環境（或你自己的一般 PowerShell 視窗）跑一次任何 `pob2` 指令讓 daemon 重起即可；之後在受限 shell 的 `pob2` 也能正常算。
   - 靜態檢查也一致：`#12276` 存在且與已配置 `#26725` 相鄰、`餘震 II` 用官方 gemId `SupportGemAftershockTwo`、主樹 126/126 與 WS2 137/137 全部連通。
+
+## 八、BuildPlanner（`.build`）配點檔（2026-12-18 重建）
+
+[buildplanner/](buildplanner/) 是遊戲內 Build Planner 用的 `.build` 檔（8 個），**沒有自動更新**——改完 build 要自己重跑產生器（見下）。這一節取代 15/12 的舊 7 檔（舊檔名 `Master at Arms - Level … - Guide.build` 已移除）。
+
+| 檔案（＝遊戲內顯示名稱） | 對應 | 節點數 | 技能組 |
+| :--- | :--- | ---: | ---: |
+| `武器大師 Lv16 Act1（19點）開荒.build` | Act 1 主天賦 | 19 | — |
+| `武器大師 Lv28 Act2（35點）開荒.build` | Act 2 | 35 | — |
+| `武器大師 Lv40 Act3（51點）開荒.build` | Act 3 | 51 | — |
+| `武器大師 Lv50 Act4（65點）開荒.build` | Act 4 | 65 | — |
+| `武器大師 Lv58 Act5（77點）開荒.build` | Act 5 | 77 | — |
+| `武器大師 Lv65 Act6（88點）開荒.build` | Act 6 | 88 | — |
+| `武器大師 Lv94 終局推薦（格擋 40%）.build` | [pob/optimized-endgame-ws2-block.txt](pob/optimized-endgame-ws2-block.txt)（124/124、WS1 11／WS2 11） | 146 | 13 |
+| `武器大師 Lv94 碎地重擊（餘震 84%）.build` | [pob/optimized-endgame-ws2-block-earthshock.txt](pob/optimized-endgame-ws2-block-earthshock.txt)（124/124） | 147 | 14 |
+
+**重新產生**
+
+```powershell
+# 這個環境沒有 node 在 PATH；可用 Harness 內建 Node：
+$node = "$env:LOCALAPPDATA\Programs\DeepSeek Harness\DeepSeek Harness.exe"   # ELECTRON_RUN_AS_NODE=1
+& $node tools/build-buildplanner.cjs                 # 寫 buildplanner/*.build ＋ 複製到 Documents\My Games\Path of Exile 2\BuildPlanner
+& $node tools/build-buildplanner.cjs --no-game-copy  # 只寫 repo 內
+& $node tools/build-buildplanner.cjs --refresh-ids "<GGG poe2-skilltree-export data.json>"   # 更新 tools/buildplanner/passive-ids.json
+```
+
+- 輸入（都在 repo 內）：`tools/buildplanner/stages.json`（Act 1–6 共 88 點；由舊 `tree/stages.json` 原樣搬入）、`tools/buildplanner/passive-ids.json`（PoB2 節點數字 ID → `.build` 字串 ID，5,422 個；源自 GGG 官樹匯出）、`tree_1_0.lua`（節點連線，用來檢查連通性）、`pob/optimized-endgame-ws2-block*.txt`（終局樹與技能組直接從分享碼解出：`<Spec nodes>` ＋ `<SkillSet><Skill>` 的 `gemId`）。
+- 產生時會驗證：每個節點都對得到字串 ID（本次 missing=0）、全部節點可從職業起點連通（unreachable=0）、JSON 可解析；報告寫在 `tools/buildplanner/last-report.json`。
+- 終局清單含所有已配置節點（昇華＋武器組＋主樹），只略去職業起點（遊戲內隱含）——與舊產生器相同；遊戲內 Build Planner **沒有**武器組／昇華點數模型，所以 `.build` 只是「一次點完的清單」，不代表遊戲內可以照點數配。
+- 仍屬「未驗證」產出：本次沒有在遊戲客戶端 Build Planner 實際載入。
+- 舊的 scratch 腳本 `build/gen_buildplanner.py`（不在 repo）已被 `tools/build-buildplanner.cjs` 取代。
