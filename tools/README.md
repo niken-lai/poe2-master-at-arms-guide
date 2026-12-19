@@ -16,6 +16,7 @@
 | `build-tree-data.ps1` | 重建流程的 PowerShell 入口（依序呼叫上述 `.mjs`，需 Node 22） |
 | `build-zh-tw-data.cjs` | 由官方 zh-TW overlay（`poe2-i18n-zh-TW.json`，WebPoB／GGG CDN 0.5.5.10，含 `treeOverlays["1_0"]`）抽出 1.0 天賦樹節點的中文名稱與詞綴，產生 `../tree-app/zh-tw-data.js`（中英對照用）|
 | `build-guide-data.cjs` | 由 WebPoB `poe2-gems.json`／`poe2-classes.json`＋`../tree.html` 天賦樹＋`../tree-app/zh-tw-data.js` 產生 `../guide-data.js`：攻略頁名詞點擊彈窗（技能、輔助寶石、天賦、職業昇華）的中英名稱、等級、消耗、需求、詞綴、傷害範圍與說明 |
+| `build-gem-loadouts.cjs` | 由 `buildplanner/stage-skills.json`＋`../guide-data.js` 產生 `../gem-loadout-data.js`（`window.POE2_GEM_LOADOUTS`）：`../gems.html` 每幕技能寶石配置（Act 1–6 技能組／輔助連線／替代、武器組、精神預算與已用、支援寶石容量、寶石優先級、循環、備註） |
 | `build-gem-icons.cjs` | 下載**全部** PoE2 技能／輔助寶石官方圖示（WebPoB `gem-icons/poe2.json` 目錄：1,360 個 gem id → 1,119 個唯一圖檔，內容雜湊命名放 `../tree-app/assets/gems/`，約 3.2MB）＋產生 `../tree-app/gem-icons.json` 對照表；`--prune` 可清掉目錄外的舊檔。來源為 PoEDB 鏡像的 GGG `Art/2DArt/SkillIcons` 圖 |
 | `build-tree-art.cjs` | 由 PoB2 `TreeData`（`skills.webp`、`frame.webp`、`tree.lua.json`）產生 `../tree-app/art-data.js` 與 `../tree-app/assets/{skills,frame}.webp`：**PoE2 遊戲原版節點圖示／外框**（與 poe2db.tw 顯示的是同一批 GGG `Art/2DArt` 圖），含節點 → 圖示 rect／外框種類對照（`icon`／`nodeOverlay`／`node.type`，共 4,990 個活節點）|
 | `build-asc-art.cjs` | 由 PoB2 `TreeData`（`background-<class>.webp`、`group-background.webp`、`tree.lua.json`）匯出**所有職業／昇華立繪**：`../tree-app/assets/asc/<class>-<asc>.webp`（27 昇華＋10 職業，512×512 webp）＋官方圓框 `ring-tree.webp`／`ring-tree-active.webp`，並產生 `../tree-app/asc-art.js`（`window.POE2_ASC_ART`）。編碼用無頭 Chrome（需 Node 22＋本機 Chrome/Edge，可用環境變數 `CHROME` 指定）|
@@ -67,10 +68,29 @@
 
 - 重建：先 `node tools/build-gem-icons.cjs [poe2-gem-icons-catalog.json] [--prune]`（下載全部圖示＋更新 `gem-icons.json`），再跑 `node tools/build-guide-data.cjs <poe2-gems.json> <poe2-classes.json>`。
 - **2026-12-18 補**：`guide-data.js` 追加 5 個 1–31 充能斬開荒寶石彈窗（`浴血之刃`／`元素專注`／`防禦姿態`／`閃電同調`／`風切突刺`；資料取自 `pob2 data gem`＋`gem-icons.json`）；`build-guide-data.cjs` 的 `GEM_ALIASES` 已補同名 alias 與簡體別名（浸血之刃等），下次用 WebPoB `poe2-gems.json` 重建時會一併帶入（本次來源檔不在本機，是以一次性腳本寫入 JSON）。
-- **2026-12-19 補（56 節點天賦樹）**：Act 1–3 改用文檔 1–30 天賦圖後，README 新提到的節點與 PDF 技能都補進彈窗：`PASSIVE_ALIASES` 新增 `投射物傷害` #59915、`殘酷無情` #44605、`彈射` #41210、`雙手武器：傷害` #14997、`擊中時獲得盛怒` #55746、`鎮壓` #25513、`不痛不癢`／`舉重若輕` #44836；`VE_ZH[44836]` 與 `n.op` 支援多選項節點（舉重若輕＝Effortless Grace／不痛不癢＝Feel no Pain 的繁中詞綴）。`GEM_ALIASES` 新增 `召喚侍從`（`poe2_summonsquire`）、`裂地斬`（`poe2_earthrend`）、`劇變`（`poe2_upheavalsupport`）、`卡古蘭戰旗`（`poe2_kalguuranstandard`）。以 WebPoB `poe2-gems.json` 重跑 `build-guide-data.cjs` → `guide-data.js` **59 寶石／19 天賦／194 別名**（原本 55／12／165）。**注意**：來源 JSON 不在 repo，重跑前先下載 `https://raw.githubusercontent.com/zhnpeng/WebPoB/main/apps/web/public/data/{poe2-gems,poe2-classes}.json`。
+- **2026-12-19 補（56 節點天賦樹）**：Act 1–3 改用文檔 1–30 天賦圖後，README 新提到的節點與 PDF 技能都補進彈窗：`PASSIVE_ALIASES` 新增 `投射物傷害` #59915、`殘酷無情` #44605、`彈射` #41210、`雙手武器：傷害` #14997、`擊中時獲得盛怒` #55746、`鎮壓` #25513、`不痛不癢`／`舉重若輕` #44836；`VE_ZH[44836]` 與 `n.op` 支援多選項節點（舉重若輕＝Effortless Grace／不痛不癢＝Feel no Pain 的繁中詞綴）。`GEM_ALIASES` 新增 `召喚侍從`（`poe2_summonsquire`）、`裂地斬`（`poe2_earthrend`）、`劇變`（`poe2_upheavalsupport`）、`卡古蘭戰旗`（`poe2_kalguuranstandard`）。另補 `分量`（`poe2_heftsupport`／`Heft`／`势大力沉`）——stage-skills 有用到但之前沒有對照。以 WebPoB `poe2-gems.json` 重跑 `build-guide-data.cjs` → `guide-data.js` **60 寶石／19 天賦／197 別名**（原本 55／12／165）。**注意**：來源 JSON 不在 repo，重跑前先下載 `https://raw.githubusercontent.com/zhnpeng/WebPoB/main/apps/web/public/data/{poe2-gems,poe2-classes}.json`。
 - **天賦樹階段預算**：`tree-app/app.js` 的 `stageBudget()` 主天賦上限改為直接讀內嵌 `DB.stages[].pointEnd`（不再硬寫 51），且 `state.budget.mode === 'auto'` 現在真的套用階段預算（主天賦 19／35／56／70／77／88、武器組 4／8／12／16／24／24、昇華 0／2／4／6／8／8）；之前 `state.budget` 固定 88／24／8 會蓋掉它。說明視窗的階段點數也由 `DB.stages` 動態產生。
 - **內嵌 stages 改回累計**：`d43698b` 把 `tree.html` 的 `stages[].nodes` 換成「每幕新增節點」（如 `tools/buildplanner/stages.json` 的格式）後，`applyStage()` 在 Act 2+ 只拿到當幕 16～21 個節點、缺少前面各幕路徑，`sanitizeSet()` 會把主天賦整段丟掉（只留昇華點，預算顯示 `主天賦 0`）。現在 `boot()` 會把 `DB.stages[].nodes` 依序聯集成 `nodesCum`，`applyStage()` 改讀 `nodesCum`（若 payload 本來就是累計，聯集結果不變）。**之後改 `stages.json` 再更新 `tree.html` 內嵌時，不必再手動轉累計**。
 - 全部官方圖片素材現況：寶石圖示 **1,119 檔／1,360 gem id**（WebPoB `poe2-gems.json` 的 1,366 個 id 中 1,352 有圖；缺的 14 個是內部 meta／player 佔位 id，如 `poe2_supportmetacast…player`、`poe2_thornsplayer`）、節點圖示 **5,425 節點（4,990 活節點）＋34 外框＋2 圓框**、昇華立繪 **27**、職業立繪 **10**。
+
+## 技能寶石欄目（`gems.html`，2026-12-19 新增）
+
+參照 Mobalytics「技能寶石」分頁排版，在攻略站新增 `../gems.html`（攻略首頁導覽與 README 都有入口）：
+
+| 元素 | 內容 |
+| :--- | :--- |
+| 分頁 | **Act 1–6** 六幕（附 Lv 區間）；`?act=act3` 可深層連結，會記住上次分頁 |
+| 統計列 | **支援寶石容量** `Str／Dex／Int`（每顆唯一輔助 = 5 點對應顏色屬性；紅力量／綠敏捷／藍智慧，與 Mobalytics 同算法）、**精神預算**（已用／該幕可得）、技能組／唯一輔助數 |
+| 技能卡 | 官方寶石圖示（圓形主動／圓角方輔助＋紅綠藍白外框）、組別編號徽章、名稱（可點開詳情）、武器組標籤、`N 連`、`精神 N`、一行說明、輔助列（圓形圖示＋名稱）、`↔` 替代／二選一（Act 1 `閃電同調`、`戰爭之旗`；震波圖騰 `堅韌圖騰 II`；Act 3–4 `清晰 I` 待 Act 5 100 精魂） |
+| 寶石優先級 | 可收合；該幕用到的唯一寶石圓形圖示＋順序編號（主技能 → 輔助 → 替代） |
+| 循環 | 清圖／打王／位移／保命等列，寶石以小膠囊（圖示＋名稱）內嵌，可點 |
+| 備註 | 該幕取得順序、精魂分配、轉型時機 |
+| 右側 | 本幕快照、各幕快速切換、相關頁面；< 980px 收合到主欄下方 |
+| 互動 | 分頁切換、`折疊技能／展開技能`、優先權收合、點任何寶石開官方詳情彈窗（沿用 `guide-data.js`）、Esc 關閉 |
+
+- 資料：`../gem-loadout-data.js`（`node tools/build-gem-loadouts.cjs` 產生；來源 `buildplanner/stage-skills.json`＋`guide-data.js`）。
+- 規則：Act 1／Act 2 用 stage-skills `act1`／`act2`；Act 3–6 用階段 `B`，依各幕等級上限過濾 `minLevel`（Act 3–4 不含 Lv58 `緊急時刻`；`清晰 I` 需 100 精魂，Act 5 起才列入）。精魂合計驗證：30／30／60／60／100／100。
+- 產生器會檢查：所有 skill／support／alt 名稱都對得到 `guide-data.js` 的 gem id、每幕 `spiritUsed === spiritBudget`；有問題會列出並以非 0 結束。
 
 ## BuildPlanner `.build` 產生器（`build-buildplanner.cjs`，2026-12-18 新增）
 

@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>技能寶石｜PoE2 1.0 武器大師 每幕開荒配置</title>
+  <meta name="description" content="PoE2 1.0 決鬥者武器大師開荒：Act 1–6 每幕技能寶石配置、輔助連線、官方圖示、支援寶石容量與精神預算、循環。" />
+  <style>
+    :root {
+      --bg: #0c0e13;
+      --panel: #161a22;
+      --panel2: #1c2029;
+      --panel3: #12161d;
+      --border: #2b303c;
+      --border2: #363d4c;
+      --text: #e7e8ee;
+      --muted: #97a0ae;
+      --gold: #e2b45c;
+      --gold2: #f4d48f;
+      --soft: rgba(226, 180, 92, 0.14);
+      --str: #ef6357;
+      --dex: #63c97a;
+      --int: #58a0ff;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: radial-gradient(1200px 600px at 50% -10%, #1a1d26 0%, var(--bg) 60%);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 15px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { font-family: inherit; }
+    a { color: #8ab4ff; }
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(12, 14, 19, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { font-weight: 700; color: var(--gold); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border2);
+      border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover, .btn:focus-visible { border-color: var(--gold); color: var(--gold2); outline: none; }
+    .btn.gold { background: linear-gradient(180deg, #e7bd68, #c9973f); color: #1a1307; border-color: #f1cd84; font-weight: 700; }
+    .btn.gold:hover { color: #1a1307; filter: brightness(1.06); }
+
+    .page {
+      max-width: 1180px; margin: 0 auto; padding: 18px 16px 64px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 286px; gap: 18px; align-items: start;
+    }
+    .panel {
+      background: linear-gradient(180deg, #1a1e28 0%, #141821 100%);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 18px 20px 10px; flex-wrap: wrap; }
+    .panel-head h1 { margin: 0; font-size: 24px; letter-spacing: 0.03em; color: #f3e2bf; }
+    .panel-head .sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+    .panel-head .sub b { color: var(--gold2); font-weight: 600; }
+
+    /* ---- 每幕分頁 ---- */
+    .tabs {
+      display: flex; gap: 8px; padding: 8px 20px 0;
+      border-bottom: 1px solid #272c37; overflow-x: auto; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      position: relative; flex: 0 0 auto;
+      display: flex; flex-direction: column; align-items: center; gap: 1px;
+      background: #1e232d; color: #c8ced8; border: 1px solid #353c4b; border-bottom: none;
+      border-radius: 8px 8px 0 0; padding: 8px 16px 9px; cursor: pointer; min-width: 78px;
+    }
+    .tab .t-main { font-weight: 700; font-size: 14px; }
+    .tab .t-sub { font-size: 10.5px; color: #8f98a8; letter-spacing: 0.02em; }
+    .tab:hover { color: var(--gold2); border-color: #4a4638; }
+    .tab.active { background: transparent; color: var(--gold2); border-color: #403b2e; border-bottom-color: transparent; }
+    .tab.active .t-sub { color: #b9a887; }
+    .tab.active::after {
+      content: ''; position: absolute; left: 16%; right: 16%; bottom: -1px; height: 3px;
+      background: var(--gold); border-radius: 3px 3px 0 0; box-shadow: 0 0 10px rgba(226, 180, 92, 0.55);
+    }
+    .tab:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+    /* ---- 預算／容量列 ---- */
+    .stats {
+      display: flex; flex-wrap: wrap; align-items: stretch; gap: 0;
+      padding: 14px 20px 12px; border-bottom: 1px solid #262b35;
+    }
+    .stat-block { padding: 0 18px; border-left: 1px solid #2c323e; min-height: 46px; }
+    .stat-block:first-child { padding-left: 0; border-left: 0; }
+    .stat-label { font-size: 12px; color: var(--gold); letter-spacing: 0.04em; margin-bottom: 3px; }
+    .stat-big { font-size: 20px; font-weight: 700; color: #f1e6cf; line-height: 1.2; }
+    .stat-big small { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .stat-note { font-size: 11px; color: #7c8595; margin-top: 2px; max-width: 250px; }
+    .cap-row { display: flex; align-items: baseline; gap: 7px; font-weight: 700; font-size: 16px; line-height: 1.5; }
+    .cap-row .dot { color: #4b5362; font-weight: 400; }
+    .cap-str { color: var(--str); } .cap-dex { color: var(--dex); } .cap-int { color: var(--int); }
+    .cap-row small { font-size: 11px; font-weight: 400; color: #7c8595; }
+    .stats .spacer { flex: 1 1 auto; }
+    .btn-collapse { align-self: center; margin-left: 12px; background: #1e232d; }
+
+    /* ---- 技能卡 ---- */
+    .cards {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(292px, 1fr));
+      gap: 12px; padding: 16px 20px 8px;
+    }
+    .card {
+      position: relative; background: linear-gradient(180deg, #1e232e, #191d26);
+      border: 1px solid #333a48; border-radius: 10px; padding: 11px 12px 9px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    }
+    .card.highlight { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(226,180,92,.35), 0 3px 16px rgba(0,0,0,.35); }
+    .card-top { display: flex; gap: 11px; align-items: flex-start; }
+    .card-ic-wrap { position: relative; flex: 0 0 auto; }
+    .card-main { min-width: 0; flex: 1 1 auto; }
+    .card-name {
+      display: inline; background: none; border: 0; padding: 0; margin: 0;
+      font-size: 16px; font-weight: 700; color: #f4e7ca; cursor: pointer; text-align: left; line-height: 1.3;
+    }
+    .card-name:hover, .card-name:focus-visible { color: var(--gold2); text-decoration: underline dotted; outline: none; }
+    .card-sub { font-size: 12px; color: #98a1b0; margin-top: 2px; }
+    .card-sub .en { color: #6f7887; margin-left: 4px; }
+    .card-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: 0 0 auto; }
+    .tag {
+      font-size: 11px; line-height: 1.6; border: 1px solid #3b4353; border-radius: 999px;
+      padding: 0 8px; color: #aeb6c4; background: #161a22; white-space: nowrap;
+    }
+    .tag.link { color: #99acd0; border-color: #39465d; }
+    .tag.spirit { color: #f2d490; border-color: #5d4a27; background: #211c12; }
+    .card-note { margin: 7px 0 0; font-size: 12px; color: #8d96a6; line-height: 1.55; }
+    .supports { margin-top: 8px; padding-top: 7px; border-top: 1px dashed #2d3340; display: flex; flex-direction: column; gap: 5px; }
+    .sup-row { display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 13px; color: #d2d6de; flex-wrap: wrap; }
+    .sup-row.alt { color: #9ba5b3; }
+    .sup-name { background: none; border: 0; padding: 0; color: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+    .sup-name:hover, .sup-name:focus-visible { color: var(--gold2); text-decoration: underline dotted; outline: none; }
+    .alt-mark { color: #c9a95f; font-weight: 700; margin-left: 2px; }
+    .alt-note { font-size: 11.5px; color: #808a99; flex: 1 1 150px; line-height: 1.45; }
+    .sup-empty { font-size: 12px; color: #6f7887; font-style: italic; }
+
+    /* 寶石圖示（官方 gem 圖） */
+    .gem-ic {
+      display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+      width: 44px; height: 44px; border-radius: 50%; overflow: hidden;
+      background: radial-gradient(circle at 35% 30%, #2a3140, #0f1217 70%);
+      border: 2px solid #59606e; color: #1a1307; font-weight: 800; font-size: 14px;
+    }
+    .gem-ic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gem-ic.lg { width: 52px; height: 52px; }
+    .gem-ic.sm { width: 26px; height: 26px; border-width: 1.5px; }
+    .gem-ic.support { border-radius: 12px; }
+    .gem-ic.support.lg { border-radius: 12px; }
+    .gem-ic.support.sm { border-radius: 8px; }
+    .gem-ic.red { border-color: #b85347; box-shadow: 0 0 0 1px rgba(0,0,0,.45), inset 0 0 12px rgba(214, 79, 63, 0.28); }
+    .gem-ic.green { border-color: #4c9d62; box-shadow: 0 0 0 1px rgba(0,0,0,.45), inset 0 0 12px rgba(80, 168, 104, 0.25); }
+    .gem-ic.blue { border-color: #4779c2; box-shadow: 0 0 0 1px rgba(0,0,0,.45), inset 0 0 12px rgba(76, 130, 204, 0.28); }
+    .gem-ic.white { border-color: #9aa2ae; }
+    .card-ic-wrap .num {
+      position: absolute; right: -6px; bottom: -5px; min-width: 19px; height: 19px; padding: 0 4px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: linear-gradient(180deg, #f0cc76, #c89635); color: #1b1408;
+      font-size: 11px; font-weight: 800; border-radius: 4px; box-shadow: 0 0 0 2px #1b1f28;
+    }
+
+    /* ---- 區段（優先權、循環、備註） ---- */
+    .sec { border-top: 1px solid #262b35; padding: 13px 20px 14px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .sec-head.clickable { cursor: pointer; }
+    .sec-title { font-size: 14.5px; font-weight: 700; color: #ecd9ad; letter-spacing: 0.03em; }
+    .sec-toggle { font-size: 12px; color: #9099a8; }
+    .prio-row { display: flex; flex-wrap: wrap; gap: 10px 11px; padding: 13px 2px 4px; align-items: center; transition: display .15s; }
+    .sec.closed .prio-row { display: none; }
+    .prio-item { position: relative; width: 40px; height: 40px; padding: 0; background: none; border: 0; cursor: pointer; border-radius: 10px; }
+    .prio-item .gem-ic { width: 40px; height: 40px; }
+    .prio-item:hover .gem-ic, .prio-item:focus-visible .gem-ic { border-color: var(--gold2); }
+    .prio-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .prio-item .pk {
+      position: absolute; right: -4px; bottom: -4px; background: #252b37; border: 1px solid #434b5d;
+      border-radius: 4px; color: #aab3c2; font-size: 9px; line-height: 1.3; padding: 0 3px;
+    }
+    .prio-legend { font-size: 11.5px; color: #778192; margin-left: 6px; }
+
+    .rot-line { display: flex; gap: 10px; align-items: flex-start; margin-top: 9px; flex-wrap: wrap; }
+    .rot-label { flex: 0 0 76px; color: #8e98a8; font-size: 12px; padding-top: 5px; letter-spacing: 0.02em; }
+    .rot-steps { flex: 1 1 240px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; }
+    .rot-text { color: #c7ced8; font-size: 13px; }
+    .gem-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 3px;
+      background: #1a1f29; border: 1px solid #3a4252; border-radius: 999px; color: #e8dcc0;
+      font-size: 13px; cursor: pointer; line-height: 1.35;
+    }
+    .gem-chip .gem-ic { width: 23px; height: 23px; border-width: 1.5px; }
+    .gem-chip .gem-ic.support { border-radius: 6px; }
+    .gem-chip:hover, .gem-chip:focus-visible { border-color: var(--gold); color: var(--gold2); outline: none; }
+    .notes { margin: 8px 0 0; padding-left: 18px; color: #b8c0cc; font-size: 13px; }
+    .notes li { margin: 3px 0; }
+    .notes li::marker { color: var(--gold); }
+    .foot { padding: 10px 20px 14px; border-top: 1px solid #262b35; color: #6f7887; font-size: 11.5px; line-height: 1.7; }
+
+    /* ---- 右側 ---- */
+    .side { position: sticky; top: 62px; display: flex; flex-direction: column; gap: 14px; }
+    .side-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 15px; }
+    .side-card h3 { margin: 0 0 9px; font-size: 12px; letter-spacing: 0.09em; color: var(--gold); text-transform: uppercase; }
+    .snap-name { font-weight: 700; color: #f1e5c8; font-size: 14.5px; }
+    .snap-range { font-size: 12px; color: #98a1b0; margin-bottom: 9px; }
+    .snap-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 4px 0; border-top: 1px dashed #2a303b; }
+    .snap-row span:first-child { color: #8d96a5; }
+    .snap-row b { color: #e7d9b9; font-weight: 600; text-align: right; }
+    .snap-note { font-size: 11px; color: #7b8493; margin-top: 7px; line-height: 1.55; }
+    .side-tabs { display: flex; flex-direction: column; gap: 4px; }
+    .side-tab {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: none; border: 1px solid transparent; border-radius: 7px; padding: 6px 8px;
+      color: #b7bfcc; cursor: pointer; font-size: 13px; text-align: left;
+    }
+    .side-tab:hover { background: #1c212b; color: var(--gold2); }
+    .side-tab.active { background: var(--soft); border-color: #4b4230; color: var(--gold2); font-weight: 700; }
+    .side-tab small { color: #818b9b; font-weight: 400; font-size: 11px; }
+    .side-links { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .side-links a { color: #b9c6da; text-decoration: none; }
+    .side-links a:hover { color: var(--gold2); text-decoration: underline; }
+    .legend-row { display: flex; gap: 10px; font-size: 11px; color: #8c95a4; margin-top: 8px; flex-wrap: wrap; }
+    .legend-row i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+    .legend-row .lr { color: var(--str); } .legend-row .lg { color: var(--dex); } .legend-row .lb { color: var(--int); }
+
+    /* 折疊技能 */
+    .panel.collapsed .supports, .panel.collapsed .card-note { display: none; }
+
+    /* ---- 寶石詳情彈窗（沿用 index.html 的 poe2db／PoB 風格） ---- */
+    body.ep-lock { overflow: hidden; }
+    .ep-backdrop {
+      position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center;
+      padding: 16px; background: rgba(4, 6, 10, .76);
+    }
+    .ep-backdrop.open { display: flex; }
+    .ep-window {
+      position: relative; width: min(700px, 100%); max-height: 88vh; overflow: auto;
+      background: #0e1117; color: #d7d9df; border: 1px solid #4a4538; border-radius: 8px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .8);
+    }
+    .ep-close {
+      position: sticky; float: right; top: 6px; margin: 6px 8px 0 0; z-index: 2;
+      width: 34px; height: 34px; padding: 0; border-radius: 50%;
+      background: #1a1e27; color: #cfd3db; border: 1px solid #3a4150; font-size: 20px; line-height: 1; cursor: pointer;
+    }
+    .ep-header {
+      display: flex; gap: 12px; align-items: center; padding: 14px 16px 10px;
+      border-bottom: 1px solid #2b2c2a; background: linear-gradient(180deg, #1c1e1f, #111318);
+    }
+    .ep-logo {
+      width: 56px; height: 56px; flex: 0 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: #14171d; overflow: hidden; box-shadow: 0 0 0 2px #3a3630;
+    }
+    .ep-logo > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ep-logo.gem { border-radius: 12px; }
+    .ep-logo.gem.active { border-radius: 50%; }
+    .ep-logo.gem.red { box-shadow: 0 0 0 2px #b94c3c; }
+    .ep-logo.gem.green { box-shadow: 0 0 0 2px #3f8b55; }
+    .ep-logo.gem.blue { box-shadow: 0 0 0 2px #3f6db5; }
+    .ep-logo.gem.white { box-shadow: 0 0 0 2px #8a8f99; }
+    .ep-title { font-size: 20px; font-weight: 800; color: #f2d18a; line-height: 1.25; }
+    .ep-sub { font-size: 12.5px; color: #9aa0aa; margin-top: 3px; letter-spacing: .02em; }
+    .ep-meta { padding: 10px 16px 0; display: flex; gap: 6px; flex-wrap: wrap; }
+    .ep-chip { border: 1px solid #3a3d46; border-radius: 999px; padding: 1px 9px; background: #151922; color: #c8ccd4; font-size: 11.5px; line-height: 1.7; }
+    .ep-facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; padding: 12px 16px 2px; margin: 0; font-size: 13px; }
+    .ep-facts dt { color: #8c929d; white-space: nowrap; }
+    .ep-facts dd { margin: 0; color: #e2e5eb; }
+    .ep-desc { padding: 10px 16px 4px; color: #e3d7bb; font-style: italic; line-height: 1.65; font-size: 14px; }
+    .ep-lines { margin: 10px 16px 4px; padding: 10px 12px; background: #12151c; border: 1px solid #2a2d36; border-radius: 6px; }
+    .ep-line { color: #a8bbff; font-size: 13.5px; line-height: 1.7; }
+    .ep-line + .ep-line { border-top: 1px solid #222733; margin-top: 4px; padding-top: 4px; }
+    .ep-footer { padding: 10px 16px 14px; margin-top: 10px; border-top: 1px solid #2b2c2a; color: #7e8592; font-size: 11.5px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .ep-footer a { color: #7db4ff; }
+
+    @media (max-width: 980px) {
+      .page { grid-template-columns: minmax(0, 1fr); }
+      .side { position: static; order: 2; }
+      .panel-head h1 { font-size: 21px; }
+      .stats { padding: 12px 14px; }
+      .stat-block { padding: 0 12px; }
+      .cards { padding: 14px; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
+      .sec, .foot { padding-left: 14px; padding-right: 14px; }
+      .tabs { padding-left: 14px; padding-right: 14px; }
+    }
+    @media (max-width: 560px) {
+      .brand { font-size: 13px; }
+      .btn { padding: 6px 9px; font-size: 12px; }
+      .cards { grid-template-columns: 1fr; }
+      .stat-block { padding: 4px 0 4px 12px; border-left: 0; width: 100%; }
+      .stat-block:first-child { padding-left: 0; }
+      .rot-label { flex-basis: 100%; padding-top: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">PoE2 1.0 武器大師 開荒攻略</div>
+    <div class="nav-actions">
+      <a class="btn" href="./index.html">攻略首頁</a>
+      <a class="btn" href="./tree.html">天賦樹規劃器</a>
+      <a class="btn" href="./README.md" target="_blank" rel="noopener">純文字 MD</a>
+    </div>
+  </header>
+
+  <div class="page">
+    <main>
+      <section class="panel" id="panel" aria-live="polite">
+        <div class="panel-head">
+          <div>
+            <h1>技能寶石</h1>
+            <p class="sub" id="panel-sub">每幕技能寶石配置 · 官方寶石圖示 · 輔助連線</p>
+          </div>
+          <a class="btn gold" id="tree-link" href="./tree.html">在互動天賦樹查看 Act 1</a>
+        </div>
+        <div class="tabs" id="tabs" role="tablist" aria-label="每一幕"></div>
+        <div class="stats" id="stats"></div>
+        <div class="cards" id="cards"></div>
+        <div class="sec" id="prio-sec">
+          <div class="sec-head clickable" id="prio-head" role="button" tabindex="0" aria-expanded="true">
+            <span class="sec-title">寶石優先級</span>
+            <span class="sec-toggle" id="prio-toggle">收起優先權 ▴</span>
+          </div>
+          <div class="prio-row" id="prio-row"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-head"><span class="sec-title">循環</span><span class="sec-toggle">Rotation</span></div>
+          <div id="rotations"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-head"><span class="sec-title">本幕備註</span></div>
+          <ul class="notes" id="notes"></ul>
+        </div>
+        <div class="foot" id="foot"></div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <div class="side-card">
+        <h3>本幕快照</h3>
+        <div id="snapshot"></div>
+      </div>
+      <div class="side-card">
+        <h3>各幕</h3>
+        <div class="side-tabs" id="side-tabs"></div>
+      </div>
+      <div class="side-card">
+        <h3>相關</h3>
+        <div class="side-links">
+          <a href="./index.html">攻略首頁（開荒流程）</a>
+          <a href="./tree.html" id="side-tree">互動天賦樹</a>
+          <a href="./NOTES.md" target="_blank" rel="noopener">NOTES 完整資料／終局配置</a>
+          <a href="./README.md" target="_blank" rel="noopener">README 技能寶石連線速查</a>
+        </div>
+        <div class="legend-row">
+          <span class="lr"><i style="background:var(--str)"></i>力量（紅）</span>
+          <span class="lg"><i style="background:var(--dex)"></i>敏捷（綠）</span>
+          <span class="lb"><i style="background:var(--int)"></i>智慧（藍）</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="entity-modal" class="ep-backdrop" aria-hidden="true">
+    <div class="ep-window" role="dialog" aria-modal="true" aria-label="寶石詳細資料">
+      <button id="ep-close" class="ep-close" aria-label="關閉">×</button>
+      <div id="ep-body"></div>
+    </div>
+  </div>
+
+  <script src="./guide-data.js"></script>
+  <script src="./gem-loadout-data.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const GD = window.POE2_GUIDE_DATA || { gems: {} };
+      const LOAD = window.POE2_GEM_LOADOUTS || { acts: [] };
+      const GEMS = GD.gems || {};
+      const ACTS = LOAD.acts || [];
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const escLines = (s) => esc(s).replace(/\n/g, '<br>');
+      const gemOf = (id) => GEMS[id] || { id: id, zhTw: id, en: id, color: 'white', cat: 'active', icon: '' };
+      const gemName = (id) => { const g = gemOf(id); return g.zhTw || g.zh || g.en || id; };
+
+      let state = { act: null, collapsed: false, prioOpen: true };
+
+      function gemIconHtml(id, size) {
+        const g = gemOf(id);
+        const isSupport = g.cat === 'support';
+        const img = g.icon ? `<img src="${esc(g.icon)}" alt="" loading="lazy">` : `<span>${esc((g.zhTw || g.en || '?').slice(0, 1))}</span>`;
+        return `<span class="gem-ic ${isSupport ? 'support' : 'active'} ${esc(g.color || 'white')}${size ? ' ' + size : ''}">${img}</span>`;
+      }
+
+      /* ---------- 鎖定式寶石按鈕（卡片名／輔助列） ---------- */
+      function supRow(id) {
+        const g = gemOf(id);
+        return `<div class="sup-row">${gemIconHtml(id, 'sm')}<button type="button" class="sup-name" data-gem="${esc(id)}">${esc(gemName(id))}</button></div>`;
+      }
+      function altRow(a) {
+        return `<div class="sup-row alt">${gemIconHtml(a.gem, 'sm')}<span class="alt-mark" aria-hidden="true">↔</span>` +
+          `<button type="button" class="sup-name" data-gem="${esc(a.gem)}">${esc(gemName(a.gem))}</button>` +
+          `<span class="alt-note">${esc(a.note)}</span></div>`;
+      }
+      function cardHtml(s, idx) {
+        const g = gemOf(s.gem);
+        const linkCount = 1 + (s.supports ? s.supports.length : 0);
+        const tags = [s.supports && s.supports.length ? `<span class="tag link">${linkCount} 連</span>` : `<span class="tag">無輔助</span>`];
+        if (s.spirit) tags.push(`<span class="tag spirit">精神 ${s.spirit}</span>`);
+        const sups = (s.supports || []).map(supRow).join('');
+        const alts = (s.alts || []).map(altRow).join('');
+        return `<article class="card" data-card-gem="${esc(s.gem)}">` +
+          `<div class="card-top">` +
+            `<span class="card-ic-wrap">${gemIconHtml(s.gem, 'lg')}<span class="num">${idx + 1}</span></span>` +
+            `<div class="card-main">` +
+              `<button type="button" class="card-name" data-gem="${esc(s.gem)}">${esc(gemName(s.gem))}</button>` +
+              `<div class="card-sub">${esc(s.group || '')}<span class="en">${esc(g.en || '')}</span></div>` +
+            `</div>` +
+            `<div class="card-tags">${tags.join('')}</div>` +
+          `</div>` +
+          (s.note ? `<p class="card-note">${esc(s.note)}</p>` : '') +
+          ((sups || alts) ? `<div class="supports">${sups}${alts}${(!sups && !alts) ? '' : ''}</div>` : '<div class="supports"><span class="sup-empty">無輔助連線</span></div>') +
+        `</article>`;
+      }
+
+      function statHtml(a) {
+        const c = a.capacity || { str: 0, dex: 0, int: 0 };
+        const auto = state.collapsed ? '展開技能 ▾' : '折疊技能 ▴';
+        return `<div class="stat-block">` +
+            `<div class="stat-label">支援寶石容量</div>` +
+            `<div class="cap-row">` +
+              `<span class="cap-str">Str ${c.str}</span><span class="dot">·</span>` +
+              `<span class="cap-dex">Dex ${c.dex}</span><span class="dot">·</span>` +
+              `<span class="cap-int">Int ${c.int}</span>` +
+            `</div>` +
+            `<div class="stat-note">每顆唯一輔助寶石 = 5 點對應顏色屬性（${esc(a.supportCount)} 顆）</div>` +
+          `</div>` +
+          `<div class="stat-block">` +
+            `<div class="stat-label">精神預算</div>` +
+            `<div class="stat-big">${a.spiritUsed} <small>/ ${a.spiritBudget}</small></div>` +
+            `<div class="stat-note">${esc(a.spiritNote || '')}</div>` +
+          `</div>` +
+          `<div class="stat-block">` +
+            `<div class="stat-label">技能組</div>` +
+            `<div class="stat-big">${a.skillCount} <small>組</small></div>` +
+            `<div class="stat-note">${esc(a.weapon || '')}｜${esc(a.range || '')}</div>` +
+          `</div>` +
+          `<span class="spacer"></span>` +
+          `<button type="button" class="btn btn-collapse" id="btn-collapse" aria-pressed="${state.collapsed}">${auto}</button>`;
+      }
+
+      function partsHtml(parts) {
+        return (parts || []).map((p) => {
+          if (typeof p === 'string') return `<span class="rot-text">${esc(p)}</span>`;
+          if (p && p.gem) {
+            const g = gemOf(p.gem);
+            const img = g.icon ? `<span class="gem-ic ${g.cat === 'support' ? 'support' : 'active'} ${esc(g.color || 'white')}"><img src="${esc(g.icon)}" alt="" loading="lazy"></span>` : '';
+            return `<button type="button" class="gem-chip" data-gem="${esc(p.gem)}">${img}<span>${esc(gemName(p.gem))}</span></button>`;
+          }
+          return '';
+        }).join('');
+      }
+
+      function render() {
+        const a = ACTS.find((x) => x.id === state.act) || ACTS[0];
+        if (!a) return;
+        state.act = a.id;
+
+        /* 分頁 */
+        $('#tabs').innerHTML = ACTS.map((x) =>
+          `<button type="button" class="tab${x.id === a.id ? ' active' : ''}" role="tab" aria-selected="${x.id === a.id}" data-act="${esc(x.id)}">` +
+            `<span class="t-main">${esc(x.tab)}</span><span class="t-sub">${esc(x.range)}</span></button>`
+        ).join('');
+        $('#side-tabs').innerHTML = ACTS.map((x) =>
+          `<button type="button" class="side-tab${x.id === a.id ? ' active' : ''}" data-act="${esc(x.id)}">` +
+            `<span>${esc(x.tab)} <small>${esc(x.name)}</small></span><small>${esc(x.range)}</small></button>`
+        ).join('');
+
+        $('#panel-sub').innerHTML = `<b>${esc(a.tab)}</b>｜${esc(a.name)}（${esc(a.range)}）｜${esc(a.weapon)}｜技能 ${a.skillCount} 組`;
+        const tree = $('#tree-link');
+        tree.href = './' + a.treeLink; tree.textContent = `在互動天賦樹查看 ${a.tab}`;
+        const sideTree = $('#side-tree');
+        if (sideTree) { sideTree.href = './' + a.treeLink; sideTree.textContent = `互動天賦樹（${a.tab}）`; }
+
+        /* 統計 */
+        $('#stats').innerHTML = statHtml(a);
+        const bc = $('#btn-collapse');
+        if (bc) bc.addEventListener('click', () => {
+          state.collapsed = !state.collapsed;
+          $('#panel').classList.toggle('collapsed', state.collapsed);
+          const btn = $('#btn-collapse');
+          if (btn) { btn.textContent = state.collapsed ? '展開技能 ▾' : '折疊技能 ▴'; btn.setAttribute('aria-pressed', String(state.collapsed)); }
+        });
+
+        /* 卡片 */
+        $('#cards').innerHTML = a.skills.map(cardHtml).join('');
+
+        /* 優先級 */
+        const prio = a.priority || [];
+        $('#prio-row').innerHTML = prio.map((id, i) =>
+          `<button type="button" class="prio-item" data-gem="${esc(id)}" title="${esc(gemName(id))}（優先度 ${i + 1}）" aria-label="${esc(gemName(id))}">` +
+            `${gemIconHtml(id)}<span class="pk">${i + 1}</span></button>`
+        ).join('') + (prio.length ? `<span class="prio-legend">共 ${prio.length} 顆；數字＝卡片出場順序（主技能 → 輔助 → 替代）</span>` : '');
+        $('#prio-sec').classList.toggle('closed', !state.prioOpen);
+        $('#prio-toggle').textContent = state.prioOpen ? '收起優先權 ▴' : '展開優先權 ▾';
+        $('#prio-head').setAttribute('aria-expanded', String(state.prioOpen));
+
+        /* 循環 */
+        $('#rotations').innerHTML = (a.rotations || []).map((r) =>
+          `<div class="rot-line"><div class="rot-label">${esc(r.label)}</div><div class="rot-steps">${partsHtml(r.parts)}</div></div>`
+        ).join('');
+
+        /* 備註 */
+        $('#notes').innerHTML = (a.notes || []).map((n) => `<li>${esc(n)}</li>`).join('');
+
+        /* 快照 */
+        const c = a.capacity || { str: 0, dex: 0, int: 0 };
+        $('#snapshot').innerHTML =
+          `<div class="snap-name">${esc(a.tab)}：${esc(a.name)}</div>` +
+          `<div class="snap-range">${esc(a.range)} · ${esc(a.weapon)}</div>` +
+          `<div class="snap-row"><span>技能組</span><b>${a.skillCount} 組</b></div>` +
+          `<div class="snap-row"><span>唯一輔助</span><b>${a.supportCount} 顆</b></div>` +
+          `<div class="snap-row"><span>支援寶石容量</span><b><span class="cap-str">${c.str}</span>／<span class="cap-dex">${c.dex}</span>／<span class="cap-int">${c.int}</span></b></div>` +
+          `<div class="snap-row"><span>精神預算</span><b>${a.spiritUsed} / ${a.spiritBudget}</b></div>` +
+          `<div class="snap-note">${esc(a.spiritNote || '')}</div>` +
+          `<div class="snap-note">支援容量＝每顆唯一輔助 5 點對應顏色屬性（力量／敏捷／智慧）。</div>`;
+
+        $('#foot').innerHTML =
+          `資料來源：${esc(LOAD.source || '')}。<br>` +
+          `支援寶石容量＝每顆唯一輔助寶石需求 5 點對應顏色屬性（紅力量／綠敏捷／藍智慧）；精神預算＝該幕可得精魂，已用＝此幕配置的精魂保留合計。` +
+          `點技能／輔助圖示可看官方寶石詳情（<code>guide-data.js</code>）；全部官方圖示自帶本站、不連外站。`;
+      }
+
+      /* ---------- 寶石詳情彈窗（沿用攻略首頁樣式） ---------- */
+      function gemLogo(g, title) {
+        if (g.icon) {
+          const cls = `ep-logo gem ${g.cat === 'active' ? 'active ' : ''}${esc(g.color || 'white')}`;
+          return `<div class="${cls}" aria-hidden="true"><img src="${esc(g.icon)}" alt=""></div>`;
+        }
+        const badge = `ep-badge ${g.cat === 'support' ? 'support ' : ''}${esc(g.color || 'white')}`;
+        return `<div class="${badge}"><span>${esc((title || '?').slice(0, 1))}</span></div>`;
+      }
+      function openGem(id) {
+        const g = GEMS[id]; if (!g) return;
+        const modal = $('#entity-modal'); const body = $('#ep-body');
+        const title = g.zhTw || g.zh || g.en;
+        let html = `<div class="ep-header">${gemLogo(g, title)}<div><div class="ep-title">${esc(title)}</div><div class="ep-sub">${esc(g.en || '')}</div></div></div>`;
+        const meta = [g.cat === 'support' ? '輔助寶石' : '主動技能', ...(g.tagsZh || []).slice(0, 8)];
+        html += `<div class="ep-meta">${meta.map((x) => `<span class="ep-chip">${esc(x)}</span>`).join('')}</div>`;
+        if (g.info && g.info.length) html += `<dl class="ep-facts">${g.info.map((f) => `<dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd>`).join('')}</dl>`;
+        if (g.desc) html += `<div class="ep-desc">${escLines(g.desc)}</div>`;
+        if (g.lines && g.lines.length) html += `<div class="ep-lines">${g.lines.map((l) => `<div class="ep-line">${esc(l)}</div>`).join('')}</div>`;
+        html += `<div class="ep-footer"><span>資料：GGG 官方繁中／PoB2 技能資料</span><a href="./index.html" target="_blank" rel="noopener">在攻略頁看完整說明</a></div>`;
+        body.innerHTML = html;
+        modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('ep-lock');
+        const closeBtn = $('#ep-close'); if (closeBtn) closeBtn.focus();
+      }
+      function closeGem() {
+        const modal = $('#entity-modal');
+        modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('ep-lock');
+      }
+
+      /* ---------- 事件 ---------- */
+      function setAct(id) {
+        if (!ACTS.some((x) => x.id === id)) return;
+        state.act = id;
+        try { localStorage.setItem('poe2-gems-act', id); } catch (e) {}
+        try { history.replaceState(null, '', '?act=' + encodeURIComponent(id)); } catch (e) {}
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.addEventListener('click', (e) => {
+        const actBtn = e.target.closest ? e.target.closest('[data-act]') : null;
+        if (actBtn) { setAct(actBtn.dataset.act); return; }
+        const gemBtn = e.target.closest ? e.target.closest('[data-gem]') : null;
+        if (gemBtn) { openGem(gemBtn.dataset.gem); return; }
+        if (e.target && (e.target.id === 'entity-modal' || e.target.closest('#ep-close'))) { closeGem(); return; }
+        if (e.target && e.target.closest('#prio-head')) { state.prioOpen = !state.prioOpen; render(); return; }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { closeGem(); return; }
+        if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.id === 'prio-head') { e.preventDefault(); state.prioOpen = !state.prioOpen; render(); }
+      });
+
+      /* ---------- 啟動 ---------- */
+      const params = new URLSearchParams(location.search);
+      let initial = params.get('act');
+      if (!initial) { try { initial = localStorage.getItem('poe2-gems-act'); } catch (e) {} }
+      if (!initial && location.hash && location.hash.startsWith('#act')) initial = location.hash.slice(1);
+      state.act = ACTS.some((x) => x.id === initial) ? initial : (ACTS[0] ? ACTS[0].id : null);
+      if (state.act) { try { localStorage.setItem('poe2-gems-act', state.act); } catch (e) {} }
+      render();
+      /* 若初始是 ?act= 以外的來源，仍把 URL 對齊（不影響返回） */
+    })();
+  </script>
+</body>
+</html>

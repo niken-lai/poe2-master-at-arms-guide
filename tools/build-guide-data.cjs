@@ -138,6 +138,7 @@ const GEM_ALIASES = {
   '堅韌圖騰 II': 'poe2_hardytotemssupporttwo',
   '餘震 II': 'poe2_aftershockchancesupporttwo',
   '終止': 'poe2_cadencesupport',
+  '分量': 'poe2_heftsupport', 'Heft': 'poe2_heftsupport', '势大力沉': 'poe2_heftsupport',
   // 2026-12-19：README 新提到但未採用的 PDF 技能（仍要在攻略頁可點）
   '召喚侍從': 'poe2_summonsquire', '召唤侍从': 'poe2_summonsquire', 'Summon Squire': 'poe2_summonsquire',
   '裂地斬': 'poe2_earthrend', '裂地斩': 'poe2_earthrend', 'Earthrend': 'poe2_earthrend',
