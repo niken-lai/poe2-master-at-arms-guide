@@ -91,6 +91,7 @@
 - 資料：`../gem-loadout-data.js`（`node tools/build-gem-loadouts.cjs` 產生；來源 `buildplanner/stage-skills.json`＋`guide-data.js`）。
 - 規則：Act 1／Act 2 用 stage-skills `act1`／`act2`；Act 3–6 用階段 `B`，依各幕等級上限過濾 `minLevel`（Act 3–4 不含 Lv58 `緊急時刻`；`清晰 I` 需 100 精魂，Act 5 起才列入）。精魂合計驗證：30／30／60／60／100／100。
 - 產生器會檢查：所有 skill／support／alt 名稱都對得到 `guide-data.js` 的 gem id、每幕 `spiritUsed === spiritBudget`；有問題會列出並以非 0 結束。
+- **共用網站 Header（`#siteTop`，2026-12-19）**：`gems.html` 與 `tree.html` 用同一個 Header（品牌 `PoE2 1.0 武器大師 開荒攻略`＋`攻略首頁／技能寶石／天賦樹規劃器／純文字 MD`，目前頁面 `aria-current="page"` 高亮）。`tree-app/style.css` 的 `--siteH` 預設 58px（`app.js` `layoutChrome()` 量測 `#siteTop` 實際高度後覆寫）；`#topbar`、`#stagebar`、`#canvaswrap`、`#right`、`#focus-banner` 全部加上 `--siteH` 位移，桌機／iPad 實測不重疊。
 
 ## BuildPlanner `.build` 產生器（`build-buildplanner.cjs`，2026-12-18 新增）
 

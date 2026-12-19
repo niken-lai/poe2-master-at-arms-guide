@@ -235,8 +235,11 @@ function layoutChrome() {
   const tb = $$('topbar'), sb = $$('stagebar');
   const topH = (tb && tb.offsetHeight) || 56;
   const stageH = (sb && sb.offsetHeight) || 42;
+  const st = $$('siteTop');
+  const siteH = (st && st.offsetHeight) || 58;
   const de = document.documentElement;
   if (de && de.style && typeof de.style.setProperty === 'function') {
+    de.style.setProperty('--siteH', siteH + 'px');
     de.style.setProperty('--topH', topH + 'px');
     de.style.setProperty('--stageH', stageH + 'px');
   }

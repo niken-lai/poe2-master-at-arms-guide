@@ -54,6 +54,7 @@
     .btn:hover, .btn:focus-visible { border-color: var(--gold); color: var(--gold2); outline: none; }
     .btn.gold { background: linear-gradient(180deg, #e7bd68, #c9973f); color: #1a1307; border-color: #f1cd84; font-weight: 700; }
     .btn.gold:hover { color: #1a1307; filter: brightness(1.06); }
+    .btn[aria-current="page"] { border-color: #5a4b2f; color: #f4d48f; background: rgba(226, 180, 92, .12); }
 
     .page {
       max-width: 1180px; margin: 0 auto; padding: 18px 16px 64px;
@@ -307,6 +308,7 @@
     <div class="brand">PoE2 1.0 武器大師 開荒攻略</div>
     <div class="nav-actions">
       <a class="btn" href="./index.html">攻略首頁</a>
+      <a class="btn" href="./gems.html" aria-current="page">技能寶石</a>
       <a class="btn" href="./tree.html">天賦樹規劃器</a>
       <a class="btn" href="./README.md" target="_blank" rel="noopener">純文字 MD</a>
     </div>
