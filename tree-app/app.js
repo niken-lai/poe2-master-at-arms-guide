@@ -1290,8 +1290,9 @@ function orderListForState() {
   if (state.mode !== 'stage' || !state.stage) return null;
   const st = (DB.stages || []).find((s) => s.id === state.stage);
   if (!st) return null;
+  // 只顯示核心天賦（notable）與基石天賦（keystone）；不含小型天賦、屬性點
   const list = (st.nodesOrder || st.nodesCum || st.nodes || [])
-    .map(String).filter((id) => N[id] && !N[id].dead);
+    .map(String).filter((id) => N[id] && !N[id].dead && (N[id].fl.notable || N[id].fl.keystone));
   return list.length ? { st, list } : null;
 }
 /* 單一節點的官方圖示 → CSS background（tree-app/assets/skills.webp 圖集；與畫布同一批圖） */
@@ -1330,7 +1331,7 @@ function renderOrderBar() {
   if (!info) {
     if (orderSig !== 'none') {
       orderSig = 'none';
-      row.innerHTML = '<span class="ob-empty">切換到 Act 1–6 分頁 → 顯示該幕天賦點順序；點順序可定位天賦點</span>';
+      row.innerHTML = '<span class="ob-empty">切換到 Act 1–6 分頁 → 顯示該幕核心天賦順序；點順序可定位天賦點</span>';
       if (sub) sub.textContent = '自由／構築模式';
     }
     if (prev) prev.disabled = true;
@@ -1341,16 +1342,18 @@ function renderOrderBar() {
   const sig = info.st.id + '|' + info.list.length + '|' + info.list.join(',');
   if (sig !== orderSig) {
     orderSig = sig;
+    const all = (info.st.nodesOrder || info.st.nodesCum || info.st.nodes || []).map(String);
     row.innerHTML = info.list.map((id, i) => {
       const n = N[id];
       const nm = displayName(n) || nameOf(n) || id;
-      const label = `${i + 1}. ${nm}`;
+      const orig = all.indexOf(id) + 1;
+      const label = `${i + 1}. ${nm}${orig ? `（攻略第 ${orig} 點）` : ''}`;
       return `<button type="button" class="ob-item" role="listitem" data-order-node="${esc(id)}" data-order-idx="${i + 1}" title="${esc(label)}" aria-label="${esc(label)}">` +
         `<span class="ob-ic" style="${nodeIconCss(id, 42)}"></span><span class="ob-num">${i + 1}</span></button>`;
     }).join('');
     row.scrollLeft = 0;
   }
-  if (sub) sub.textContent = `${info.st.label} · 共 ${info.list.length} 點（依攻略逐點順序；點擊定位）`;
+  if (sub) sub.textContent = `${info.st.label} · 核心天賦 ${info.list.length} 個（依攻略逐點順序；點擊定位）`;
   if (prev) prev.disabled = false;
   if (next) next.disabled = false;
   updateOrderItemStates(info.list);
@@ -1691,7 +1694,7 @@ function showHelp() {
 <li><b>畫面美術</b>：節點圖示與外框是 <b>PoE2 遊戲原版素材</b>（<code>tree-app/assets/skills.webp</code>、<code>frame.webp</code>，與 poe2db.tw 用的是同一批 GGG 官方 Art 圖，本站自帶圖集、不連外站）；深色底、灰線與金／紅／綠／藍配色借鑒 poe2db.tw 天賦樹。縮放時節點會隨畫面放大縮小（同遊戲內），放大後才顯示節點名稱。</li>
 <li><b>中央立繪</b>：天賦樹中心（主樹樹心／昇華樹範圍中心）會依上方「昇華」下拉<b>自動顯示該昇華的官方立繪</b>並加上官方圓框（<code>tree-app/assets/asc/</code>，27 個昇華＋10 個職業立繪，切換昇華即換圖；未選昇華時退回職業立繪）。按右上「全樹」或把畫面移到中間就看得到。</li>
 <li><b>階段</b>：上方 <b>Act 1–6</b> 依 README「天賦與昇華速查」的 88 點逐點路線切換（${DB.stages.map((s) => s.pointEnd).join('／')} 點；Act 1–3 為 2026-12-19 文檔 56 節點樹）。</li>
-<li><b>天賦點順序</b>：階段列下方的<b>天賦點順序列</b>按該幕攻略逐點順序顯示 <b>1→N</b>（圓形官方圖示＋編號）；<b>點任何一項</b>會置中／聚焦到該天賦點並顯示詳情（平板開底部面板），滑鼠移上去可看詞綴提示，列可左右／滾輪捲動。</li>
+<li><b>核心天賦順序</b>：階段列下方的<b>核心天賦順序列</b>只列該幕的<b>核心天賦＋基石天賦</b>（不含小型天賦／屬性點），按攻略逐點順序 <b>1→N</b> 顯示（圓形官方圖示＋編號）；<b>點任何一項</b>會置中／聚焦到該天賦點並顯示詳情（平板開底部面板），滑鼠移上去可看詞綴提示，列可左右／滾輪捲動。</li>
 <li><b>武器組</b>：右側「武器組」切換到 I／II／III 後點節點即分配武器組點數；點數上限依階段預設（Act 5 起 24 點）。</li>
 <li><b>昇華</b>：每個 Act 已自動帶入攻略昇華配點（官方繁中：Act 2 百藝大師 → Act 3 年少歷練 → Act 4 戰鬥傳統／卡魯遺物 → Act 5 防禦招式＋專精）；點上方 <b>建議昇華配點</b> 或右側（平板為 ☰ 面板）的「套用建議昇華」可一鍵重設；上限 8 點。百藝大師的免費武器專精與戰鬥傳統的免費選項不另計點。</li>
 <li><b>匯入</b>：支援 PoB 分享碼（<code>eX…</code> 字串）、PoB2 XML、本工具 JSON。</li>
