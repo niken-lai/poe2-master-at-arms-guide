@@ -190,6 +190,7 @@ const state = {
   // 檢視
   hover: null, search: '', searchHits: [],
   sel: null,                // 觸控選取的節點（bottom sheet 顯示中）
+  orderFocus: null,         // 天賦點順序列點擊定位的節點
   showCase: true,
   saved: null,              // {alloc,ws1,ws2,ws3} 相對基準
   lastStageBase: null,      // 前一階段配置（用於 mini animation 高亮）
@@ -237,9 +238,12 @@ function layoutChrome() {
   const stageH = (sb && sb.offsetHeight) || 42;
   const st = $$('siteTop');
   const siteH = (st && st.offsetHeight) || 58;
+  const ob = $$('orderbar');
+  const orderH = (ob && ob.offsetHeight) || 64;
   const de = document.documentElement;
   if (de && de.style && typeof de.style.setProperty === 'function') {
     de.style.setProperty('--siteH', siteH + 'px');
+    de.style.setProperty('--orderH', orderH + 'px');
     de.style.setProperty('--topH', topH + 'px');
     de.style.setProperty('--stageH', stageH + 'px');
   }
@@ -588,6 +592,7 @@ function applyStage(stageId, { silent = false, keepRelative = false } = {}) {
   if (!st) return;
   if (!keepRelative) saveRelative();
   state.mode = 'stage'; state.stage = stageId;
+  state.orderFocus = null;
   if (state.sel) setSheet(null);
   // 職業固定 Duelist（攻略為決鬥者開荒）
   state.className = 'Duelist';
@@ -620,6 +625,7 @@ function applyBuild(buildId, { silent = false } = {}) {
   if (!b) return;
   saveRelative();
   state.mode = 'build'; state.build = buildId;
+  state.orderFocus = null;
   if (state.sel) setSheet(null);
   // 職業
   const cls = T.classes.find((c) => c.id === +b.classId);
@@ -645,6 +651,7 @@ function clearAll() {
   saveRelative();
   if (state.sel) setSheet(null);
   state.mode = 'free'; state.stage = ''; state.build = null;
+  state.orderFocus = null;
   state.alloc = new Set(); state.ws1 = new Set(); state.ws2 = new Set(); state.ws3 = new Set();
   state.attr = new Map(); state.attrCycle = new Map(); state._part = [];
   state.animate = null;
@@ -966,7 +973,7 @@ function draw() {
     const al = has(alloc, id), w1 = has(ws1, id), w2 = has(ws2, id), w3 = has(ws3, id);
     const allocated = al || w1 || w2 || w3;
     const available = !allocated && av.has(id);
-    const hov = state.hover === id || state.sel === id;
+    const hov = state.hover === id || state.sel === id || state.orderFocus === id;
     const hit = hitSet && hitSet.has(id);
     const anim = state.animate && state.animate.ids.has(id) ? Math.max(0, 1 - (performance.now() - state.animate.t) / 900) : 0;
 
@@ -1042,6 +1049,12 @@ function draw() {
       const r = Math.max(frameSize ? frameSize * 0.56 : iconSize * 0.62, 7);
       c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
       c.strokeStyle = 'rgba(255,255,255,0.92)'; c.lineWidth = Math.max(1.5, r * 0.075); c.stroke();
+    }
+    /* 天賦點順序列定位光環（金色） */
+    if (state.orderFocus === id) {
+      const r = Math.max(frameSize ? frameSize * 0.66 : iconSize * 0.72, 8);
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
+      c.strokeStyle = '#ffd54f'; c.lineWidth = Math.max(1.8, r * 0.085); c.stroke();
     }
 
     /* 標籤（螢幕空間畫，先收集） */
@@ -1269,6 +1282,99 @@ function setSheet(id) {
 function sheetIsOpen() { const s = $$('sheet'); return !!(s && s.__open); }
 
 /* ================================================================== */
+/* 11b. 天賦點順序列（Mobalytics 風格：圓形節點圖示＋順序編號）          */
+/*      順序＝該幕攻略逐點清單（stages[].nodesOrder）；點擊定位到節點。     */
+/* ================================================================== */
+let orderSig = '';
+function orderListForState() {
+  if (state.mode !== 'stage' || !state.stage) return null;
+  const st = (DB.stages || []).find((s) => s.id === state.stage);
+  if (!st) return null;
+  const list = (st.nodesOrder || st.nodesCum || st.nodes || [])
+    .map(String).filter((id) => N[id] && !N[id].dead);
+  return list.length ? { st, list } : null;
+}
+/* 單一節點的官方圖示 → CSS background（tree-app/assets/skills.webp 圖集；與畫布同一批圖） */
+function nodeIconCss(id, box) {
+  if (!ART || !ART_ICON || !ART.rects || !ART.atlas || !ART.atlas.skills) return '';
+  const ri = ART_ICON.get(String(id));
+  let rect = ri !== undefined ? ART.rects[ri] : null;
+  const n = N[id];
+  if (rect && n && isAttrNode(n) && state.attr && state.attr.has(id) && ART_ATTR) {
+    const oi = state.attr.get(id) ?? 0;
+    const ar = ART.rects[ART_ATTR[oi] ?? ART_ATTR[0]];
+    if (ar) rect = ar;
+  }
+  if (!rect) return '';
+  const bx = box || 42;
+  const sx = bx / rect[2], sy = bx / rect[3];
+  return `background-image:url('tree-app/assets/skills.webp');` +
+    `background-size:${(ART.atlas.skills[0] * sx).toFixed(1)}px ${(ART.atlas.skills[1] * sy).toFixed(1)}px;` +
+    `background-position:${(-rect[0] * sx).toFixed(1)}px ${(-rect[1] * sy).toFixed(1)}px;`;
+}
+function updateOrderItemStates(list) {
+  const row = $$('order-row'); if (!row) return;
+  const active = state.orderFocus || state.sel;
+  row.querySelectorAll('.ob-item').forEach((el) => {
+    const id = el.dataset.orderNode;
+    const alloc = list ? list.includes(id) && has(state.alloc, id) : false;
+    el.classList.toggle('off', !!list && !alloc);
+    el.classList.toggle('active', !!active && active === id);
+  });
+}
+function renderOrderBar() {
+  const bar = $$('orderbar'), row = $$('order-row'), sub = $$('order-sub');
+  if (!bar || !row) return;
+  const info = orderListForState();
+  const prev = $$('order-prev'), next = $$('order-next');
+  if (!info) {
+    if (orderSig !== 'none') {
+      orderSig = 'none';
+      row.innerHTML = '<span class="ob-empty">切換到 Act 1–6 分頁 → 顯示該幕天賦點順序；點順序可定位天賦點</span>';
+      if (sub) sub.textContent = '自由／構築模式';
+    }
+    if (prev) prev.disabled = true;
+    if (next) next.disabled = true;
+    updateOrderItemStates(null);
+    return;
+  }
+  const sig = info.st.id + '|' + info.list.length + '|' + info.list.join(',');
+  if (sig !== orderSig) {
+    orderSig = sig;
+    row.innerHTML = info.list.map((id, i) => {
+      const n = N[id];
+      const nm = displayName(n) || nameOf(n) || id;
+      const label = `${i + 1}. ${nm}`;
+      return `<button type="button" class="ob-item" role="listitem" data-order-node="${esc(id)}" data-order-idx="${i + 1}" title="${esc(label)}" aria-label="${esc(label)}">` +
+        `<span class="ob-ic" style="${nodeIconCss(id, 42)}"></span><span class="ob-num">${i + 1}</span></button>`;
+    }).join('');
+    row.scrollLeft = 0;
+  }
+  if (sub) sub.textContent = `${info.st.label} · 共 ${info.list.length} 點（依攻略逐點順序；點擊定位）`;
+  if (prev) prev.disabled = false;
+  if (next) next.disabled = false;
+  updateOrderItemStates(info.list);
+}
+function locateOrderNode(id) {
+  const n = N[id]; if (!n) return;
+  state.orderFocus = String(id);
+  if (state.ascView) { state.ascView = false; updateViewButtons(); }
+  focusNode(id, Math.max(cam.scale, 0.72));
+  sync();
+  const row = $$('order-row');
+  const el = row && row.querySelector(`.ob-item[data-order-node="${String(id)}"]`);
+  if (el && el.scrollIntoView) el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  if (isTouchLike()) setSheet(id);
+  else {
+    const p = w2s(n.x, n.y);
+    if (canvas && canvas.getBoundingClientRect) {
+      const r = canvas.getBoundingClientRect();
+      showTip(id, r.left + p[0], r.top + p[1]);
+    }
+  }
+}
+
+/* ================================================================== */
 /* 12. UI 同步                                                         */
 /* ================================================================== */
 function sync() {
@@ -1315,6 +1421,7 @@ function sync() {
     if (!N[state.sel] || N[state.sel].dead || !nodeVisible(N[state.sel])) setSheet(null);
     else if (sheetIsOpen()) { const sb = $$('sheet-body'); if (sb) sb.innerHTML = renderTip(state.sel, { touch: true }) + sheetButtons(state.sel); }
   }
+  renderOrderBar();
   requestDraw();
 }
 
@@ -1584,6 +1691,7 @@ function showHelp() {
 <li><b>畫面美術</b>：節點圖示與外框是 <b>PoE2 遊戲原版素材</b>（<code>tree-app/assets/skills.webp</code>、<code>frame.webp</code>，與 poe2db.tw 用的是同一批 GGG 官方 Art 圖，本站自帶圖集、不連外站）；深色底、灰線與金／紅／綠／藍配色借鑒 poe2db.tw 天賦樹。縮放時節點會隨畫面放大縮小（同遊戲內），放大後才顯示節點名稱。</li>
 <li><b>中央立繪</b>：天賦樹中心（主樹樹心／昇華樹範圍中心）會依上方「昇華」下拉<b>自動顯示該昇華的官方立繪</b>並加上官方圓框（<code>tree-app/assets/asc/</code>，27 個昇華＋10 個職業立繪，切換昇華即換圖；未選昇華時退回職業立繪）。按右上「全樹」或把畫面移到中間就看得到。</li>
 <li><b>階段</b>：上方 <b>Act 1–6</b> 依 README「天賦與昇華速查」的 88 點逐點路線切換（${DB.stages.map((s) => s.pointEnd).join('／')} 點；Act 1–3 為 2026-12-19 文檔 56 節點樹）。</li>
+<li><b>天賦點順序</b>：階段列下方的<b>天賦點順序列</b>按該幕攻略逐點順序顯示 <b>1→N</b>（圓形官方圖示＋編號）；<b>點任何一項</b>會置中／聚焦到該天賦點並顯示詳情（平板開底部面板），滑鼠移上去可看詞綴提示，列可左右／滾輪捲動。</li>
 <li><b>武器組</b>：右側「武器組」切換到 I／II／III 後點節點即分配武器組點數；點數上限依階段預設（Act 5 起 24 點）。</li>
 <li><b>昇華</b>：每個 Act 已自動帶入攻略昇華配點（官方繁中：Act 2 百藝大師 → Act 3 年少歷練 → Act 4 戰鬥傳統／卡魯遺物 → Act 5 防禦招式＋專精）；點上方 <b>建議昇華配點</b> 或右側（平板為 ☰ 面板）的「套用建議昇華」可一鍵重設；上限 8 點。百藝大師的免費武器專精與戰鬥傳統的免費選項不另計點。</li>
 <li><b>匯入</b>：支援 PoB 分享碼（<code>eX…</code> 字串）、PoB2 XML、本工具 JSON。</li>
@@ -1876,6 +1984,7 @@ async function boot() {
         for (const id of (s.nodes || [])) acc.add(String(id));
         for (const id of (s.remove || [])) acc.delete(String(id));
         s.nodesCum = [...acc];
+        s.nodesOrder = [...acc];
       }
     }
   } catch (err) {
@@ -1924,13 +2033,35 @@ async function boot() {
   on('btn-copy', 'click', async () => { try { await navigator.clipboard.writeText(JSON.stringify(exportAlloc())); toast('已複製配置 JSON'); } catch (e) { showExport(); } });
   on('btn-share', 'click', () => { location.hash = 'c=' + btoa(unescape(encodeURIComponent(JSON.stringify(exportAlloc())))); toast('已把配置寫入網址，可複製分享'); });
   on('btn-help', 'click', showHelp);
+  // 天賦點順序列：點擊定位、滑鼠移上去看該點提示、左右捲動
+  const orow = $$('order-row');
+  if (orow) {
+    orow.addEventListener('click', (e) => {
+      const b = e.target.closest ? e.target.closest('.ob-item') : null;
+      if (b) locateOrderNode(b.dataset.orderNode);
+    });
+    orow.addEventListener('mouseover', (e) => {
+      if (isTouchLike()) return;
+      const b = e.target.closest ? e.target.closest('.ob-item') : null;
+      if (b) { const r = b.getBoundingClientRect(); showTip(b.dataset.orderNode, r.left + r.width / 2, r.bottom + 6); }
+    });
+    orow.addEventListener('mouseout', (e) => {
+      const b = e.target.closest ? e.target.closest('.ob-item') : null;
+      if (b) hideTip();
+    });
+    orow.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { orow.scrollLeft += e.deltaY; e.preventDefault(); }
+    }, { passive: false });
+  }
+  on('order-prev', 'click', () => { const r = $$('order-row'); if (r) r.scrollBy({ left: -Math.max(220, r.clientWidth * 0.7), behavior: 'smooth' }); });
+  on('order-next', 'click', () => { const r = $$('order-row'); if (r) r.scrollBy({ left: Math.max(220, r.clientWidth * 0.7), behavior: 'smooth' }); });
   const wsGrid = $$('ws-grid');
   if (wsGrid) wsGrid.querySelectorAll('.w').forEach((w) => { w.onclick = () => { const v = +w.dataset.ws; state.wsPick = state.wsPick === v ? 0 : v; sync(); }; });
   const si = $$('search-input');
   if (si) { si.addEventListener('input', () => runSearch(si.value)); si.addEventListener('focus', () => { if (si.value.trim()) runSearch(si.value); }); si.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const first = document.querySelector('#search-results .sr[data-id]'); if (first) first.click(); } if (e.key === 'Escape') { $$('search-results').style.display = 'none'; si.blur(); } }); }
   document.addEventListener('pointerdown', (e) => { const r = $$('search-results'); if (r && !e.target.closest('#searchwrap')) r.style.display = 'none'; });
   window.__doImport = doImport;
-  window.__planner = { state, cam, getN: () => N, getDB: () => DB, allocPath, deallocSubtree, deallocNode, computeStats, applyStage, applyBuild, clearAll, importAlloc, exportAlloc, parsePoBXml, focusNode, fitToAlloc, fitToAsc, fitCamera, runSearch, sync, draw, isAvailable, frontier, applyAscGuide, clearAsc, setSheet, isTouchLike };
+  window.__planner = { state, cam, getN: () => N, getDB: () => DB, allocPath, deallocSubtree, deallocNode, computeStats, applyStage, applyBuild, clearAll, importAlloc, exportAlloc, parsePoBXml, focusNode, locateOrderNode, fitToAlloc, fitToAsc, fitCamera, runSearch, sync, draw, isAvailable, frontier, applyAscGuide, clearAsc, setSheet, isTouchLike };
 
   // 初始狀態：hash 分享 > URL 參數 > localStorage > 預設（Act 6 完整 88 點）
   const hp = parseParams();
