@@ -15,6 +15,8 @@
 | `_builds/` | 6 份 PoB 經 `pob2 import --format xml` 匯出的 XML 與 `builds-meta.json` |
 | `build-tree-data.ps1` | 重建流程的 PowerShell 入口（依序呼叫上述 `.mjs`，需 Node 22） |
 | `build-zh-tw-data.cjs` | 由官方 zh-TW overlay（`poe2-i18n-zh-TW.json`，WebPoB／GGG CDN 0.5.5.10，含 `treeOverlays["1_0"]`）抽出 1.0 天賦樹節點的中文名稱與詞綴，產生 `../tree-app/zh-tw-data.js`（中英對照用）|
+| `build-switchable-variants.cjs` | 把 PoB2 `isSwitchable` 節點的 `options` 職業／昇華鍵（`opk`）與選項專屬圖示 rect（`op[].r`）補進 `../tree.html` 內嵌 payload（原本轉換時 class key／icon 被丟掉，導致天賦內容顯示成別的職業）。來源：repo `tree_1_0.lua`（經 `parse-lua.mjs`）＋ `<TreeData>/tree.lua.json` 的 `spriteCoords['skills.webp']`。用法：`node tools/build-switchable-variants.cjs "<TreeDataDir>"` |
+| `verify-tree-pob.cjs` | 以 PoB2 資料全面複檢 `../tree.html` 天賦樹：5,425 節點 ×（12 職業＋27 昇華）＝211,575 筆比對名稱／詞綴／圖示 rect（含 `isSwitchable` 變體）＋ 175 個 switch 節點 `opk` 順序 ＋ zh-TW 選項譯名覆蓋。用法：`node tools/verify-tree-pob.cjs "<TreeDataDir>"` |
 | `build-guide-data.cjs` | 由 WebPoB `poe2-gems.json`／`poe2-classes.json`＋`../tree.html` 天賦樹＋`../tree-app/zh-tw-data.js` 產生 `../guide-data.js`：攻略頁名詞點擊彈窗（技能、輔助寶石、天賦、職業昇華）的中英名稱、等級、消耗、需求、詞綴、傷害範圍與說明 |
 | `build-gem-loadouts.cjs` | 由 `buildplanner/stage-skills.json`＋`../guide-data.js` 產生 `../gem-loadout-data.js`（`window.POE2_GEM_LOADOUTS`）：`../gems.html` 每幕技能寶石配置（Act 1–6 技能組／輔助連線／替代、武器組、精神預算與已用、支援寶石容量、寶石優先級、循環、備註） |
 | `build-gem-icons.cjs` | 下載**全部** PoE2 技能／輔助寶石官方圖示（WebPoB `gem-icons/poe2.json` 目錄：1,360 個 gem id → 1,119 個唯一圖檔，內容雜湊命名放 `../tree-app/assets/gems/`，約 3.2MB）＋產生 `../tree-app/gem-icons.json` 對照表；`--prune` 可清掉目錄外的舊檔。來源為 PoEDB 鏡像的 GGG `Art/2DArt/SkillIcons` 圖 |
@@ -93,6 +95,19 @@
 - 產生器會檢查：所有 skill／support／alt 名稱都對得到 `guide-data.js` 的 gem id、每幕 `spiritUsed === spiritBudget`；有問題會列出並以非 0 結束。
 - **共用網站 Header（`#siteTop`，2026-12-19）**：`gems.html` 與 `tree.html` 用同一個 Header（品牌 `PoE2 1.0 武器大師 開荒攻略`＋`攻略首頁／技能寶石／天賦樹規劃器／純文字 MD`，目前頁面 `aria-current="page"` 高亮）。`tree-app/style.css` 的 `--siteH` 預設 58px（`app.js` `layoutChrome()` 量測 `#siteTop` 實際高度後覆寫）；`#topbar`、`#stagebar`、`#canvaswrap`、`#right`、`#focus-banner` 全部加上 `--siteH` 位移，桌機／iPad 實測不重疊。
 - **核心天賦順序列（`#orderbar`，2026-12-20）**：`tree.html` 階段列下方新增 Mobalytics 風格的順序列：`app.js` `boot()` 由 `stages[].nodes`／`remove` 累積出 `nodesOrder`，`orderListForState()` **只保留核心天賦（`fl.notable`）＋基石天賦（`fl.keystone`）**（依使用者要求，不含小型天賦／屬性點），`renderOrderBar()` 按攻略逐點順序排成 **1→N**（圓形官方節點圖示 `skills.webp` 精靈圖＋順序編號；Act 1–6 = **2／6／11／15／15／15** 個核心天賦；title 另註「攻略第 N 點」）。**點擊** → `locateOrderNode()`：`focusNode(id, ≥0.72)` 置中、畫布金色光環＋focus banner、顯示節點 tooltip（觸控開底部面板）、該項高亮並 `scrollIntoView`；**hover** 顯示詞綴提示；左右按鈕／滾輪可捲動。非 Act 模式（自由／構築）顯示提示文字；在昇華樹點順序會先切回主天賦樹再定位。CSS 新增 `--orderH`（`layoutChrome()` 量測 `#orderbar` 高度），`#canvaswrap`／`#right`／`#focus-banner` 一併加位移。
+
+## 2026-12-20：可切換天賦（`isSwitchable`）內容錯誤修正＋PoB2 全樹複檢
+
+- **錯誤現象**：天賦樹 tooltip 把 `#59915` 顯示成 `投射物傷害 Projectile Damage`（10% increased Projectile Damage），`#44605` 顯示 `殘酷無情 Remorseless`，`#41210` 顯示 `彈射 Ricochet`；下面再列「可選：Attack Damage／Projectile Damage」。但決鬥者（Duelist）在遊戲／PoB2 實際得到的是 **攻擊傷害（Attack Damage）**、**勇氣和榮耀（Guts and Glory）**、**攻擊傷害和速度（Armed to the Teeth）**（連圖示都不同）。
+- **根因**：PoB2 `PassiveSpec.lua:1669-1675` 會對 `isSwitchable` 節點取 `options[curClassName]`（沒有才取 `options[curAscendClassName]`）取代基礎節點。1.0 樹有 **175 個 switch 節點、240 個選項**（選項間 95 個名稱不同、92 組詞綴不同、105 個圖示不同）。舊的 payload 轉換把 `options` 的職業鍵與 `icon` 丟掉、只留下陣列（`op`），前端也只讀基礎節點（多為傭兵版本），並把 `op` 當成使用者的「可選」；另外 `n.op` 有值就當屬性點的判斷也把 switch 小型節點誤判成「屬性點」。
+- **修正**：
+  1. `build-switchable-variants.cjs`：payload 的 175 個 switch 節點補 `opk`（與 `op` 同序的職業／昇華鍵）及 `op[i].r`（選項專屬圖示 rect，105 個）。
+  2. `tree-app/app.js`：`applyClassVariants()` 在每次 `sync()` 依 `state.className` → `state.ascendancy` 解析選項，設定 `_name/_s/_optId/_icon`；`nameOf/statsOf/zhNameOf/zhStatsOf/nodeIconRect` 使用解析結果；`renderTip` 對 switch 節點不再顯示「可選」，改標「內容依職業／昇華切換」；`isAttrNode` 排除 switch 節點。切換職業／昇華即時更新（例：Mercenary 回到基礎 Projectile Damage／Remorseless；Druid #1143→Life Regeneration；Abyssal Lich #2516→Steward of Kulemak）。
+  3. `build-zh-tw-data.cjs` 可加第二個參數（poe2db 1.0 `data_tw.json`）→ 用 `skillOverrides` 補 318 個選項 id 的繁中譯名（GGG zh-TW overlay 只有基礎節點）；`zh-tw-data.js` names 5,300／stats 5,199。
+  4. `build-guide-data.cjs`：攻略頁天賦彈窗改依決鬥者解析（`typeOfNode` 用 flags、`buildPassive` 取 `options.Duelist` 的名稱／詞綴／圖示／繁中），`PASSIVE_ALIASES` 加入決鬥者名稱（攻擊傷害／勇氣和榮耀／近戰傷害／攻擊傷害和速度／從容優雅），保留舊名查詢；重建後 guide-data 60 寶石／20 天賦／206 別名。
+  5. README／NOTES 的 Act 1 天賦名稱同步更正（舊稱保留於勘誤註記）。
+- **複檢結果**（`node tools/verify-tree-pob.cjs "<TreeDataDir>"`）：payload 5,425 節點、switch 175／選項 240、opk 順序 0 不符；**39 情境（12 職業＋27 昇華）×5,425 節點 = 211,575 筆**：名稱 0 不符、詞綴 0 不符、圖示 0 不符（3 個 PoB2 TreeData 未收錄的 1.0.0b 節點略過圖示，117 筆）；zh-TW 選項需翻譯 95/95 全覆蓋。
+- **決鬥者 Act 1–6 路線受影響的 9 個節點**：`59915／2455／48588／13081` Projectile Damage→**Attack Damage**；`44605` Remorseless→**Guts and Glory**；`8092／59028／43578` Projectile Damage→**Melee Damage**；`41210` Ricochet→**Armed to the Teeth**（另 #44836 → Effortless Grace／從容優雅）。
 
 ## BuildPlanner `.build` 產生器（`build-buildplanner.cjs`，2026-12-18 新增）
 

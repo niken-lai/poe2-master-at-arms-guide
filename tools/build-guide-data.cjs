@@ -163,11 +163,17 @@ const PASSIVE_ALIASES = {
   '投射物傷害': '59915', 'Projectile Damage': '59915',
   '殘酷無情': '44605', 'Remorseless': '44605',
   '彈射': '41210', 'Ricochet': '41210',
+  // 2026-12-20：PoB2 isSwitchable 決鬥者版本（#59915 #44605 #41210 等；舊名是基礎／傭兵版本）
+  '攻擊傷害': '59915', 'Attack Damage': '59915',
+  '勇氣和榮耀': '44605', 'Guts and Glory': '44605',
+  '近戰傷害': '8092', 'Melee Damage': '8092',
+  '攻擊傷害和速度': '41210', 'Armed to the Teeth': '41210',
   '雙手武器：傷害': '14997', 'Two Handed Damage': '14997',
   '擊中時獲得盛怒': '55746', 'Rage on Hit': '55746',
   '鎮壓': '25513', 'Overwhelm': '25513',
   '不痛不癢': '44836', 'Feel no Pain': '44836',
   '舉重若輕': '44836', 'Effortless Grace': '44836',
+  '從容優雅': '44836',
 };
 
 const TAG_ZH = {
@@ -305,7 +311,7 @@ function typeOfNode(n) {
   if (f.includes('keystone')) return 'keystone';
   if (f.includes('notable')) return 'notable';
   if (f.includes('jewel')) return 'jewel';
-  if (n.op && n.op.length) return 'attr';
+  if (f.includes('attr')) return 'attr';
   return 'small';
 }
 const TYPE_LABEL = { classstart: '職業起點', ascstart: '昇華起點', keystone: '基石天賦', notable: '核心天賦', jewel: '珠寶插槽', attr: '屬性點', small: '小型天賦' };
@@ -317,15 +323,35 @@ function ascClassOf(asc) {
 }
 function buildPassive(id) {
   const n = N[id]; if (!n) return null;
-  const en = n.N !== undefined ? T.names[n.N] : '';
-  const zhName = zh.names[id] || en;
-  const enStats = (n.s || []).map((i) => T.stats[i]).filter((x) => x != null);
-  const zhStats = Array.isArray(zh.stats[id]) ? zh.stats[id] : [];
+  const f = n.f || [];
+  let en = n.N !== undefined ? T.names[n.N] : '';
+  let statIdx = n.s || [];
+  let optId = null, nameChanged = false, statsChanged = false, optIconRect = null;
+  // 可切換節點（isSwitchable）：攻略為決鬥者 → 依 PoB2 取 options['Duelist']
+  if (f.includes('switch') && Array.isArray(n.opk)) {
+    const di = n.opk.indexOf('Duelist');
+    if (di >= 0 && n.op && n.op[di]) {
+      const o = n.op[di];
+      if (o.n && o.n !== en) { en = o.n; nameChanged = true; }
+      if (o.s && o.s.length && JSON.stringify(o.s.map((k) => T.stats[k])) !== JSON.stringify(statIdx.map((k) => T.stats[k]))) {
+        statIdx = o.s; statsChanged = true;
+      }
+      if (o.id !== undefined) optId = o.id;
+      if (o.r) optIconRect = o.r;
+    }
+  }
+  const zhName = nameChanged
+    ? ((optId != null && zh.names[optId]) ? zh.names[optId] : en)
+    : (zh.names[id] || en);
+  const enStats = statIdx.map((i) => T.stats[i]).filter((x) => x != null);
+  let zhStats;
+  if (statsChanged) zhStats = (optId != null && Array.isArray(zh.stats[optId])) ? zh.stats[optId] : [];
+  else zhStats = Array.isArray(zh.stats[id]) ? zh.stats[id] : [];
   let ve = null;
   if (n.ve) {
     if (VE_ZH[id]) ve = VE_ZH[id].map(([z, e]) => ({ zh: z, en: e }));
     else ve = n.ve.map((arr) => ({ zh: '', en: arr.join(' / ') }));
-  } else if (n.op && n.op.length) {
+  } else if (!f.includes('switch') && !f.includes('attr') && n.op && n.op.length) {
     // 多選項節點（例如 44836 不痛不癢 → 舉重若輕／不痛不癢）：選項在 n.op，不在 n.ve
     ve = n.op.map((o, i) => {
       const en = `${o.n}: ${(o.s || []).map((k) => T.stats[k]).filter(Boolean).join(' / ')}`;
@@ -338,7 +364,8 @@ function buildPassive(id) {
   let icon = null, frame = null, iconSize = 0, frameSize = 0;
   if (ART) {
     const ri = ICON_MAP.get(String(id)), ki = KIND_MAP.get(String(id));
-    if (ri !== undefined) icon = ART.rects[ri] || null;
+    if (optIconRect) icon = optIconRect;
+    else if (ri !== undefined) icon = ART.rects[ri] || null;
     const kd = ki !== undefined ? ART.kinds[ki] : null;
     const fn = kd && kd.set ? (kd.set[2] || kd.set[0]) : null;
     if (fn && ART.frames[fn]) frame = ART.frames[fn];

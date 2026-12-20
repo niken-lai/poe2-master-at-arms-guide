@@ -95,7 +95,7 @@ function enrich(tree) {
     else if (n.fl.keystone) BYFLAG.keystone.push(id);
     else if (n.fl.notable) BYFLAG.notable.push(id);
     else if (n.fl.jewel) BYFLAG.jewel.push(id);
-    else if (n.op && n.op.length) BYFLAG.attr.push(id);
+    else if (isAttrNode(n)) BYFLAG.attr.push(id);
     else BYFLAG.small.push(id);
   }
   STATS_TOTAL = (tree.stats || []).length;
@@ -124,12 +124,53 @@ function enrich(tree) {
   for (const id of tree._aliveAsc) { const a = N[id].a; (tree._ascNodes[a] = tree._ascNodes[a] || []).push(id); }
 }
 
-const nameOf = (n) => (n.N !== undefined && T.names ? T.names[n.N] : '');
-const statsOf = (n) => (n.s || []).map((i) => T.stats[i]).filter((x) => x != null);
+/* 可切換節點（isSwitchable）：依目前職業／昇華解析 PoB2 options（PassiveSpec.lua:1669-1675）
+ *   n.opk 與 n.op 同順序；先找 options[className]，再找 options[ascendancyName]，否則用基礎節點。
+ *   解析後以 _name／_s／_optId／_icon 覆寫顯示（不動原本 _base 欄位）。 */
+let _switchIds = null;
+function applyClassVariants() {
+  if (!_switchIds) _switchIds = Object.keys(N).filter((id) => (N[id].f || []).includes('switch') && N[id].op && N[id].op.length);
+  const cls = state.className, asc = state.ascendancy;
+  for (const id of _switchIds) {
+    const n = N[id];
+    delete n._name; delete n._s; delete n._optId; delete n._icon;
+    const keys = n.opk || [];
+    let idx = keys.indexOf(cls);
+    if (idx < 0) idx = keys.indexOf(asc);
+    if (idx < 0) continue;
+    const o = n.op[idx]; if (!o) continue;
+    const baseName = (n.N !== undefined && T.names) ? (T.names[n.N] || '') : '';
+    const baseStats = n.s || [];
+    const oName = o.n || '';
+    const oStats = (o.s && o.s.length) ? o.s : baseStats;
+    const nameChanged = !!oName && oName !== baseName;
+    const statsChanged = JSON.stringify(oStats.map((i) => T.stats[i])) !== JSON.stringify(baseStats.map((i) => T.stats[i]));
+    if (nameChanged) n._name = oName;
+    if (statsChanged) n._s = oStats;
+    if (nameChanged || statsChanged) n._optId = (o.id !== undefined ? o.id : null);
+    if (o.r) n._icon = o.r;
+  }
+}
+const nameOf = (n) => (n._name !== undefined ? n._name : (n.N !== undefined && T.names ? T.names[n.N] : ''));
+const statsOf = (n) => ((n._s || n.s) || []).map((i) => T.stats[i]).filter((x) => x != null);
 /* 官方繁體中文（GGG zh-TW overlay，見 tree-app/zh-tw-data.js）；缺譯名時退回英文 */
 const ZH = (typeof window !== 'undefined' && window.POE2_ZH_TW) || null;
-const zhNameOf = (n) => (n && ZH && ZH.names && ZH.names[String(n.id)] != null ? String(ZH.names[String(n.id)]) : '');
-const zhStatsOf = (n) => (n && ZH && ZH.stats && Array.isArray(ZH.stats[String(n.id)]) ? ZH.stats[String(n.id)] : null);
+const zhNameOf = (n) => {
+  if (!n || !ZH || !ZH.names) return '';
+  if (n._name !== undefined) {
+    const k = n._optId != null ? String(n._optId) : '';
+    return k && ZH.names[k] != null ? String(ZH.names[k]) : '';
+  }
+  return ZH.names[String(n.id)] != null ? String(ZH.names[String(n.id)]) : '';
+};
+const zhStatsOf = (n) => {
+  if (!n || !ZH || !ZH.stats) return null;
+  if (n._s !== undefined) {
+    const k = n._optId != null ? String(n._optId) : '';
+    return k && Array.isArray(ZH.stats[k]) ? ZH.stats[k] : null;
+  }
+  return Array.isArray(ZH.stats[String(n.id)]) ? ZH.stats[String(n.id)] : null;
+};
 const displayName = (n) => {
   const en = nameOf(n) || '', zh = zhNameOf(n);
   if (zh && en && zh !== en) return `${zh}（${en}）`;
@@ -144,7 +185,7 @@ const ASC_TREE_ALIAS = { 'Abyssal Lich': 'Lich' };
 function ascTreeOwner(name) { return ASC_TREE_ALIAS[name] || name; }
 const ATTR_ZH = { Strength: '力量', Dexterity: '敏捷', Intelligence: '智慧' };
 const isWeaponMastery = (n) => !!(n && n.fl && n.fl.notable && /^Weapon Mastery:/i.test(nameOf(n) || ''));
-const isAttrNode = (n) => !!(n.op && n.op.length && n.op.every((o) => /^(Strength|Dexterity|Intelligence)$/i.test(o.n || '')));
+const isAttrNode = (n) => !!(n && !(n.fl && n.fl.switch) && n.op && n.op.length && n.op.every((o) => /^(Strength|Dexterity|Intelligence)$/i.test(o.n || '')));
 const nodeType = (n) => (n.cs ? 'classstart' : n.fl.ascstart ? 'ascstart' : n.fl.keystone ? 'keystone' : n.fl.notable ? 'notable' : n.fl.jewel ? 'jewel' : isAttrNode(n) ? 'attr' : 'small');
 const isAsc = (n) => !!n.a;
 
@@ -397,7 +438,7 @@ function allocPath(id) {
       if (isAlloc(x)) continue;
       if (!isAvailable(x)) break;
       addTo(targetSet, x);
-      if (N[x].op && N[x].op.length && !state.attr.has(x)) { state.attr.set(x, 0); state.attrCycle.set(x, 1); }
+    if (isAttrNode(N[x]) && !state.attr.has(x)) { state.attr.set(x, 0); state.attrCycle.set(x, 1); }
     }
     if (!isAlloc(id)) return false;
     sync(); return true;
@@ -486,7 +527,7 @@ function allocPathTo(set, id) {
   if (end === null) { toast('此節點無法連通至已配置區域', true); return false; }
   const path = []; let cur = end;
   while (cur !== null && cur !== undefined) { path.push(cur); cur = prev.get(cur); }
-  for (const x of path) { if (isAlloc(x)) continue; if (!isAvailable(x)) break; addTo(set, x); if (N[x].op && N[x].op.length && !state.attr.has(x)) { state.attr.set(x, 0); state.attrCycle.set(x, 1); } }
+    for (const x of path) { if (isAlloc(x)) continue; if (!isAvailable(x)) break; addTo(set, x); if (isAttrNode(N[x]) && !state.attr.has(x)) { state.attr.set(x, 0); state.attrCycle.set(x, 1); } }
   sync(); return has(set, id);
 }
 
@@ -994,13 +1035,7 @@ function draw() {
 
     /* 圖示（遊戲原版 Art 圖；未配置壓暗，PoB2 同樣畫 50% 灰） */
     if (iconSize && skillsReady) {
-      const ri = ART_ICON ? ART_ICON.get(String(id)) : undefined;
-      let rect = (ri !== undefined && ART.rects[ri]) || null;
-      if (state.attr && state.attr.has(id) && ART_ATTR) {
-        const oi = state.attr.get(id) ?? 0;
-        const ar = ART.rects[ART_ATTR[oi] ?? ART_ATTR[0]];
-        if (ar) rect = ar;
-      }
+      const rect = nodeIconRect(id);
       if (rect) {
         c.globalAlpha = allocated ? 1 : (available ? 1 : 0.62);
         c.drawImage(imgSkills, rect[0], rect[1], rect[2], rect[3], x - iconSize / 2, y - iconSize / 2, iconSize, iconSize);
@@ -1208,6 +1243,7 @@ function renderTip(id, opts) {
   }
   let h = `<div class="tt-head"><span class="tt-name">${esc(zhName || enName)}</span>${zhName && enName && zhName !== enName ? `<span class="tt-en">${esc(enName)}</span>` : ''}<span class="tt-id">#${id}</span></div>`;
   h += `<div class="tt-type">${tags.join('')}</div>`;
+  if (n.fl.switch) h += `<div class="tt-type"><span class="tt-tag">內容依職業／昇華切換</span></div>`;
   if (n.cs) h += `<div class="tt-type">職業起點：${n.cs.map(esc).join(' / ')}</div>`;
   h += renderStatLines(n);
   if (n.ga) {
@@ -1216,7 +1252,7 @@ function renderTip(id, opts) {
     if (parts.length) h += `<div class="tt-stat good">${parts.join('　')}</div>`;
   }
   if (n.gpp) h += `<div class="tt-stat good">+${n.gpp} 天賦點</div>`;
-  if (n.op && n.op.length) {
+  if (!n.fl.switch && n.op && n.op.length) {
     const cur = state.attr.get(id) ?? 0;
     const optLabel = (o) => { const en = o.n || ''; return ATTR_ZH[en] ? `${ATTR_ZH[en]}（${en}）` : en; };
     h += `<div class="tt-opts">可選：<div>${n.op.map((o, i) => `${i === cur ? '●' : '○'} ${esc(optLabel(o))}${o.s ? ' — ' + o.s.map((k) => esc(T.stats[k])).join('，') : ''}`).join('</div><div>')}</div></div>`;
@@ -1296,16 +1332,20 @@ function orderListForState() {
   return list.length ? { st, list } : null;
 }
 /* 單一節點的官方圖示 → CSS background（tree-app/assets/skills.webp 圖集；與畫布同一批圖） */
-function nodeIconCss(id, box) {
-  if (!ART || !ART_ICON || !ART.rects || !ART.atlas || !ART.atlas.skills) return '';
-  const ri = ART_ICON.get(String(id));
-  let rect = ri !== undefined ? ART.rects[ri] : null;
+function nodeIconRect(id) {
   const n = N[id];
-  if (rect && n && isAttrNode(n) && state.attr && state.attr.has(id) && ART_ATTR) {
+  if (n && n._icon) return n._icon;                 // 可切換節點的職業／昇華專屬圖示（payload op[].r）
+  if (ART && n && isAttrNode(n) && state.attr && state.attr.has(id) && ART_ATTR) {
     const oi = state.attr.get(id) ?? 0;
     const ar = ART.rects[ART_ATTR[oi] ?? ART_ATTR[0]];
-    if (ar) rect = ar;
+    if (ar) return ar;
   }
+  const ri = ART_ICON ? ART_ICON.get(String(id)) : undefined;
+  return (ri !== undefined && ART && ART.rects && ART.rects[ri]) || null;
+}
+function nodeIconCss(id, box) {
+  if (!ART || !ART_ICON || !ART.rects || !ART.atlas || !ART.atlas.skills) return '';
+  const rect = nodeIconRect(id);
   if (!rect) return '';
   const bx = box || 42;
   const sx = bx / rect[2], sy = bx / rect[3];
@@ -1339,7 +1379,7 @@ function renderOrderBar() {
     updateOrderItemStates(null);
     return;
   }
-  const sig = info.st.id + '|' + info.list.length + '|' + info.list.join(',');
+  const sig = info.st.id + '|' + state.className + '|' + state.ascendancy + '|' + info.list.length + '|' + info.list.join(',');
   if (sig !== orderSig) {
     orderSig = sig;
     const all = (info.st.nodesOrder || info.st.nodesCum || info.st.nodes || []).map(String);
@@ -1382,6 +1422,7 @@ function locateOrderNode(id) {
 /* ================================================================== */
 function sync() {
   invalidateFrontier();
+  applyClassVariants();
   const c = computeStats();
   const set = (id, v) => { const el = $$(id); if (el) el.textContent = v; };
   set('s-str', c.str); set('s-dex', c.dex); set('s-int', c.int);
@@ -2064,7 +2105,7 @@ async function boot() {
   if (si) { si.addEventListener('input', () => runSearch(si.value)); si.addEventListener('focus', () => { if (si.value.trim()) runSearch(si.value); }); si.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const first = document.querySelector('#search-results .sr[data-id]'); if (first) first.click(); } if (e.key === 'Escape') { $$('search-results').style.display = 'none'; si.blur(); } }); }
   document.addEventListener('pointerdown', (e) => { const r = $$('search-results'); if (r && !e.target.closest('#searchwrap')) r.style.display = 'none'; });
   window.__doImport = doImport;
-  window.__planner = { state, cam, getN: () => N, getDB: () => DB, allocPath, deallocSubtree, deallocNode, computeStats, applyStage, applyBuild, clearAll, importAlloc, exportAlloc, parsePoBXml, focusNode, locateOrderNode, fitToAlloc, fitToAsc, fitCamera, runSearch, sync, draw, isAvailable, frontier, applyAscGuide, clearAsc, setSheet, isTouchLike };
+  window.__planner = { state, cam, getN: () => N, getDB: () => DB, allocPath, deallocSubtree, deallocNode, computeStats, applyStage, applyBuild, clearAll, importAlloc, exportAlloc, parsePoBXml, focusNode, locateOrderNode, applyClassVariants, fitToAlloc, fitToAsc, fitCamera, runSearch, sync, draw, isAvailable, frontier, applyAscGuide, clearAsc, setSheet, isTouchLike };
 
   // 初始狀態：hash 分享 > URL 參數 > localStorage > 預設（Act 6 完整 88 點）
   const hp = parseParams();
